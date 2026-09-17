@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+/* Design tokens. Components reference these rather than literal values, so a
+   palette change is one edit. Arabic mirrors the layout, so spacing uses
+   logical properties throughout. */
+@theme {
+  --color-ground:    #ffffff;
+  --color-surface:   #f7f8fa;
+  --color-line:      #e4e7ec;
+  --color-ink:       #111827;
+  --color-muted:     #64748b;
+
+  --color-brand-50:  #fff8e6;
+  --color-brand-500: #f0a93b;
+  --color-brand-600: #d18f26;
+
+  --color-ok:        #16a34a;
+  --color-warn:      #d97706;
+  --color-danger:    #dc2626;
+
+  --radius-card:     0.75rem;
+  --font-sans:       system-ui, -apple-system, "Segoe UI", sans-serif;
+}

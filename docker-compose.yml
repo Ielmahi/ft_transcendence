@@ -1,0 +1,136 @@
+# M3allem.ma - the whole product, one command.
+#
+#   npm run up            everything, through nginx -> https://localhost
+#   npm run db            postgres + vault only, for native dev
+#
+# This file lives at the repo root on purpose. Compose reads .env from the
+# directory it is run in, so keeping it in infra/ meant `docker compose up`
+# from there silently loaded nothing and started a broken stack.
+#
+# Startup order is enforced with healthchecks, not depends_on alone.
+# depends_on waits for a container to START. It does not wait for Postgres
+# to be ready to accept a query - that difference is a whole afternoon.
+
+name: m3allem
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER:     ${POSTGRES_USER:?set it in .env - copy .env.example}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env - copy .env.example}
+      POSTGRES_DB:       ${POSTGRES_DB:?set it in .env - copy .env.example}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"          # exposed for psql and GUI clients in development
+    healthcheck:
+      test: ["CMD-SHELL", "psql -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\" -c 'select 1' >/dev/null 2>&1"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  vault:
+    image: hashicorp/vault:1.17
+    restart: unless-stopped
+    cap_add: [IPC_LOCK]
+    environment:
+      VAULT_DEV_ROOT_TOKEN_ID: ${VAULT_TOKEN:?set it in .env - copy .env.example}
+      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200
+    command: server -dev
+    ports:
+      - "8200:8200"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8200/v1/sys/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  # Runs once, applies the schema, exits. Everything else waits for it.
+  migrations:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?set it in .env - copy .env.example}
+    working_dir: /repo
+    command: ["npm", "run", "migrate"]
+    volumes:
+      # Mounted, so a new migration needs no image rebuild.
+      - ./backend/prisma:/repo/backend/prisma:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    environment:
+      NODE_ENV:           ${NODE_ENV}
+      PORT:               3000
+      DATABASE_URL:       ${DATABASE_URL:?set it in .env - copy .env.example}
+      VAULT_ADDR:         ${VAULT_ADDR}
+      VAULT_TOKEN:        ${VAULT_TOKEN:?set it in .env - copy .env.example}
+      JWT_ACCESS_SECRET:  ${JWT_ACCESS_SECRET:?set it in .env - copy .env.example}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set it in .env - copy .env.example}
+      RESEND_API_KEY:     ${RESEND_API_KEY}
+      MAIL_FROM:          ${MAIL_FROM}
+      PUBLIC_URL:         ${PUBLIC_URL}
+    volumes:
+      - uploads_data:/repo/backend/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      vault:
+        condition: service_healthy
+      migrations:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  nginx:
+    build:
+      context: .
+      dockerfile: infra/nginx/Dockerfile
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      # DetectionOnly: rules evaluate and log, nothing is blocked. Switch to On
+      # once exclusions have been built from real traffic.
+      MODSEC_RULE_ENGINE:      DetectionOnly
+      # Higher paranoia levels false-positive heavily on natural language.
+      PARANOIA:                1
+      ANOMALY_INBOUND:         5
+      ANOMALY_OUTBOUND:        4
+      # Audit to stdout as JSON; read with `docker compose logs nginx`.
+      MODSEC_AUDIT_LOG:        /dev/stdout
+      MODSEC_AUDIT_LOG_FORMAT: JSON
+      MODSEC_AUDIT_ENGINE:     RelevantOnly
+      MODSEC_REQ_BODY_LIMIT:   6291456
+      SERVER_TOKENS:           "off"
+    volumes:
+      - ./infra/certs:/etc/nginx/certs:ro
+      - uploads_data:/var/www/uploads:ro
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --no-check-certificate -O /dev/null https://127.0.0.1/healthz"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  db_data:
+  uploads_data:

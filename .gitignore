@@ -1,0 +1,14 @@
+node_modules/
+dist/
+backend/src/generated/
+.env
+.env.local
+*.log
+.DS_Store
+.vscode/
+.idea/
+
+# infra state - never commit
+infra/certs/
+uploads/
+backups/

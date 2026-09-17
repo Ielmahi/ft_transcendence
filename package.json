@@ -1,0 +1,43 @@
+{
+  "name": "m3allem",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=backend & npm run dev --workspace=frontend",
+    "build": "npm run build --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "up": "npm run preflight && docker compose up -d && sh infra/scripts/ready.sh",
+    "down": "docker compose down",
+    "db": "npm run preflight && docker compose up postgres vault -d",
+    "logs": "docker compose logs -f",
+    "preflight": "sh infra/scripts/preflight.sh",
+    "rebuild": "npm run preflight && docker compose up -d --build && sh infra/scripts/ready.sh",
+    "prisma": "prisma --schema backend/prisma/schema.prisma",
+    "prisma:generate": "prisma generate --schema backend/prisma/schema.prisma",
+    "migrate": "prisma migrate deploy --schema backend/prisma/schema.prisma",
+    "migrate:dev": "prisma migrate dev --schema backend/prisma/schema.prisma",
+    "studio": "prisma studio --schema backend/prisma/schema.prisma",
+    "postinstall": "node -e \"process.exit(require('fs').existsSync('backend/prisma/schema.prisma')?0:1)\" && npm run prisma:generate || echo \"prisma schema not present, skipping generate\""
+  },
+  "engines": {
+    "node": ">=22.6"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  },
+  "allowScripts": {
+    "@prisma/client@6.19.3": true,
+    "prisma@6.19.3": true,
+    "@prisma/engines@6.19.3": true,
+    "esbuild@0.21.5": true
+  },
+  "dependencies": {
+    "prisma": "^6.19.3"
+  }
+}
