@@ -8,6 +8,6 @@ STAMP=$(date +%Y%m%d-%H%M%S)
 OUT="$DIR/m3allem-$STAMP.sql.gz"
 
 docker compose --project-directory "$ROOT" exec -T postgres \
-  pg_dump -U "${POSTGRES_USER:-m3allem}" "${POSTGRES_DB:-m3allem}" | gzip > "$OUT"
+  pg_dump --clean --if-exists -U "${POSTGRES_USER:-m3allem}" "${POSTGRES_DB:-m3allem}" | gzip > "$OUT"
 
 echo "$OUT"
