@@ -7,6 +7,7 @@ import multipart from "@fastify/multipart";
 import rateLimit from "@fastify/rate-limit";
 import websocket from "@fastify/websocket";
 import { checkHealth } from "./lib/health.ts";
+import { chatRoutes } from "./modules/chat/routes.ts";
 
 const UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
 
@@ -31,6 +32,8 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   await app.register(async (api) => {
     api.get("/ping", async () => ({ pong: true, ts: new Date().toISOString() }));
+
+    await api.register(chatRoutes, { prefix: "/chat" });
 
     // Modules register here:
     //   await api.register(authRoutes,     { prefix: "/auth" });
