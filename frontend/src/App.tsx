@@ -18,7 +18,14 @@ export function App() {
         </div>
       </section>
 
-
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Sizes</h2>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button size="sm">Small</Button>
+          <Button size="md">Medium</Button>
+          <Button size="lg">Large</Button>
+        </div>
+      </section>
 
       <section className="space-y-3">
         <h2 className="text-sm uppercase tracking-wide text-muted">Full width</h2>
