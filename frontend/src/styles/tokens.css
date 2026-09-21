@@ -4,20 +4,50 @@
    palette change is one edit. Arabic mirrors the layout, so spacing uses
    logical properties throughout. */
 @theme {
-  --color-ground:    #ffffff;
-  --color-surface:   #f7f8fa;
-  --color-line:      #e4e7ec;
-  --color-ink:       #111827;
-  --color-muted:     #64748b;
+  /* --- surfaces --- */
+  --color-ground:    #faf6ef;   /* the warm page background */
+  --color-surface:   #ffffff;   /* cards, bars, inputs */
+  --color-sand:      #f1e7d8;   /* hero band, quiet sections */
+  --color-line:      #e7ddcd;
 
-  --color-brand-50:  #fff8e6;
-  --color-brand-500: #f0a93b;
-  --color-brand-600: #d18f26;
+  /* --- text --- */
+  --color-ink:       #1b1a17;   /* headings and body */
+  --color-muted:     #6f6a61;   /* secondary text */
 
-  --color-ok:        #16a34a;
-  --color-warn:      #d97706;
-  --color-danger:    #dc2626;
+  /* --- brand: deep green, for buttons and links --- */
+  --color-brand-50:  #eaf0ec;
+  --color-brand-500: #1f4032;
+  --color-brand-600: #163227;
+  --color-brand-700: #0f2319;
 
-  --radius-card:     0.75rem;
-  --font-sans:       system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* --- clay: terracotta accent, for icons and highlights --- */
+  --color-clay-50:   #fbede7;
+  --color-clay-500:  #c05b3a;
+  --color-clay-600:  #a44a2c;
+
+  /* --- states --- */
+  --color-star:      #e8a33d;
+  --color-ok:        #2f7a4f;
+  --color-warn:      #b8791f;
+  --color-danger:    #b4302a;
+
+  /* --- shape --- */
+  --radius-card:     0.875rem;
+  --radius-field:    0.625rem;
+
+  /* --- type --- */
+  --font-display:    "Playfair Display", Georgia, serif;   /* big headlines */
+  --font-sans:       Inter, "Cairo", system-ui, sans-serif; /* everything else */
+  --font-script:     Caveat, cursive;                       /* handwritten accents */
+}
+
+/* Arabic reads better in Cairo, so it comes first when the page is RTL. */
+:root:lang(ar) {
+  --font-sans: "Cairo", Inter, system-ui, sans-serif;
+}
+
+body {
+  background-color: var(--color-ground);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
 }
