@@ -1,24 +1,19 @@
-import { useEffect, useState } from "react";
+import { Button } from "./components/ui/Button";
 
-/* Walking skeleton. Proves the SPA builds and reaches the API through nginx.
-   Replace with the real app. */
+/* Temporary showcase page. It exists so every new component can be seen while
+   the design system is built, and is replaced by the router later. */
 
 export function App() {
-  const [api, setApi] = useState<"checking" | "up" | "down">("checking");
-
-  useEffect(() => {
-    fetch("/api/v1/ping")
-      .then(r => setApi(r.ok ? "up" : "down"))
-      .catch(() => setApi("down"));
-  }, []);
-
   return (
-    <main className="p-10 font-sans text-ink">
-      <h1 className="text-2xl font-semibold text-brand-600">M3allem.ma</h1>
-      <p>Ménage - skeleton running.</p>
-      <ul>
-        <li>API: <b>{api}</b></li>
-      </ul>
+    <main className="p-10 space-y-8">
+      <h1 className="font-display text-4xl">M3allem.ma</h1>
+
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Full width</h2>
+        <div className="max-w-sm">
+          <Button fullWidth>Log in</Button>
+        </div>
+      </section>
     </main>
   );
 }
