@@ -21,7 +21,11 @@ const variants: Record<Variant, string> = {
   ghost: "bg-transparent text-brand-600 hover:bg-brand-50",
 };
 
-
+const sizes: Record<Size, string> = {
+  sm: "h-9 px-3 text-sm",
+  md: "h-11 px-5 text-base",
+  lg: "h-13 px-7 text-lg",
+};
 
 export function Button({
   variant = "primary",
