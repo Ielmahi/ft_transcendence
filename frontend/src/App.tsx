@@ -1,4 +1,5 @@
 import { Button } from "./components/ui/Button";
+import { Input } from "./components/ui/Input";
 
 /* Temporary showcase page. It exists so every new component can be seen while
    the design system is built, and is replaced by the router later. */
@@ -31,6 +32,16 @@ export function App() {
         <h2 className="text-sm uppercase tracking-wide text-muted">Full width</h2>
         <div className="max-w-sm">
           <Button fullWidth>Log in</Button>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Inputs</h2>
+        <div className="grid max-w-md gap-4">
+          <Input label="Email" type="email" placeholder="you@example.com" />
+          <Input label="Hours" type="number" defaultValue={2} min={1} max={8} />
+          <Input label="Address" error="Address is too short" />
+          <Input label="City" value="Casablanca" disabled readOnly />
         </div>
       </section>
     </main>
