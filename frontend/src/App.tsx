@@ -1,3 +1,4 @@
+import { CleanerCard, type CleanerSummary } from "./components/provider/CleanerCard";
 import { Avatar } from "./components/ui/Avatar";
 import { Button } from "./components/ui/Button";
 import { Input } from "./components/ui/Input";
@@ -6,6 +7,38 @@ import { StatusPill } from "./components/ui/StatusPill";
 
 /* Temporary showcase page. It exists so every new component can be seen while
    the design system is built, and is replaced by the router later. */
+
+const sampleCleaners: CleanerSummary[] = [
+  {
+    id: "1",
+    fullName: "Fatima Zahra",
+    city: "Casablanca",
+    hourlyRate: 60,
+    ratingAvg: 4.9,
+    reviewCount: 124,
+    bio: "Ménage complet, repassage et vitres. Dix ans d'expérience chez des particuliers.",
+    isAvailable: true,
+  },
+  {
+    id: "2",
+    fullName: "Salma Bennani",
+    city: "Rabat",
+    hourlyRate: 50,
+    ratingAvg: 4.6,
+    reviewCount: 38,
+    bio: "Travail soigné, ponctuelle, produits écologiques.",
+    isAvailable: true,
+  },
+  {
+    id: "3",
+    fullName: "Amal Idrissi",
+    city: "Marrakech",
+    hourlyRate: 70,
+    ratingAvg: 4.2,
+    reviewCount: 9,
+    isAvailable: false,
+  },
+];
 
 export function App() {
   return (
@@ -76,6 +109,15 @@ export function App() {
           <Rating value={4.9} count={124} />
           <Rating value={4.2} count={18} size="sm" />
           <Rating value={3} />
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Cleaner cards</h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {sampleCleaners.map((cleaner) => (
+            <CleanerCard key={cleaner.id} cleaner={cleaner} />
+          ))}
         </div>
       </section>
     </main>
