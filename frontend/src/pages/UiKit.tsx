@@ -1,12 +1,12 @@
-import { CleanerCard, type CleanerSummary } from "./components/provider/CleanerCard";
-import { Avatar } from "./components/ui/Avatar";
-import { Button } from "./components/ui/Button";
-import { Input } from "./components/ui/Input";
-import { Rating } from "./components/ui/Rating";
-import { StatusPill } from "./components/ui/StatusPill";
+import { CleanerCard, type CleanerSummary } from "../components/provider/CleanerCard";
+import { Avatar } from "../components/ui/Avatar";
+import { Button } from "../components/ui/Button";
+import { Input } from "../components/ui/Input";
+import { Rating } from "../components/ui/Rating";
+import { StatusPill } from "../components/ui/StatusPill";
 
-/* Temporary showcase page. It exists so every new component can be seen while
-   the design system is built, and is replaced by the router later. */
+/* Every component in one place. Kept for the whole project: it is the fastest
+   way to check the design system after a token change, and to review RTL. */
 
 const sampleCleaners: CleanerSummary[] = [
   {
@@ -40,10 +40,10 @@ const sampleCleaners: CleanerSummary[] = [
   },
 ];
 
-export function App() {
+export function UiKit() {
   return (
-    <main className="p-10 space-y-8">
-      <h1 className="font-display text-4xl">M3allem.ma</h1>
+    <div className="space-y-8">
+      <h1 className="font-display text-4xl">Design system</h1>
 
       <section className="space-y-3">
         <h2 className="text-sm uppercase tracking-wide text-muted">Variants</h2>
@@ -120,6 +120,6 @@ export function App() {
           ))}
         </div>
       </section>
-    </main>
+    </div>
   );
 }
