@@ -1,8 +1,10 @@
-/* Required by the subject. Real content, not a placeholder. */
+import { Container } from "../components/ui/Container";
+
 
 export function Privacy() {
   return (
-    <article className="max-w-2xl space-y-6">
+    <Container className="py-12">
+      <article className="max-w-2xl space-y-6">
       <header className="space-y-1">
         <h1 className="font-display text-3xl">Privacy policy</h1>
         <p className="text-sm text-muted">Last updated: 24 September 2026</p>
@@ -53,7 +55,8 @@ export function Privacy() {
         <p className="text-muted">
           Questions about this policy can be sent to contact@m3allem.ma.
         </p>
-      </section>
-    </article>
+        </section>
+      </article>
+    </Container>
   );
 }

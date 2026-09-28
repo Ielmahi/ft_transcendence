@@ -6,10 +6,13 @@ const LOCALES = ["FR", "AR", "EN"] as const;
 /* The frame every page sits in: header on top, footer at the bottom, and the
    current page in between. Written once instead of on every page. */
 
+/* The active underline is drawn with ::after so the link keeps the same height
+   as its neighbours and stays on the logo's line. */
 function navClass({ isActive }: { isActive: boolean }): string {
+  const base = "relative leading-none";
   return isActive
-    ? "text-ink border-b-2 border-brand-600 pb-1"
-    : "text-muted hover:text-ink pb-1";
+    ? `${base} text-ink after:absolute after:inset-x-0 after:-bottom-2 after:h-0.5 after:bg-brand-600`
+    : `${base} text-muted hover:text-ink`;
 }
 
 export function AppShell() {
@@ -17,18 +20,22 @@ export function AppShell() {
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-4">
-          <Link to="/" className="font-display text-xl">
-            M3allem.ma
-          </Link>
+          {/* items-baseline, not items-center: the serif logo and the sans nav
+              have different metrics, so only their baselines line up. */}
+          <div className="flex items-baseline gap-8">
+            <Link to="/" className="font-display text-xl leading-none">
+              M3allem.ma
+            </Link>
 
-          <nav className="hidden items-center gap-6 text-sm sm:flex">
-            <NavLink to="/cleaners" className={navClass}>
-              Find a cleaner
-            </NavLink>
-            <NavLink to="/dashboard" className={navClass}>
-              My bookings
-            </NavLink>
-          </nav>
+            <nav className="hidden items-baseline gap-6 text-sm sm:flex">
+              <NavLink to="/cleaners" className={navClass}>
+                Find a cleaner
+              </NavLink>
+              <NavLink to="/dashboard" className={navClass}>
+                My bookings
+              </NavLink>
+            </nav>
+          </div>
 
           <div className="ms-auto flex items-center gap-4">
             {/* Placeholder until i18n is wired: it will switch the language. */}
@@ -49,7 +56,9 @@ export function AppShell() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-10">
+      {/* No width limit here: pages decide, so a hero can reach the screen
+          edges while text sections stay inside a Container. */}
+      <main className="flex-1">
         <Outlet />
       </main>
 

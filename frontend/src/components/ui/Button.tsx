@@ -27,6 +27,24 @@ const sizes: Record<Size, string> = {
   lg: "h-13 px-7 text-lg",
 };
 
+/* Exported so a <Link> can look exactly like a button without duplicating
+   these classes. Use it only when the action is a navigation; anything that
+   performs an action stays a real <button>. */
+export function buttonClasses(
+  options: {
+    variant?: Variant;
+    size?: Size;
+    fullWidth?: boolean;
+    className?: string;
+  } = {},
+): string {
+  const { variant = "primary", size = "md", fullWidth = false, className = "" } = options;
+
+  return [base, variants[variant], sizes[size], fullWidth ? "w-full" : "", className]
+    .join(" ")
+    .trim();
+}
+
 export function Button({
   variant = "primary",
   size = "md",
@@ -35,16 +53,8 @@ export function Button({
   children,
   ...rest
 }: ButtonProps) {
-  const classes = [
-    base,
-    variants[variant],
-    sizes[size],
-    fullWidth ? "w-full" : "",
-    className,
-  ].join(" ");
-
   return (
-    <button className={classes} {...rest}>
+    <button className={buttonClasses({ variant, size, fullWidth, className })} {...rest}>
       {children}
     </button>
   );

@@ -1,5 +1,6 @@
+import { Link } from "react-router";
 import { Avatar } from "../ui/Avatar";
-import { Button } from "../ui/Button";
+import { Button, buttonClasses } from "../ui/Button";
 import { Rating } from "../ui/Rating";
 
 /* What a card needs from a cleaner. The search endpoint returns exactly this
@@ -7,7 +8,7 @@ import { Rating } from "../ui/Rating";
 export type CleanerSummary = {
   id: string;
   fullName: string;
-  avatarUrl?: string | null;
+  photoUrl?: string | null;
   city: string;
   hourlyRate: number;
   ratingAvg: number;
@@ -18,37 +19,55 @@ export type CleanerSummary = {
 
 type CleanerCardProps = {
   cleaner: CleanerSummary;
-  onView?: (id: string) => void;
 };
 
-export function CleanerCard({ cleaner, onView }: CleanerCardProps) {
-  const { fullName, avatarUrl, city, hourlyRate, ratingAvg, reviewCount, bio, isAvailable } =
+export function CleanerCard({ cleaner }: CleanerCardProps) {
+  const { id, fullName, photoUrl, city, hourlyRate, ratingAvg, reviewCount, bio, isAvailable } =
     cleaner;
 
   return (
-    <article className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5">
-      <div className="flex items-start gap-3">
-        <Avatar name={fullName} src={avatarUrl} size="lg" />
-
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate font-display text-xl">{fullName}</h3>
-          <p className="text-sm text-muted">{city}</p>
-          <div className="mt-1">
-            <Rating value={ratingAvg} count={reviewCount} size="sm" />
+    <article className="flex flex-col overflow-hidden rounded-card border border-line bg-surface">
+      <div className="relative aspect-[4/3] bg-sand">
+        {photoUrl ? (
+          <img src={photoUrl} alt={fullName} className="h-full w-full object-cover" />
+        ) : (
+          <div className="flex h-full items-center justify-center">
+            <Avatar name={fullName} size="lg" />
           </div>
-        </div>
+        )}
+
+        {!isAvailable && (
+          <span className="absolute top-3 end-3 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-medium text-muted">
+            Unavailable
+          </span>
+        )}
       </div>
 
-      {bio && <p className="line-clamp-2 text-sm text-muted">{bio}</p>}
+      <div className="flex flex-1 flex-col gap-3 p-5">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="truncate text-lg font-semibold">{fullName}</h3>
+          <Rating value={ratingAvg} count={reviewCount} size="sm" />
+        </div>
 
-      <div className="mt-auto flex items-end justify-between gap-3">
-        <p className="text-lg font-semibold">
-          {hourlyRate} <span className="text-sm font-normal text-muted">MAD/h</span>
-        </p>
+        <p className="text-sm text-muted">{city}</p>
 
-        <Button size="sm" disabled={!isAvailable} onClick={() => onView?.(cleaner.id)}>
-          {isAvailable ? "View profile" : "Unavailable"}
-        </Button>
+        {bio && <p className="line-clamp-2 text-sm text-muted">“{bio}”</p>}
+
+        <div className="mt-auto flex items-end justify-between gap-3 pt-2">
+          <p className="text-lg font-semibold">
+            {hourlyRate} <span className="text-sm font-normal text-muted">MAD/h</span>
+          </p>
+
+          {isAvailable ? (
+            <Link to={`/cleaners/${id}`} className={buttonClasses({ size: "sm" })}>
+              View profile
+            </Link>
+          ) : (
+            <Button size="sm" disabled>
+              View profile
+            </Button>
+          )}
+        </div>
       </div>
     </article>
   );
