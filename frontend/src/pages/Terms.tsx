@@ -1,8 +1,10 @@
-/* Required by the subject. Real content, not a placeholder. */
+import { Container } from "../components/ui/Container";
+
 
 export function Terms() {
   return (
-    <article className="max-w-2xl space-y-6">
+    <Container className="py-12">
+      <article className="max-w-2xl space-y-6">
       <header className="space-y-1">
         <h1 className="font-display text-3xl">Terms of service</h1>
         <p className="text-sm text-muted">Last updated: 24 September 2026</p>
@@ -62,7 +64,8 @@ export function Terms() {
           the accuracy of the address and the conditions on site. M3allem.ma is
           responsible for keeping the service available and the data safe.
         </p>
-      </section>
-    </article>
+        </section>
+      </article>
+    </Container>
   );
 }

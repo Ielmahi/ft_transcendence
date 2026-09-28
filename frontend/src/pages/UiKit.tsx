@@ -5,8 +5,6 @@ import { Input } from "../components/ui/Input";
 import { Rating } from "../components/ui/Rating";
 import { StatusPill } from "../components/ui/StatusPill";
 
-/* Every component in one place. Kept for the whole project: it is the fastest
-   way to check the design system after a token change, and to review RTL. */
 
 const sampleCleaners: CleanerSummary[] = [
   {
@@ -42,7 +40,7 @@ const sampleCleaners: CleanerSummary[] = [
 
 export function UiKit() {
   return (
-    <div className="space-y-8">
+    <div className="mx-auto max-w-6xl space-y-8 px-4 py-12">
       <h1 className="font-display text-4xl">Design system</h1>
 
       <section className="space-y-3">
