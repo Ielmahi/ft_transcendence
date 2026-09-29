@@ -1,0 +1,57 @@
+{
+  "updated": "Last updated: 24 September 2026",
+  "privacy": {
+    "title": "Privacy policy",
+    "sections": [
+      {
+        "heading": "What we collect",
+        "body": "When you create an account we store your name, email address, optional phone number, preferred language and, if you upload one, a profile photo. Cleaners also store their city, hourly rate and a short bio. Bookings store the address of the job, its date, its duration and its price. Messages exchanged about a booking are stored so both sides can read them later."
+      },
+      {
+        "heading": "Why we collect it",
+        "body": "This data exists only to run the service: showing cleaners to customers, letting both sides agree on a booking, exchanging messages about it, and publishing reviews once a job is done. We do not sell it and we do not use it for advertising."
+      },
+      {
+        "heading": "How it is protected",
+        "body": "Passwords are hashed with argon2 and are never stored in readable form. The site is served over HTTPS. Only the customer and the cleaner of a booking can read its messages."
+      },
+      {
+        "heading": "Your rights",
+        "body": "You can edit your profile at any time from the settings page, and ask for your account and its data to be deleted. Bookings kept for accounting purposes are anonymised rather than removed."
+      },
+      {
+        "heading": "Contact",
+        "body": "Questions about this policy can be sent to contact@m3allem.ma."
+      }
+    ]
+  },
+  "terms": {
+    "title": "Terms of service",
+    "sections": [
+      {
+        "heading": "What M3allem.ma is",
+        "body": "M3allem.ma connects customers who need house cleaning with independent cleaners. We are not the employer of the cleaners and we do not perform the work ourselves."
+      },
+      {
+        "heading": "Accounts",
+        "body": "You must give accurate information and keep your password private. One account per person. An account that is used to harass others or to post false information can be suspended."
+      },
+      {
+        "heading": "Bookings and price",
+        "body": "The price of a booking is the number of hours multiplied by the cleaner's hourly rate at the moment the request is sent. A later change of rate does not affect bookings already made. A cleaner may accept or decline a request. Either side may cancel while the booking is still requested or accepted."
+      },
+      {
+        "heading": "Payment",
+        "body": "Payment is arranged directly between the customer and the cleaner. M3allem.ma does not process payments and does not take a commission."
+      },
+      {
+        "heading": "Reviews and messages",
+        "body": "A customer can review a booking once it is completed. Reviews must describe the service honestly. Messages are limited to the booking they belong to. Abusive content can be removed and the account suspended."
+      },
+      {
+        "heading": "Responsibility",
+        "body": "Cleaners are responsible for the work they deliver, and customers for the accuracy of the address and the conditions on site. M3allem.ma is responsible for keeping the service available and the data safe."
+      }
+    ]
+  }
+}

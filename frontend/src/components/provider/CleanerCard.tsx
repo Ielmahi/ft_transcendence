@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Avatar } from "../ui/Avatar";
 import { Button, buttonClasses } from "../ui/Button";
@@ -22,6 +23,7 @@ type CleanerCardProps = {
 };
 
 export function CleanerCard({ cleaner }: CleanerCardProps) {
+  const { t } = useTranslation();
   const { id, fullName, photoUrl, city, hourlyRate, ratingAvg, reviewCount, bio, isAvailable } =
     cleaner;
 
@@ -38,33 +40,45 @@ export function CleanerCard({ cleaner }: CleanerCardProps) {
 
         {!isAvailable && (
           <span className="absolute top-3 end-3 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-medium text-muted">
-            Unavailable
+            {t("common.unavailable")}
           </span>
         )}
       </div>
 
       <div className="flex flex-1 flex-col gap-3 p-5">
         <div className="flex items-start justify-between gap-3">
-          <h3 className="truncate text-lg font-semibold">{fullName}</h3>
-          <Rating value={ratingAvg} count={reviewCount} size="sm" />
+          {/* dir="auto": a Latin name inside an Arabic page keeps its own
+              direction, so punctuation and ellipsis do not jump. */}
+          <h3 dir="auto" className="min-w-0 flex-1 text-lg font-semibold">
+            {fullName}
+          </h3>
+          <span className="shrink-0">
+            <Rating value={ratingAvg} count={reviewCount} size="sm" />
+          </span>
         </div>
 
-        <p className="text-sm text-muted">{city}</p>
+        <p dir="auto" className="text-sm text-muted">
+          {city}
+        </p>
 
-        {bio && <p className="line-clamp-2 text-sm text-muted">“{bio}”</p>}
+        {bio && (
+          <p dir="auto" className="line-clamp-2 text-sm text-muted">
+            “{bio}”
+          </p>
+        )}
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-2">
           <p className="text-lg font-semibold">
-            {hourlyRate} <span className="text-sm font-normal text-muted">MAD/h</span>
+            {hourlyRate} <span className="text-sm font-normal text-muted">{t("common.perHour")}</span>
           </p>
 
           {isAvailable ? (
             <Link to={`/cleaners/${id}`} className={buttonClasses({ size: "sm" })}>
-              View profile
+              {t("common.viewProfile")}
             </Link>
           ) : (
             <Button size="sm" disabled>
-              View profile
+              {t("common.viewProfile")}
             </Button>
           )}
         </div>

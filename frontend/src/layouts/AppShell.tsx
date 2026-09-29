@@ -1,10 +1,9 @@
+import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet } from "react-router";
 import { Avatar } from "../components/ui/Avatar";
+import { LOCALES, type Locale } from "../i18n";
 
-const LOCALES = ["FR", "AR", "EN"] as const;
-
-/* The frame every page sits in: header on top, footer at the bottom, and the
-   current page in between. Written once instead of on every page. */
+/* The frame every page sits in: header, the current page, footer. */
 
 /* The active underline is drawn with ::after so the link keeps the same height
    as its neighbours and stays on the logo's line. */
@@ -16,6 +15,8 @@ function navClass({ isActive }: { isActive: boolean }): string {
 }
 
 export function AppShell() {
+  const { t, i18n } = useTranslation();
+
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b border-line bg-surface">
@@ -24,29 +25,35 @@ export function AppShell() {
               have different metrics, so only their baselines line up. */}
           <div className="flex items-baseline gap-8">
             <Link to="/" className="font-display text-xl leading-none">
-              M3allem.ma
+              {t("brand")}
             </Link>
 
             <nav className="hidden items-baseline gap-6 text-sm sm:flex">
               <NavLink to="/cleaners" className={navClass}>
-                Find a cleaner
+                {t("nav.findCleaner")}
               </NavLink>
               <NavLink to="/dashboard" className={navClass}>
-                My bookings
+                {t("nav.myBookings")}
               </NavLink>
             </nav>
           </div>
 
           <div className="ms-auto flex items-center gap-4">
-            {/* Placeholder until i18n is wired: it will switch the language. */}
             <div className="flex items-center gap-2 text-sm">
               {LOCALES.map((locale) => (
                 <button
                   key={locale}
                   type="button"
-                  className="text-muted hover:text-ink"
+                  lang={locale}
+                  aria-current={i18n.language === locale ? "true" : undefined}
+                  onClick={() => i18n.changeLanguage(locale as Locale)}
+                  className={
+                    i18n.language === locale
+                      ? "font-medium text-ink underline underline-offset-4"
+                      : "text-muted hover:text-ink"
+                  }
                 >
-                  {locale}
+                  {locale.toUpperCase()}
                 </button>
               ))}
             </div>
@@ -64,16 +71,19 @@ export function AppShell() {
 
       <footer className="border-t border-line bg-surface">
         <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted sm:flex-row sm:items-center">
-          <p>© {new Date().getFullYear()} M3allem.ma</p>
+          {/* © + year + brand is an LTR unit: without dir the symbol moves. */}
+          <p dir="ltr" className="rtl:text-end">
+            {t("footer.rights", { year: new Date().getFullYear() })}
+          </p>
           <nav className="flex gap-4 sm:ms-auto">
             <Link to="/privacy" className="hover:text-ink">
-              Privacy
+              {t("footer.privacy")}
             </Link>
             <Link to="/terms" className="hover:text-ink">
-              Terms
+              {t("footer.terms")}
             </Link>
             <Link to="/ui" className="hover:text-ink">
-              Design system
+              {t("footer.designSystem")}
             </Link>
           </nav>
         </div>

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 type RatingProps = {
   value: number;
   count?: number;
@@ -19,6 +20,7 @@ function Star({ filled, className }: { filled: boolean; className: string }) {
 }
 
 export function Rating({ value, count, size = "md" }: RatingProps) {
+  const { t } = useTranslation();
   const rounded = Math.round(value);
   const star = size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4";
   const text = size === "sm" ? "text-xs" : "text-sm";
@@ -36,7 +38,8 @@ export function Rating({ value, count, size = "md" }: RatingProps) {
 
       {/* The stars are decorative, so the real value is announced here. */}
       <span className="sr-only">
-        {value.toFixed(1)} out of 5{count !== undefined ? `, ${count} reviews` : ""}
+        {t("common.ratingOutOfFive", { value: value.toFixed(1) })}
+        {count !== undefined ? `, ${t("common.reviews", { count })}` : ""}
       </span>
     </span>
   );

@@ -1,0 +1,70 @@
+{
+  "brand": "M3allem.ma",
+  "nav": {
+    "findCleaner": "Trouver une femme de ménage",
+    "myBookings": "Mes réservations"
+  },
+  "footer": {
+    "rights": "© {{year}} M3allem.ma",
+    "privacy": "Confidentialité",
+    "terms": "Conditions",
+    "designSystem": "Design system"
+  },
+  "common": {
+    "perHour": "MAD/h",
+    "seeAll": "Voir toutes les femmes de ménage",
+    "viewProfile": "Voir le profil",
+    "unavailable": "Indisponible",
+    "city": "Ville",
+    "reviews_one": "{{count}} avis",
+    "reviews_other": "{{count}} avis",
+    "ratingOutOfFive": "{{value}} sur 5"
+  },
+  "landing": {
+    "kicker": "Femmes de ménage de confiance\npartout au Maroc",
+    "heroAlt": "Une femme de ménage au travail dans une maison marocaine",
+    "title": "Experts locaux.\nTravail de confiance.",
+    "subtitle": "Le ménage, bien fait.\nDes professionnels près de chez vous.",
+    "search": "Trouver une femme de ménage →",
+    "trust": {
+      "reviews": "De vrais avis clients",
+      "nearYou": "Des professionnels près de chez vous",
+      "prices": "Des tarifs horaires clairs",
+      "economy": "Une économie locale plus forte"
+    },
+    "handwritten": "Fiers de notre\nsavoir-faire",
+    "featured": "Femmes de ménage à {{city}}",
+    "howItWorks": "Comment ça marche",
+    "steps": {
+      "city": {
+        "title": "Choisissez votre ville",
+        "text": "Dites-nous où vous avez besoin d'aide."
+      },
+      "pick": {
+        "title": "Choisissez une professionnelle",
+        "text": "Comparez les tarifs, les notes et les avis."
+      },
+      "book": {
+        "title": "Réservez vos heures",
+        "text": "Le prix, c'est simplement heures × tarif horaire."
+      },
+      "review": {
+        "title": "Laissez un avis",
+        "text": "Notez le travail une fois la mission terminée."
+      }
+    },
+    "closing": "Les mêmes personnes.\nUn Maroc plus lumineux."
+  },
+  "status": {
+    "requested": "Demandée",
+    "accepted": "Acceptée",
+    "declined": "Refusée",
+    "completed": "Terminée",
+    "cancelled": "Annulée"
+  },
+  "notFound": {
+    "title": "Cette page n'existe pas",
+    "text": "L'adresse est peut-être incorrecte, ou la page a été supprimée.",
+    "back": "Retour à l'accueil"
+  }
+}
