@@ -1,0 +1,70 @@
+{
+  "brand": "M3allem.ma",
+  "nav": {
+    "findCleaner": "Find a cleaner",
+    "myBookings": "My bookings"
+  },
+  "footer": {
+    "rights": "© {{year}} M3allem.ma",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "designSystem": "Design system"
+  },
+  "common": {
+    "perHour": "MAD/h",
+    "seeAll": "See all cleaners",
+    "viewProfile": "View profile",
+    "unavailable": "Unavailable",
+    "city": "City",
+    "reviews_one": "{{count}} review",
+    "reviews_other": "{{count}} reviews",
+    "ratingOutOfFive": "{{value}} out of 5"
+  },
+  "landing": {
+    "kicker": "Trusted local cleaners\nacross Morocco",
+    "heroAlt": "A cleaner at work in a Moroccan home",
+    "title": "Local experts.\nTrusted work.",
+    "subtitle": "Home cleaning, done right.\nSkilled cleaners near you.",
+    "search": "Find a cleaner →",
+    "trust": {
+      "reviews": "Real customer reviews",
+      "nearYou": "Cleaners in your area",
+      "prices": "Clear hourly prices",
+      "economy": "A stronger local economy"
+    },
+    "handwritten": "Fiers de notre\nsavoir-faire",
+    "featured": "Featured cleaners in {{city}}",
+    "howItWorks": "How it works",
+    "steps": {
+      "city": {
+        "title": "Choose your city",
+        "text": "Tell us where you need help at home."
+      },
+      "pick": {
+        "title": "Pick a cleaner",
+        "text": "Compare hourly rates, ratings and reviews."
+      },
+      "book": {
+        "title": "Book the hours",
+        "text": "The price is simply hours × the hourly rate."
+      },
+      "review": {
+        "title": "Rate the work",
+        "text": "Leave a review once the job is done."
+      }
+    },
+    "closing": "Same people.\nBrighter Morocco."
+  },
+  "status": {
+    "requested": "Requested",
+    "accepted": "Accepted",
+    "declined": "Declined",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "notFound": {
+    "title": "This page does not exist",
+    "text": "The address may be wrong, or the page may have been removed.",
+    "back": "Back to home"
+  }
+}

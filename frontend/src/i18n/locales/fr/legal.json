@@ -1,0 +1,57 @@
+{
+  "updated": "Dernière mise à jour : 24 septembre 2026",
+  "privacy": {
+    "title": "Politique de confidentialité",
+    "sections": [
+      {
+        "heading": "Ce que nous collectons",
+        "body": "À la création d'un compte, nous enregistrons votre nom, votre adresse e-mail, un numéro de téléphone facultatif, votre langue préférée et, si vous en ajoutez une, une photo de profil. Les femmes et hommes de ménage enregistrent aussi leur ville, leur tarif horaire et une courte présentation. Une réservation enregistre l'adresse de la mission, sa date, sa durée et son prix. Les messages échangés au sujet d'une réservation sont conservés pour que les deux parties puissent les relire."
+      },
+      {
+        "heading": "Pourquoi nous les collectons",
+        "body": "Ces données servent uniquement à faire fonctionner le service : afficher les professionnels aux clients, permettre aux deux parties de s'accorder sur une réservation, échanger des messages à son sujet et publier un avis une fois la mission terminée. Nous ne les vendons pas et ne les utilisons pas à des fins publicitaires."
+      },
+      {
+        "heading": "Comment elles sont protégées",
+        "body": "Les mots de passe sont hachés avec argon2 et ne sont jamais stockés en clair. Le site est servi en HTTPS. Seuls le client et le professionnel d'une réservation peuvent lire ses messages."
+      },
+      {
+        "heading": "Vos droits",
+        "body": "Vous pouvez modifier votre profil à tout moment depuis la page des réglages, et demander la suppression de votre compte et de ses données. Les réservations conservées à des fins comptables sont anonymisées plutôt que supprimées."
+      },
+      {
+        "heading": "Contact",
+        "body": "Toute question sur cette politique peut être envoyée à contact@m3allem.ma."
+      }
+    ]
+  },
+  "terms": {
+    "title": "Conditions d'utilisation",
+    "sections": [
+      {
+        "heading": "Ce qu'est M3allem.ma",
+        "body": "M3allem.ma met en relation des clients qui ont besoin d'un ménage à domicile avec des professionnels indépendants. Nous ne sommes pas leur employeur et nous n'effectuons pas le travail nous-mêmes."
+      },
+      {
+        "heading": "Comptes",
+        "body": "Vous devez fournir des informations exactes et garder votre mot de passe confidentiel. Un seul compte par personne. Un compte utilisé pour harceler autrui ou publier de fausses informations peut être suspendu."
+      },
+      {
+        "heading": "Réservations et prix",
+        "body": "Le prix d'une réservation correspond au nombre d'heures multiplié par le tarif horaire du professionnel au moment de la demande. Un changement de tarif ultérieur ne modifie pas les réservations déjà effectuées. Le professionnel peut accepter ou refuser une demande. Chaque partie peut annuler tant que la réservation est demandée ou acceptée."
+      },
+      {
+        "heading": "Paiement",
+        "body": "Le paiement se fait directement entre le client et le professionnel. M3allem.ma ne traite aucun paiement et ne prélève aucune commission."
+      },
+      {
+        "heading": "Avis et messages",
+        "body": "Un client peut laisser un avis une fois la mission terminée. Les avis doivent décrire honnêtement la prestation. Les messages sont limités à la réservation à laquelle ils appartiennent. Tout contenu abusif peut être supprimé et le compte suspendu."
+      },
+      {
+        "heading": "Responsabilité",
+        "body": "Les professionnels sont responsables du travail qu'ils réalisent, et les clients de l'exactitude de l'adresse et des conditions sur place. M3allem.ma est responsable de la disponibilité du service et de la sécurité des données."
+      }
+    ]
+  }
+}

@@ -1,9 +1,11 @@
+import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { CleanerCard, type CleanerSummary } from "../components/provider/CleanerCard";
 import { Button } from "../components/ui/Button";
 import { Container } from "../components/ui/Container";
 import { Ornament } from "../components/ui/Ornament";
 
+/* Sample data until GET /api/v1/providers exists. */
 const featured: CleanerSummary[] = [
   {
     id: "1",
@@ -42,19 +44,8 @@ const featured: CleanerSummary[] = [
 
 const CITIES = ["Casablanca", "Rabat", "Marrakech", "Tanger", "Fès", "Agadir"];
 
-const TRUST = [
-  "Real customer reviews",
-  "Cleaners in your area",
-  "Clear hourly prices",
-  "A stronger local economy",
-];
-
-const STEPS = [
-  { title: "Choose your city", text: "Tell us where you need help at home." },
-  { title: "Pick a cleaner", text: "Compare hourly rates, ratings and reviews." },
-  { title: "Book the hours", text: "The price is simply hours × the hourly rate." },
-  { title: "Rate the work", text: "Leave a review once the job is done." },
-];
+const TRUST = ["reviews", "nearYou", "prices", "economy"] as const;
+const STEPS = ["city", "pick", "book", "review"] as const;
 
 /* The photo sits under the text, so the cream fades over its left side until
    the headline is readable. Written as a gradient rather than a second image
@@ -67,42 +58,45 @@ const heroFade =
   " transparent 72%)";
 
 export function Landing() {
+  const { t } = useTranslation();
+
   return (
     <div>
       {/* ---------- hero: full width, photo bleeding to the edges ---------- */}
       <section className="relative isolate bg-sand">
+        {/* Mirrored in Arabic: the text moves to the right, so the subject has
+            to move to the left. The photo carries no writing, so flipping it is
+            safe; an image with text would need a second asset instead. */}
         <img
           src="/images/hero.jpg"
-          alt="A cleaner at work in a Moroccan home"
-          className="absolute inset-0 h-full w-full object-cover object-[right_10%]"
+          alt={t("landing.heroAlt")}
+          className="absolute inset-0 h-full w-full object-cover object-[right_10%] rtl:-scale-x-100"
         />
-        <div className="absolute inset-0 hidden lg:block" style={{ background: heroFade }} />
+        {/* In Arabic the text sits on the right, so the fade is mirrored. */}
+        <div
+          className="absolute inset-0 hidden lg:block rtl:-scale-x-100"
+          style={{ background: heroFade }}
+        />
         {/* Small screens have no room for a side-by-side split. */}
         <div className="absolute inset-0 bg-sand/85 lg:hidden" />
 
         <Container className="relative py-16 sm:py-20 lg:py-28">
           <div className="max-w-xl">
-            <p className="text-xs uppercase tracking-[0.2em] text-clay-500">
-              Trusted local cleaners
-              <br />
-              across Morocco
+            <p className="whitespace-pre-line text-xs uppercase tracking-[0.2em] text-clay-500">
+              {t("landing.kicker")}
             </p>
 
-            <h1 className="mt-6 font-display text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">
-              Local experts.
-              <br />
-              Trusted work.
+            <h1 className="mt-6 whitespace-pre-line font-display text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">
+              {t("landing.title")}
             </h1>
 
-            <p className="mt-6 text-lg text-muted">
-              Home cleaning, done right.
-              <br />
-              Skilled cleaners near you.
+            <p className="mt-6 whitespace-pre-line text-lg text-muted">
+              {t("landing.subtitle")}
             </p>
 
             <form className="mt-10 flex flex-col gap-2 rounded-card bg-surface p-2 shadow-sm sm:flex-row">
               <label className="flex flex-1 items-center px-3">
-                <span className="sr-only">City</span>
+                <span className="sr-only">{t("common.city")}</span>
                 <select
                   className="h-11 w-full bg-transparent text-sm focus:outline-none"
                   defaultValue="Casablanca"
@@ -113,36 +107,36 @@ export function Landing() {
                 </select>
               </label>
 
-              <Button type="submit">Find a cleaner →</Button>
+              <Button type="submit">{t("landing.search")}</Button>
             </form>
 
             <ul className="mt-8 grid gap-3 text-sm text-ink/80 sm:grid-cols-2">
-              {TRUST.map((item) => (
-                <li key={item} className="flex items-center gap-2">
+              {TRUST.map((key) => (
+                <li key={key} className="flex items-center gap-2">
                   <Ornament className="h-4 w-4 shrink-0 text-clay-500" />
-                  {item}
+                  {t(`landing.trust.${key}`)}
                 </li>
               ))}
             </ul>
           </div>
         </Container>
 
-        <p className="absolute bottom-8 end-8 hidden text-end font-script text-xl leading-tight text-white drop-shadow lg:block">
-          Fiers de notre
-          <br />
-          savoir-faire
+        <p className="absolute bottom-8 end-8 hidden whitespace-pre-line text-end font-script text-xl leading-tight text-white drop-shadow lg:block">
+          {t("landing.handwritten")}
         </p>
       </section>
 
       {/* ---------- featured cleaners ---------- */}
       <Container className="py-16">
         <div className="flex items-end justify-between gap-4">
-          <h2 className="font-display text-3xl">Featured cleaners in Casablanca</h2>
+          <h2 dir="auto" className="font-display text-3xl">
+            {t("landing.featured", { city: "Casablanca" })}
+          </h2>
           <Link
             to="/cleaners"
             className="whitespace-nowrap text-sm text-brand-600 underline underline-offset-4 hover:text-brand-700"
           >
-            See all cleaners →
+            {t("common.seeAll")} →
           </Link>
         </div>
 
@@ -155,15 +149,15 @@ export function Landing() {
 
       {/* ---------- how it works ---------- */}
       <Container className="pb-16">
-        <h2 className="font-display text-3xl">How it works</h2>
+        <h2 className="font-display text-3xl">{t("landing.howItWorks")}</h2>
         <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((step, index) => (
-            <li key={step.title} className="space-y-3">
+          {STEPS.map((key, index) => (
+            <li key={key} className="space-y-3">
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 font-medium text-brand-600">
                 {index + 1}
               </span>
-              <h3 className="font-semibold">{step.title}</h3>
-              <p className="text-sm text-muted">{step.text}</p>
+              <h3 className="font-semibold">{t(`landing.steps.${key}.title`)}</h3>
+              <p className="text-sm text-muted">{t(`landing.steps.${key}.text`)}</p>
             </li>
           ))}
         </ol>
@@ -179,10 +173,8 @@ export function Landing() {
         />
 
         <Container className="relative py-18">
-          <p className="font-script text-3xl leading-tight text-clay-600">
-            Same people.
-            <br />
-            Brighter Morocco.
+          <p className="whitespace-pre-line font-script text-3xl leading-tight text-clay-600">
+            {t("landing.closing")}
           </p>
         </Container>
       </section>
