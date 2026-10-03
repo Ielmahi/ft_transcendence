@@ -1,0 +1,146 @@
+import type { FastifyInstance } from "fastify";
+//Unlike import type, this imports code that will actually run.
+import { z } from "zod";
+import { Role,Prisma } from "../../generated/prisma/index.js";
+import {readFileSync} from "node:fs";//Node’s built-in filesystem module
+import {db} from "../../lib/db.ts";
+import { hashPassword } from "../../lib/auth/password.ts";
+
+
+const blocklistText=readFileSync(
+    new URL("./common-passwords.txt",import.meta.url),
+    "utf8",
+)
+const blockedPasswords=new Set(blocklistText.split(/\r?\n/).filter((line)=>line.length>0),);
+
+//registerBodySchema is a Zod object-schema instance. Its TypeScript type is a form of ZodObject
+//z.strictObject(...) is a function that returns a validator object
+const registerBodySchema = z.strictObject({
+  fullName: z.string().trim().min(1),
+  email: z.email(),
+  password: z
+    .string()
+    .min(10, "Password must contain at least 10 characters.")
+    .max(128, "Password must contain at most 128 characters."),
+  role: z.enum([Role.customer, Role.provider]),
+});
+
+export async function authRoutes(app: FastifyInstance) {
+  app.get("/ping", async () => {
+    return { message: "Auth routes are working!" };
+  });
+  app.post("/register", async (request, reply) => {
+    const result = registerBodySchema.safeParse(request.body);
+
+    if (!result.success) {
+        const details=result.error.issues.map((issue)=>{
+            const field = issue.path[0] ?? null;
+            let code = field===null?"INVALID_BODY" : "INVALID_FIELD";
+
+            if(field === "password"){
+                if(issue.code === "too_small"){
+                    code="PASSWORD_TOO_SHORT";
+                }
+                else if(issue.code === "too_big"){
+                    code = "PASSWORD_TOO_LONG";
+                }
+            }else if(field === "email" && issue.code === "invalid_format"){
+                code="EMAIL_INVALID";
+            }
+            return {
+                field:field,
+                code:code,
+                message:issue.message,
+            };
+        });
+
+      return reply.code(400).send({
+        error: {
+          code: "INVALID_REGISTRATION",
+          message: "Registration details are invalid.",
+          details:details,
+        },
+      });
+    }
+   
+
+    if(blockedPasswords.has(result.data.password)){
+        return reply.code(400).send({
+            error:{
+                code:"INVALID_REGISTRATION",
+                message:"Registration details are invalid.",
+                details:[
+                    {
+                        field:"password",
+                        code:"PASSWORD_TOO_COMMON",
+                        message:"This password is too common. Choose another password.",
+                    },
+                ],
+            },
+        });
+    }
+
+     const existingUser = await db.user.findUnique({
+        where:{
+            email:result.data.email,
+        },
+        select:{
+            id:true,
+        },
+    });
+    if(existingUser){
+        return reply.code(409).send({
+            error:{
+                code:"INVALID_REGISTRATION",
+                message:"Registration details are invalid.",
+                details:[
+                    {
+                        field:"email",
+                        code:"EMAIL_ALREADY_IN_USE",
+                        message:"An account with this email already exists.",
+                    },
+                ],
+            },
+        });
+    }
+    const passwordHash = await hashPassword(result.data.password);
+    try{
+
+        const user=await db.user.create({
+            data:{
+                fullName: result.data.fullName,
+                email: result.data.email,
+                role: result.data.role,
+                passwordHash:passwordHash,
+            },
+            select:{
+                id:true,
+                fullName:true,
+                email:true,
+                role:true,
+            },
+        });
+        return reply.code(201).send({
+            user:user,//javascript object containing the fiels i. selected in db.user.create()
+        });
+    }catch(error){
+        if(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002" && Array.isArray(error.meta?.target) && error.meta.target.includes("email")){
+            return reply.code(409).send({
+                error:{
+                    code:"INVALID_REGISTRATION",
+                    message:"Registration details are invalid.",
+                    details:[
+                        {
+                            field:"email",
+                            code:"EMAIL_ALREADY_IN_USE",
+                            message:"An account with this email already exists.",
+                        },
+                    ],
+                },
+            });
+        }
+        throw error;
+    }
+
+  });
+}
