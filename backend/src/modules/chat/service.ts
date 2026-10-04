@@ -1,4 +1,5 @@
 import { db } from "../../lib/db.ts";
+import type { Prisma } from "../../generated/prisma/client.js";
 
 export async function checkBookingAccess(bookingId: string, userId: string) {
   const booking = await db.booking.findUnique({
@@ -43,4 +44,87 @@ export async function sendMessage(
       body: text.trim()
     }
   });
+}
+
+export interface MessageHistoryOptions {
+  limit?: number;
+  cursor?: string;
+}
+
+export async function getMessageHistory(
+  bookingId: string,
+  userId: string,
+  options: MessageHistoryOptions = {}
+) {
+  const hasAccess = await checkBookingAccess(bookingId, userId);
+
+  if (!hasAccess) {
+    throw new Error("You cannot read messages from this booking");
+  }
+
+  let limit = options.limit;
+  const cursor = options.cursor;
+
+  if (limit === undefined) {
+    limit = 50;
+  }
+
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+    throw new Error("Message history limit must be an integer between 1 and 100");
+  }
+
+  if (cursor !== undefined) {
+    // Message IDs use the UUID format stored in our database.
+    const uuidFormat = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+    if (typeof cursor !== "string" || !uuidFormat.test(cursor)) {
+      throw new Error("Invalid message history cursor");
+    }
+
+    // A cursor must belong to this booking, not another conversation.
+    const cursorMessage = await db.message.findFirst({
+      where: { id: cursor, bookingId },
+      select: { id: true }
+    });
+
+    if (cursorMessage === null) {
+      throw new Error("Invalid message history cursor");
+    }
+  }
+
+  const query: Prisma.MessageFindManyArgs = {
+    where: { bookingId },
+    // Fetch newest first; the ID breaks ties for equal timestamps.
+    orderBy: [
+      { createdAt: "desc" },
+      { id: "desc" }
+    ],
+    // One extra message lets us check whether another page exists.
+    take: limit + 1
+  };
+
+  if (cursor !== undefined) {
+    query.cursor = { id: cursor };
+    query.skip = 1; // Do not include the cursor message again.
+  }
+
+  const rows = await db.message.findMany(query);
+
+  const hasMore = rows.length > limit;
+  const messages = rows.slice(0, limit);
+
+  // The database gives us newest first. The chat displays oldest first.
+  messages.reverse();
+
+  let nextCursor: string | null = null;
+  const oldestMessage = messages[0];
+
+  if (hasMore && oldestMessage !== undefined) {
+    nextCursor = oldestMessage.id;
+  }
+
+  return {
+    messages,
+    nextCursor
+  };
 }
