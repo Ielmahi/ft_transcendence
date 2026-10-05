@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { CleanerCard, type CleanerSummary } from "../components/provider/CleanerCard";
 import { CleanerCardSkeleton } from "../components/provider/CleanerCardSkeleton";
 import { Avatar } from "../components/ui/Avatar";
@@ -7,9 +8,12 @@ import { EmptyState } from "../components/ui/EmptyState";
 import { Icon, type IconName } from "../components/ui/Icon";
 import { Input } from "../components/ui/Input";
 import { Modal } from "../components/ui/Modal";
+import { Pagination } from "../components/ui/Pagination";
 import { Rating } from "../components/ui/Rating";
+import { Select } from "../components/ui/Select";
 import { Skeleton } from "../components/ui/Skeleton";
-import { StatusPill } from "../components/ui/StatusPill";
+import { StatusPill, type BookingStatus } from "../components/ui/StatusPill";
+import { Tabs } from "../components/ui/Tabs";
 import { useToast } from "../components/ui/Toast";
 
 
@@ -53,6 +57,9 @@ const sampleCleaners: CleanerSummary[] = [
 export function UiKit() {
   const toast = useToast();
   const [modalOpen, setModalOpen] = useState(false);
+  const [tab, setTab] = useState<BookingStatus>("requested");
+  const [page, setPage] = useState(6);
+  const { t } = useTranslation();
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-12">
@@ -218,6 +225,48 @@ export function UiKit() {
         >
           The cleaner will be notified. This cannot be undone.
         </Modal>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Select</h2>
+        <div className="grid max-w-md gap-4">
+          <Select label="City" defaultValue="Casablanca">
+            {["Casablanca", "Rabat", "Marrakech", "Tanger", "Fès"].map((city) => (
+              <option key={city}>{city}</option>
+            ))}
+          </Select>
+          <Select label="Sort by" error="Choose an order" defaultValue="">
+            <option value="" disabled>
+              —
+            </option>
+            <option>Rating</option>
+            <option>Price, low to high</option>
+          </Select>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Tabs</h2>
+        <Tabs
+          value={tab}
+          onChange={setTab}
+          items={[
+            { id: "requested", label: t("status.requested"), count: 2 },
+            { id: "accepted", label: t("status.accepted"), count: 1 },
+            { id: "completed", label: t("status.completed"), count: 8 },
+            { id: "cancelled", label: t("status.cancelled"), count: 0 },
+          ]}
+        >
+          <p className="text-muted">
+            Bookings with status <StatusPill status={tab} /> would be listed here.
+          </p>
+        </Tabs>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Pagination</h2>
+        <Pagination page={page} totalPages={12} onPageChange={setPage} />
+        <p className="text-center text-sm text-muted">Page {page} of 12</p>
       </section>
 
       <section className="space-y-3">
