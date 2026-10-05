@@ -51,6 +51,16 @@ export interface MessageHistoryOptions {
   cursor?: string;
 }
 
+export class MessageHistoryError extends Error {
+  readonly code: "CHAT_ACCESS_DENIED" | "INVALID_HISTORY_LIMIT" | "INVALID_HISTORY_CURSOR";
+
+  constructor(code: MessageHistoryError["code"], message: string) {
+    super(message);
+    this.name = "MessageHistoryError";
+    this.code = code;
+  }
+}
+
 export async function getMessageHistory(
   bookingId: string,
   userId: string,
@@ -59,7 +69,7 @@ export async function getMessageHistory(
   const hasAccess = await checkBookingAccess(bookingId, userId);
 
   if (!hasAccess) {
-    throw new Error("You cannot read messages from this booking");
+    throw new MessageHistoryError("CHAT_ACCESS_DENIED", "You cannot read messages from this booking");
   }
 
   let limit = options.limit;
@@ -70,7 +80,7 @@ export async function getMessageHistory(
   }
 
   if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
-    throw new Error("Message history limit must be an integer between 1 and 100");
+    throw new MessageHistoryError("INVALID_HISTORY_LIMIT", "Message history limit must be an integer between 1 and 100");
   }
 
   if (cursor !== undefined) {
@@ -78,7 +88,7 @@ export async function getMessageHistory(
     const uuidFormat = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
     if (typeof cursor !== "string" || !uuidFormat.test(cursor)) {
-      throw new Error("Invalid message history cursor");
+      throw new MessageHistoryError("INVALID_HISTORY_CURSOR", "Invalid message history cursor");
     }
 
     // A cursor must belong to this booking, not another conversation.
@@ -88,7 +98,7 @@ export async function getMessageHistory(
     });
 
     if (cursorMessage === null) {
-      throw new Error("Invalid message history cursor");
+      throw new MessageHistoryError("INVALID_HISTORY_CURSOR", "Invalid message history cursor");
     }
   }
 
