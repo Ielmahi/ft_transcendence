@@ -1,5 +1,5 @@
-import { db } from "../../lib/db";
-import { BookingStatus } from "../../generated/prisma";
+import { db } from "../../lib/db.ts";
+import { BookingStatus } from "../../generated/prisma/index.js";
 import type { CreateBookingInput, UpdateBookingStatusInput, ListBookingsQuery } from "./schema.ts";
 
 export type Party = "customer" | "provider";
