@@ -3,7 +3,7 @@ import { Link } from "react-router";
 import { CleanerCard, type CleanerSummary } from "../components/provider/CleanerCard";
 import { Button } from "../components/ui/Button";
 import { Container } from "../components/ui/Container";
-import { Ornament } from "../components/ui/Ornament";
+import { Icon, type IconName } from "../components/ui/Icon";
 
 /* Sample data until GET /api/v1/providers exists. */
 const featured: CleanerSummary[] = [
@@ -44,7 +44,13 @@ const featured: CleanerSummary[] = [
 
 const CITIES = ["Casablanca", "Rabat", "Marrakech", "Tanger", "Fès", "Agadir"];
 
-const TRUST = ["reviews", "nearYou", "prices", "economy"] as const;
+/* Each trust point and the icon that illustrates it. */
+const TRUST: { key: string; icon: IconName }[] = [
+  { key: "reviews", icon: "star" },
+  { key: "nearYou", icon: "pin" },
+  { key: "prices", icon: "check" },
+  { key: "economy", icon: "user" },
+];
 const STEPS = ["city", "pick", "book", "review"] as const;
 
 /* The photo sits under the text, so the cream fades over its left side until
@@ -107,13 +113,16 @@ export function Landing() {
                 </select>
               </label>
 
-              <Button type="submit">{t("landing.search")}</Button>
+              <Button type="submit">
+                {t("landing.search")}
+                <Icon name="arrow" className="h-4 w-4" />
+              </Button>
             </form>
 
             <ul className="mt-8 grid gap-3 text-sm text-ink/80 sm:grid-cols-2">
-              {TRUST.map((key) => (
+              {TRUST.map(({ key, icon }) => (
                 <li key={key} className="flex items-center gap-2">
-                  <Ornament className="h-4 w-4 shrink-0 text-clay-500" />
+                  <Icon name={icon} className="h-4 w-4 text-clay-500" />
                   {t(`landing.trust.${key}`)}
                 </li>
               ))}
@@ -136,7 +145,8 @@ export function Landing() {
             to="/cleaners"
             className="whitespace-nowrap text-sm text-brand-600 underline underline-offset-4 hover:text-brand-700"
           >
-            {t("common.seeAll")} →
+            {t("common.seeAll")}
+            <Icon name="arrow" className="ms-1 inline h-4 w-4" />
           </Link>
         </div>
 
