@@ -1,10 +1,16 @@
+import { useState } from "react";
 import { CleanerCard, type CleanerSummary } from "../components/provider/CleanerCard";
+import { CleanerCardSkeleton } from "../components/provider/CleanerCardSkeleton";
 import { Avatar } from "../components/ui/Avatar";
 import { Button } from "../components/ui/Button";
+import { EmptyState } from "../components/ui/EmptyState";
 import { Icon, type IconName } from "../components/ui/Icon";
 import { Input } from "../components/ui/Input";
+import { Modal } from "../components/ui/Modal";
 import { Rating } from "../components/ui/Rating";
+import { Skeleton } from "../components/ui/Skeleton";
 import { StatusPill } from "../components/ui/StatusPill";
+import { useToast } from "../components/ui/Toast";
 
 
 const ICON_NAMES: IconName[] = [
@@ -45,6 +51,9 @@ const sampleCleaners: CleanerSummary[] = [
 ];
 
 export function UiKit() {
+  const toast = useToast();
+  const [modalOpen, setModalOpen] = useState(false);
+
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-12">
       <h1 className="font-display text-4xl">Design system</h1>
@@ -132,6 +141,83 @@ export function UiKit() {
           <Icon name="pin" className="h-10 w-10" />
           <span className="text-sm text-muted">same icon, any size, colour from the text</span>
         </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Loading</h2>
+        {/* role="status" + a hidden sentence: a screen reader hears "Loading",
+            not a list of empty grey boxes. */}
+        <div role="status" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <span className="sr-only">Loading…</span>
+          <CleanerCardSkeleton />
+          <CleanerCardSkeleton />
+          <CleanerCardSkeleton />
+        </div>
+        <div className="max-w-md space-y-2">
+          <Skeleton className="h-6 w-2/3" />
+          <Skeleton />
+          <Skeleton className="h-4 w-5/6" />
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Empty state</h2>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <EmptyState
+            title="No cleaner in this city yet"
+            message="Try a nearby city, or remove a filter."
+            action={<Button variant="secondary" size="sm">Clear filters</Button>}
+          />
+          <EmptyState
+            icon="calendar"
+            title="No bookings yet"
+            message="When you book a cleaner, it will appear here."
+          />
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Toast</h2>
+        <div className="flex flex-wrap gap-3">
+          <Button variant="secondary" size="sm" onClick={() => toast("Booking sent", "success")}>
+            Success
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => toast("Could not reach the server", "error")}>
+            Error
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => toast("Your cleaner is on the way")}>
+            Info
+          </Button>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Modal</h2>
+        <Button variant="secondary" size="sm" onClick={() => setModalOpen(true)}>
+          Cancel a booking
+        </Button>
+        <Modal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          title="Cancel this booking?"
+          footer={
+            <>
+              <Button variant="ghost" onClick={() => setModalOpen(false)}>
+                Keep it
+              </Button>
+              <Button
+                onClick={() => {
+                  setModalOpen(false);
+                  toast("Booking cancelled", "success");
+                }}
+              >
+                Cancel booking
+              </Button>
+            </>
+          }
+        >
+          The cleaner will be notified. This cannot be undone.
+        </Modal>
       </section>
 
       <section className="space-y-3">

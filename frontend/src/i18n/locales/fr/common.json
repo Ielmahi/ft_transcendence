@@ -18,7 +18,8 @@
     "city": "Ville",
     "reviews_one": "{{count}} avis",
     "reviews_other": "{{count}} avis",
-    "ratingOutOfFive": "{{value}} sur 5"
+    "ratingOutOfFive": "{{value}} sur 5",
+    "close": "Fermer"
   },
   "landing": {
     "kicker": "Femmes de ménage de confiance\npartout au Maroc",
