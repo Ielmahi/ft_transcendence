@@ -22,6 +22,15 @@ describe("http surface", () => {
     expect(res.json()).toMatchObject({ pong: true });
   });
 
+  it("registers chat history and requires authentication", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: "/api/v1/chat/bookings/11111111-1111-4111-8111-111111111111/messages"
+    });
+    expect(res.statusCode).toBe(401);
+    expect(res.json().error.code).toBe("UNAUTHORIZED");
+  });
+
   it("returns the contract error shape for an unknown path", async () => {
     const res = await app.inject({ method: "GET", url: "/nope" });
     expect(res.statusCode).toBe(404);
