@@ -67,5 +67,11 @@
     "title": "This page does not exist",
     "text": "The address may be wrong, or the page may have been removed.",
     "back": "Back to home"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}"
   }
 }

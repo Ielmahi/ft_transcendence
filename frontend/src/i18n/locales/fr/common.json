@@ -67,5 +67,11 @@
     "title": "Cette page n'existe pas",
     "text": "L'adresse est peut-être incorrecte, ou la page a été supprimée.",
     "back": "Retour à l'accueil"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "page": "Page {{page}}"
   }
 }
