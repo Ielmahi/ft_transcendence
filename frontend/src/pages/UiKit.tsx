@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { CleanerCard, type CleanerSummary } from "../components/provider/CleanerCard";
 import { CleanerCardSkeleton } from "../components/provider/CleanerCardSkeleton";
 import { Avatar } from "../components/ui/Avatar";
@@ -5,9 +6,11 @@ import { Button } from "../components/ui/Button";
 import { EmptyState } from "../components/ui/EmptyState";
 import { Icon, type IconName } from "../components/ui/Icon";
 import { Input } from "../components/ui/Input";
+import { Modal } from "../components/ui/Modal";
 import { Rating } from "../components/ui/Rating";
 import { Skeleton } from "../components/ui/Skeleton";
 import { StatusPill } from "../components/ui/StatusPill";
+import { useToast } from "../components/ui/Toast";
 
 
 const ICON_NAMES: IconName[] = [
@@ -48,6 +51,9 @@ const sampleCleaners: CleanerSummary[] = [
 ];
 
 export function UiKit() {
+  const toast = useToast();
+  const [modalOpen, setModalOpen] = useState(false);
+
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-12">
       <h1 className="font-display text-4xl">Design system</h1>
@@ -168,6 +174,50 @@ export function UiKit() {
             message="When you book a cleaner, it will appear here."
           />
         </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Toast</h2>
+        <div className="flex flex-wrap gap-3">
+          <Button variant="secondary" size="sm" onClick={() => toast("Booking sent", "success")}>
+            Success
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => toast("Could not reach the server", "error")}>
+            Error
+          </Button>
+          <Button variant="secondary" size="sm" onClick={() => toast("Your cleaner is on the way")}>
+            Info
+          </Button>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Modal</h2>
+        <Button variant="secondary" size="sm" onClick={() => setModalOpen(true)}>
+          Cancel a booking
+        </Button>
+        <Modal
+          open={modalOpen}
+          onClose={() => setModalOpen(false)}
+          title="Cancel this booking?"
+          footer={
+            <>
+              <Button variant="ghost" onClick={() => setModalOpen(false)}>
+                Keep it
+              </Button>
+              <Button
+                onClick={() => {
+                  setModalOpen(false);
+                  toast("Booking cancelled", "success");
+                }}
+              >
+                Cancel booking
+              </Button>
+            </>
+          }
+        >
+          The cleaner will be notified. This cannot be undone.
+        </Modal>
       </section>
 
       <section className="space-y-3">

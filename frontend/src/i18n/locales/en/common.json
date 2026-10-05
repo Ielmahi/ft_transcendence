@@ -18,7 +18,8 @@
     "city": "City",
     "reviews_one": "{{count}} review",
     "reviews_other": "{{count}} reviews",
-    "ratingOutOfFive": "{{value}} out of 5"
+    "ratingOutOfFive": "{{value}} out of 5",
+    "close": "Close"
   },
   "landing": {
     "kicker": "Trusted local cleaners\nacross Morocco",

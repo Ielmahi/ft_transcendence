@@ -22,7 +22,8 @@
     "reviews_few": "{{count}} تقييمات",
     "reviews_many": "{{count}} تقييماً",
     "reviews_other": "{{count}} تقييم",
-    "ratingOutOfFive": "{{value}} من 5"
+    "ratingOutOfFive": "{{value}} من 5",
+    "close": "إغلاق"
   },
   "landing": {
     "kicker": "عاملات نظافة موثوقات\nفي كل أنحاء المغرب",
