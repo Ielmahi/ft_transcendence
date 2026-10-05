@@ -1,10 +1,16 @@
 import { CleanerCard, type CleanerSummary } from "../components/provider/CleanerCard";
 import { Avatar } from "../components/ui/Avatar";
 import { Button } from "../components/ui/Button";
+import { Icon, type IconName } from "../components/ui/Icon";
 import { Input } from "../components/ui/Input";
 import { Rating } from "../components/ui/Rating";
 import { StatusPill } from "../components/ui/StatusPill";
 
+
+const ICON_NAMES: IconName[] = [
+  "search", "pin", "calendar", "clock", "check", "close",
+  "chat", "bell", "user", "star", "arrow", "chevronDown",
+];
 
 const sampleCleaners: CleanerSummary[] = [
   {
@@ -107,6 +113,24 @@ export function UiKit() {
           <Rating value={4.9} count={124} />
           <Rating value={4.2} count={18} size="sm" />
           <Rating value={3} />
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Icons</h2>
+        <div className="flex flex-wrap gap-6">
+          {ICON_NAMES.map((name) => (
+            <div key={name} className="flex w-20 flex-col items-center gap-2 text-xs text-muted">
+              <Icon name={name} className="h-6 w-6 text-ink" />
+              {name}
+            </div>
+          ))}
+        </div>
+        <div className="flex items-center gap-4 text-clay-500">
+          <Icon name="pin" className="h-4 w-4" />
+          <Icon name="pin" className="h-6 w-6" />
+          <Icon name="pin" className="h-10 w-10" />
+          <span className="text-sm text-muted">same icon, any size, colour from the text</span>
         </div>
       </section>
 
