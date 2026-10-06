@@ -8,6 +8,7 @@ import rateLimit from "@fastify/rate-limit";
 import websocket from "@fastify/websocket";
 import { checkHealth } from "./lib/health.ts";
 import { chatRoutes } from "./modules/chat/routes.ts";
+import { chatWebsocketRoutes } from "./modules/chat/websocket.ts";
 import { authRoutes } from "./modules/auth/routes.ts";
 
 const UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
@@ -24,6 +25,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(multipart, { limits: { fileSize: UPLOAD_MAX_BYTES } });
   await app.register(rateLimit, { max: 300, timeWindow: "1 minute" });
   await app.register(websocket);
+  await app.register(chatWebsocketRoutes, { prefix: "/ws/chat" });
 
   // Outside /api/v1: it must answer even when the application is broken.
   app.get("/health", async (_req, reply) => {

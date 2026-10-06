@@ -36,4 +36,14 @@ describe("http surface", () => {
     expect(res.statusCode).toBe(404);
     expect(res.json().error).toHaveProperty("code", "NOT_FOUND");
   });
+
+  it("registers the chat WebSocket route and requires authentication", async () => {
+    const res = await app.inject({
+      method: "GET",
+      url: "/ws/chat/bookings/11111111-1111-4111-8111-111111111111"
+    });
+    expect(res.statusCode).toBe(401);
+    expect(res.json().error.code).toBe("UNAUTHORIZED");
+    expect(app.websocketServer.clients.size).toBe(0);
+  });
 });
