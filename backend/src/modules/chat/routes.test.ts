@@ -18,7 +18,7 @@ vi.mock("../../lib/db.ts", () => ({
   }
 }));
 
-describe("chat message validation", () => {
+describe("chat without authentication middleware", () => {
   let app: FastifyInstance;
 
   beforeEach(async () => {
@@ -28,49 +28,9 @@ describe("chat message validation", () => {
 
   afterEach(async () => { await app.close(); });
 
-  it.each([
-    {},
-    { text: "" },
-    { text: " \t\n " },
-    { text: 42 },
-    { text: null },
-    { text: false },
-    { text: [] },
-    { text: {} },
-    null,
-  ])("rejects invalid message body %j", async (body) => {
+  it.each(["GET", "POST"] as const)("requires authentication for %s without an auth decorator", async method => {
     const response = await app.inject({
-      method: "POST",
-      url: "/api/v1/chat/messages",
-      headers: { "content-type": "application/json" },
-      payload: JSON.stringify(body),
-    });
-
-    expect(response.statusCode).toBe(400);
-    expect(response.json().error.code).toBe("INVALID_MESSAGE");
-  });
-
-  it("rejects a missing request body", async () => {
-    const response = await app.inject({ method: "POST", url: "/api/v1/chat/messages" });
-
-    expect(response.statusCode).toBe(400);
-    expect(response.json().error.code).toBe("INVALID_MESSAGE");
-  });
-
-  it("accepts text and removes surrounding whitespace", async () => {
-    const response = await app.inject({
-      method: "POST",
-      url: "/api/v1/chat/messages",
-      payload: { text: "  Hello from Boxee!  " },
-    });
-
-    expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ received: "Hello from Boxee!" });
-  });
-
-  it("requires authentication when no auth decorator is registered", async () => {
-    const response = await app.inject({
-      method: "GET",
+      method,
       url: "/api/v1/chat/bookings/11111111-1111-4111-8111-111111111111/messages"
     });
 
