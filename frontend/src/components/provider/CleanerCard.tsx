@@ -4,20 +4,10 @@ import { Avatar } from "../ui/Avatar";
 import { Button, buttonClasses } from "../ui/Button";
 import { Icon } from "../ui/Icon";
 import { Rating } from "../ui/Rating";
+import type { CleanerSummary } from "../../lib/api/providers";
 
-/* What a card needs from a cleaner. The search endpoint returns exactly this
-   shape, so the card can be dropped straight onto a results page. */
-export type CleanerSummary = {
-  id: string;
-  fullName: string;
-  photoUrl?: string | null;
-  city: string;
-  hourlyRate: number;
-  ratingAvg: number;
-  reviewCount: number;
-  bio?: string | null;
-  isAvailable: boolean;
-};
+/* Re-exported so screens can import the card and its data type together. */
+export type { CleanerSummary };
 
 type CleanerCardProps = {
   cleaner: CleanerSummary;
@@ -27,7 +17,7 @@ type CleanerCardProps = {
    cleaner uploaded a picture or not. */
 export function CleanerCard({ cleaner }: CleanerCardProps) {
   const { t } = useTranslation();
-  const { id, fullName, photoUrl, city, hourlyRate, ratingAvg, reviewCount, bio, isAvailable } =
+  const { id, fullName, avatarUrl, city, hourlyRate, ratingAvg, reviewCount, bio, isAvailable } =
     cleaner;
 
   return (
@@ -44,7 +34,7 @@ export function CleanerCard({ cleaner }: CleanerCardProps) {
         <div className="-mt-10 flex items-end justify-between gap-3">
           {/* The ring separates the avatar from the green band behind it. */}
           <span className="rounded-full ring-4 ring-surface">
-            <Avatar name={fullName} src={photoUrl} size="lg" />
+            <Avatar name={fullName} src={avatarUrl} size="lg" />
           </span>
           <span className="shrink-0">
             <Rating value={ratingAvg} count={reviewCount} size="sm" />
