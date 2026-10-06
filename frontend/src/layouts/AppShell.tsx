@@ -19,12 +19,13 @@ export function AppShell() {
 
   return (
     <div className="flex min-h-screen flex-col">
-      <header className="border-b border-line bg-surface">
+      {/* Sticky and translucent: the page slides under it with a blur. */}
+      <header className="sticky top-0 z-40 border-b border-line/70 bg-surface/75 backdrop-blur-lg">
         <div className="mx-auto flex h-16 max-w-6xl items-center gap-8 px-4">
-          {/* items-baseline, not items-center: the serif logo and the sans nav
-              have different metrics, so only their baselines line up. */}
+          {/* items-baseline, not items-center: the logo and the nav have
+              different sizes, so only their baselines line up. */}
           <div className="flex items-baseline gap-8">
-            <Link to="/" className="font-display text-xl leading-none">
+            <Link to="/" className="font-display text-xl font-semibold leading-none tracking-tight">
               {t("brand")}
             </Link>
 

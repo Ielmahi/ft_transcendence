@@ -22,18 +22,8 @@
     "close": "Fermer"
   },
   "landing": {
-    "kicker": "Femmes de ménage de confiance\npartout au Maroc",
-    "heroAlt": "Une femme de ménage au travail dans une maison marocaine",
-    "title": "Experts locaux.\nTravail de confiance.",
-    "subtitle": "Le ménage, bien fait.\nDes professionnels près de chez vous.",
+    "subtitle": "De vrais avis, des tarifs horaires clairs, des professionnels près de chez vous. Réservez en une minute.",
     "search": "Trouver une femme de ménage",
-    "trust": {
-      "reviews": "De vrais avis clients",
-      "nearYou": "Des professionnels près de chez vous",
-      "prices": "Des tarifs horaires clairs",
-      "economy": "Une économie locale plus forte"
-    },
-    "handwritten": "Fiers de notre\nsavoir-faire",
     "featured": "Femmes de ménage à {{city}}",
     "howItWorks": "Comment ça marche",
     "steps": {
@@ -54,7 +44,30 @@
         "text": "Notez le travail une fois la mission terminée."
       }
     },
-    "closing": "Les mêmes personnes.\nUn Maroc plus lumineux."
+    "badge": "Le ménage à domicile, partout au Maroc",
+    "titleBefore": "Réservez une femme de ménage de confiance à",
+    "cities": [
+      "Casablanca",
+      "Rabat",
+      "Marrakech",
+      "Tanger"
+    ],
+    "stats": {
+      "cleaners": "professionnels",
+      "cities": "villes",
+      "rating": "note moyenne"
+    },
+    "cta": {
+      "title": "Votre maison, impeccable cette semaine.",
+      "text": "Choisissez une professionnelle, réservez vos heures, c'est fait.",
+      "button": "Trouver une femme de ménage"
+    },
+    "chips": {
+      "accepted": "Réservation acceptée",
+      "schedule": "Demain · 10:00 · 3 h",
+      "messageFrom": "Fatima Z.",
+      "message": "J'arrive dans 10 minutes"
+    }
   },
   "status": {
     "requested": "Demandée",
