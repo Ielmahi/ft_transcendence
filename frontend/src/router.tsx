@@ -3,6 +3,7 @@ import { AppShell } from "./layouts/AppShell";
 import { Landing } from "./pages/Landing";
 import { NotFound } from "./pages/NotFound";
 import { Privacy } from "./pages/Privacy";
+import { Search } from "./pages/Search";
 import { Terms } from "./pages/Terms";
 import { UiKit } from "./pages/UiKit";
 
@@ -14,6 +15,7 @@ export function AppRoutes() {
     <Routes>
       <Route element={<AppShell />}>
         <Route path="/" element={<Landing />} />
+        <Route path="/cleaners" element={<Search />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/ui" element={<UiKit />} />

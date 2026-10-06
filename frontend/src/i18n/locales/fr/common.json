@@ -86,5 +86,39 @@
     "previous": "Page précédente",
     "next": "Page suivante",
     "page": "Page {{page}}"
+  },
+  "search": {
+    "title": "Trouver une femme de ménage",
+    "subtitle": "Comparez les tarifs, les notes et les avis, puis réservez en une minute.",
+    "count_one": "{{count}} professionnelle",
+    "count_other": "{{count}} professionnelles",
+    "loading": "Chargement…",
+    "filters": {
+      "city": "Ville",
+      "allCities": "Toutes les villes",
+      "maxRate": "Tarif horaire",
+      "anyRate": "Tous les tarifs",
+      "upTo": "Jusqu'à {{rate}} MAD/h",
+      "minRating": "Note",
+      "anyRating": "Toutes les notes",
+      "atLeast": "{{rating}} ★ et plus",
+      "available": "Disponibles uniquement",
+      "clear": "Effacer les filtres"
+    },
+    "sort": {
+      "label": "Trier par",
+      "rating": "Mieux notées",
+      "price_asc": "Prix croissant",
+      "price_desc": "Prix décroissant"
+    },
+    "empty": {
+      "title": "Aucun résultat",
+      "message": "Essayez une autre ville ou assouplissez un filtre."
+    },
+    "error": {
+      "title": "Une erreur est survenue",
+      "message": "Impossible de charger les résultats. Vérifiez votre connexion et réessayez.",
+      "retry": "Réessayer"
+    }
   }
 }

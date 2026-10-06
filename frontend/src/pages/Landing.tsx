@@ -1,5 +1,6 @@
+import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Link } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { FloatingChips } from "../components/landing/FloatingChips";
 import { CleanerCard, type CleanerSummary } from "../components/provider/CleanerCard";
 import { Button, buttonClasses } from "../components/ui/Button";
@@ -9,6 +10,7 @@ import { Icon } from "../components/ui/Icon";
 import { Reveal } from "../components/ui/Reveal";
 import { RotatingWord } from "../components/ui/RotatingWord";
 import { Spotlight } from "../components/ui/Spotlight";
+import { useCities } from "../lib/hooks/useCities";
 
 /* Sample data until GET /api/v1/providers exists. No photos: the cards show
    initials until cleaners upload their own picture. */
@@ -49,12 +51,21 @@ const featured: CleanerSummary[] = [
    they are isolated here so they cannot be forgotten inside the markup. */
 const SAMPLE_STATS = { cleaners: 120, cities: 6, rating: 4.8 };
 
-const CITY_OPTIONS = ["Casablanca", "Rabat", "Marrakech", "Tanger", "Fès", "Agadir"];
 const STEPS = ["city", "pick", "book", "review"] as const;
 
 export function Landing() {
   const { t } = useTranslation();
+  const navigate = useNavigate();
+  const cityOptions = useCities();
+  const [city, setCity] = useState("casablanca");
   const cities = t("landing.cities", { returnObjects: true }) as string[];
+
+  /* The hero search is a real form: submitting it opens the results page with
+     the chosen city already in the URL. */
+  function onSearch(event: FormEvent) {
+    event.preventDefault();
+    navigate(`/cleaners?city=${city}`);
+  }
 
   return (
     <div>
@@ -115,16 +126,22 @@ export function Landing() {
           </Reveal>
 
           <Reveal delay={0.24} className="w-full max-w-xl">
-            <form className="mt-10 flex flex-col gap-2 rounded-card border border-line bg-surface p-2 shadow-xl shadow-brand-500/5 sm:flex-row">
+            <form
+              onSubmit={onSearch}
+              className="mt-10 flex flex-col gap-2 rounded-card border border-line bg-surface p-2 shadow-xl shadow-brand-500/5 sm:flex-row"
+            >
               <label className="flex flex-1 items-center gap-2 px-3 text-muted">
                 <Icon name="pin" className="h-5 w-5" />
                 <span className="sr-only">{t("common.city")}</span>
                 <select
                   className="h-11 w-full bg-transparent text-ink focus:outline-none"
-                  defaultValue="Casablanca"
+                  value={city}
+                  onChange={(e) => setCity(e.target.value)}
                 >
-                  {CITY_OPTIONS.map((city) => (
-                    <option key={city}>{city}</option>
+                  {cityOptions.map((option) => (
+                    <option key={option.slug} value={option.slug}>
+                      {option.name}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -168,7 +185,7 @@ export function Landing() {
             {t("landing.featured", { city: "Casablanca" })}
           </h2>
           <Link
-            to="/cleaners"
+            to="/cleaners?city=casablanca"
             className="group inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium text-brand-600 hover:text-brand-700"
           >
             {t("common.seeAll")}
