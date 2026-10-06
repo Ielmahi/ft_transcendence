@@ -22,9 +22,9 @@ describe("http surface", () => {
     expect(res.json()).toMatchObject({ pong: true });
   });
 
-  it("registers chat history and requires authentication", async () => {
+  it.each(["GET", "POST"] as const)("registers chat %s and requires authentication", async method => {
     const res = await app.inject({
-      method: "GET",
+      method,
       url: "/api/v1/chat/bookings/11111111-1111-4111-8111-111111111111/messages"
     });
     expect(res.statusCode).toBe(401);

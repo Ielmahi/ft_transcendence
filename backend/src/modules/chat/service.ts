@@ -22,19 +22,29 @@ export async function checkBookingAccess(bookingId: string, userId: string) {
   return booking.provider.userId === userId;
 }
 
+export class SendMessageError extends Error {
+  readonly code: "CHAT_ACCESS_DENIED" | "INVALID_MESSAGE";
+
+  constructor(code: SendMessageError["code"], message: string) {
+    super(message);
+    this.name = "SendMessageError";
+    this.code = code;
+  }
+}
+
 export async function sendMessage(
   bookingId: string,
   userId: string,
   text: string
 ) {
   if (typeof text !== "string" || text.trim() === "") {
-    throw new Error("Message text is required");
+    throw new SendMessageError("INVALID_MESSAGE", "Message text is required");
   }
 
   const hasAccess = await checkBookingAccess(bookingId, userId);
 
   if (!hasAccess) {
-    throw new Error("You cannot send messages to this booking");
+    throw new SendMessageError("CHAT_ACCESS_DENIED", "You cannot send messages to this booking");
   }
 
   return await db.message.create({
