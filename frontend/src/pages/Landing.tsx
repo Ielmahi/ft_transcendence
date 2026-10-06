@@ -1,16 +1,21 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
+import { FloatingChips } from "../components/landing/FloatingChips";
 import { CleanerCard, type CleanerSummary } from "../components/provider/CleanerCard";
-import { Button } from "../components/ui/Button";
+import { Button, buttonClasses } from "../components/ui/Button";
 import { Container } from "../components/ui/Container";
-import { Icon, type IconName } from "../components/ui/Icon";
+import { CountUp } from "../components/ui/CountUp";
+import { Icon } from "../components/ui/Icon";
+import { Reveal } from "../components/ui/Reveal";
+import { RotatingWord } from "../components/ui/RotatingWord";
+import { Spotlight } from "../components/ui/Spotlight";
 
-/* Sample data until GET /api/v1/providers exists. */
+/* Sample data until GET /api/v1/providers exists. No photos: the cards show
+   initials until cleaners upload their own picture. */
 const featured: CleanerSummary[] = [
   {
     id: "1",
     fullName: "Fatima Zahra",
-    photoUrl: "/images/cleaner-1.jpg",
     city: "Casablanca",
     hourlyRate: 60,
     ratingAvg: 4.9,
@@ -21,7 +26,6 @@ const featured: CleanerSummary[] = [
   {
     id: "2",
     fullName: "Khadija Amrani",
-    photoUrl: "/images/cleaner-2.jpg",
     city: "Casablanca",
     hourlyRate: 55,
     ratingAvg: 4.8,
@@ -32,7 +36,6 @@ const featured: CleanerSummary[] = [
   {
     id: "3",
     fullName: "Youssef Alami",
-    photoUrl: "/images/cleaner-3.jpg",
     city: "Casablanca",
     hourlyRate: 65,
     ratingAvg: 4.9,
@@ -42,152 +45,193 @@ const featured: CleanerSummary[] = [
   },
 ];
 
-const CITIES = ["Casablanca", "Rabat", "Marrakech", "Tanger", "Fès", "Agadir"];
+/* SAMPLE VALUES. Replace with counts from the API once it can provide them;
+   they are isolated here so they cannot be forgotten inside the markup. */
+const SAMPLE_STATS = { cleaners: 120, cities: 6, rating: 4.8 };
 
-/* Each trust point and the icon that illustrates it. */
-const TRUST: { key: string; icon: IconName }[] = [
-  { key: "reviews", icon: "star" },
-  { key: "nearYou", icon: "pin" },
-  { key: "prices", icon: "check" },
-  { key: "economy", icon: "user" },
-];
+const CITY_OPTIONS = ["Casablanca", "Rabat", "Marrakech", "Tanger", "Fès", "Agadir"];
 const STEPS = ["city", "pick", "book", "review"] as const;
-
-/* The photo sits under the text, so the cream fades over its left side until
-   the headline is readable. Written as a gradient rather than a second image
-   so it follows the sand token. */
-const heroFade =
-  "linear-gradient(to right," +
-  " var(--color-sand) 0%," +
-  " var(--color-sand) 34%," +
-  " color-mix(in srgb, var(--color-sand) 55%, transparent) 50%," +
-  " transparent 72%)";
 
 export function Landing() {
   const { t } = useTranslation();
+  const cities = t("landing.cities", { returnObjects: true }) as string[];
 
   return (
     <div>
-      {/* ---------- hero: full width, photo bleeding to the edges ---------- */}
-      <section className="relative isolate bg-sand">
-        {/* Mirrored in Arabic: the text moves to the right, so the subject has
-            to move to the left. The photo carries no writing, so flipping it is
-            safe; an image with text would need a second asset instead. */}
-        <img
-          src="/images/hero.jpg"
-          alt={t("landing.heroAlt")}
-          className="absolute inset-0 h-full w-full object-cover object-[right_10%] rtl:-scale-x-100"
-        />
-        {/* In Arabic the text sits on the right, so the fade is mirrored. */}
+      {/* ---------- hero ---------- */}
+      <Spotlight className="relative isolate overflow-hidden">
+        {/* A fine dot grid that fades toward the edges: texture, not noise. */}
         <div
-          className="absolute inset-0 hidden lg:block rtl:-scale-x-100"
-          style={{ background: heroFade }}
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 -z-10 text-ink/[0.07]"
+          style={{
+            backgroundImage: "radial-gradient(currentColor 1px, transparent 1px)",
+            backgroundSize: "24px 24px",
+            maskImage: "radial-gradient(ellipse 70% 60% at 50% 40%, black 30%, transparent 75%)",
+            WebkitMaskImage:
+              "radial-gradient(ellipse 70% 60% at 50% 40%, black 30%, transparent 75%)",
+          }}
         />
-        {/* Small screens have no room for a side-by-side split. */}
-        <div className="absolute inset-0 bg-sand/85 lg:hidden" />
 
-        <Container className="relative py-16 sm:py-20 lg:py-28">
-          <div className="max-w-xl">
-            <p className="whitespace-pre-line text-xs uppercase tracking-[0.2em] text-clay-500">
-              {t("landing.kicker")}
-            </p>
+        {/* Light falling from above: a soft green wash from the top edge, plus a
+            thin bright line at the very top that gives the light a source.
+            Symmetric, so it needs no RTL handling. */}
+        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10">
+          <div
+            className="h-80"
+            style={{
+              background:
+                "radial-gradient(ellipse 55% 100% at 50% 0%, color-mix(in srgb, var(--color-brand-500) 18%, transparent), transparent 75%)",
+            }}
+          />
+          <div
+            className="absolute inset-x-0 top-0 h-px"
+            style={{
+              background:
+                "linear-gradient(to right, transparent, color-mix(in srgb, var(--color-brand-500) 60%, transparent), transparent)",
+            }}
+          />
+        </div>
 
-            <h1 className="mt-6 whitespace-pre-line font-display text-5xl leading-[1.05] sm:text-6xl lg:text-7xl">
-              {t("landing.title")}
+        <FloatingChips />
+
+        <Container className="relative flex flex-col items-center py-24 text-center sm:py-32">
+          <Reveal>
+            <span className="inline-flex items-center gap-2 rounded-full border border-brand-100 bg-surface/70 px-4 py-1.5 text-sm text-brand-700 backdrop-blur">
+              <span className="h-2 w-2 rounded-full bg-brand-500" />
+              {t("landing.badge")}
+            </span>
+          </Reveal>
+
+          <Reveal delay={0.08}>
+            <h1 className="mt-8 max-w-4xl font-display text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+              {t("landing.titleBefore")}{" "}
+              <RotatingWord words={cities} className="text-brand-600" />
             </h1>
+          </Reveal>
 
-            <p className="mt-6 whitespace-pre-line text-lg text-muted">
-              {t("landing.subtitle")}
-            </p>
+          <Reveal delay={0.16}>
+            <p className="mt-6 max-w-xl text-lg text-muted">{t("landing.subtitle")}</p>
+          </Reveal>
 
-            <form className="mt-10 flex flex-col gap-2 rounded-card bg-surface p-2 shadow-sm sm:flex-row">
-              <label className="flex flex-1 items-center px-3">
+          <Reveal delay={0.24} className="w-full max-w-xl">
+            <form className="mt-10 flex flex-col gap-2 rounded-card border border-line bg-surface p-2 shadow-xl shadow-brand-500/5 sm:flex-row">
+              <label className="flex flex-1 items-center gap-2 px-3 text-muted">
+                <Icon name="pin" className="h-5 w-5" />
                 <span className="sr-only">{t("common.city")}</span>
                 <select
-                  className="h-11 w-full bg-transparent text-sm focus:outline-none"
+                  className="h-11 w-full bg-transparent text-ink focus:outline-none"
                   defaultValue="Casablanca"
                 >
-                  {CITIES.map((city) => (
+                  {CITY_OPTIONS.map((city) => (
                     <option key={city}>{city}</option>
                   ))}
                 </select>
               </label>
-
               <Button type="submit">
                 {t("landing.search")}
                 <Icon name="arrow" className="h-4 w-4" />
               </Button>
             </form>
+          </Reveal>
 
-            <ul className="mt-8 grid gap-3 text-sm text-ink/80 sm:grid-cols-2">
-              {TRUST.map(({ key, icon }) => (
-                <li key={key} className="flex items-center gap-2">
-                  <Icon name={icon} className="h-4 w-4 text-clay-500" />
-                  {t(`landing.trust.${key}`)}
-                </li>
-              ))}
+          <Reveal delay={0.32}>
+            <ul className="mt-12 flex flex-wrap justify-center gap-x-10 gap-y-4">
+              <li className="flex items-baseline gap-2">
+                <span className="text-3xl font-semibold tracking-tight">
+                  <CountUp to={SAMPLE_STATS.cleaners} />+
+                </span>
+                <span className="text-muted">{t("landing.stats.cleaners")}</span>
+              </li>
+              <li className="flex items-baseline gap-2">
+                <span className="text-3xl font-semibold tracking-tight">
+                  <CountUp to={SAMPLE_STATS.cities} />
+                </span>
+                <span className="text-muted">{t("landing.stats.cities")}</span>
+              </li>
+              <li className="flex items-baseline gap-2">
+                <span className="text-3xl font-semibold tracking-tight">
+                  <CountUp to={SAMPLE_STATS.rating} decimals={1} />
+                </span>
+                <Icon name="star" className="h-5 w-5 self-center text-star" />
+                <span className="text-muted">{t("landing.stats.rating")}</span>
+              </li>
             </ul>
-          </div>
+          </Reveal>
         </Container>
-
-        <p className="absolute bottom-8 end-8 hidden whitespace-pre-line text-end font-script text-xl leading-tight text-white drop-shadow lg:block">
-          {t("landing.handwritten")}
-        </p>
-      </section>
+      </Spotlight>
 
       {/* ---------- featured cleaners ---------- */}
-      <Container className="py-16">
-        <div className="flex items-end justify-between gap-4">
-          <h2 dir="auto" className="font-display text-3xl">
+      <Container className="py-20">
+        <Reveal className="flex items-end justify-between gap-4">
+          <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
             {t("landing.featured", { city: "Casablanca" })}
           </h2>
           <Link
             to="/cleaners"
-            className="whitespace-nowrap text-sm text-brand-600 underline underline-offset-4 hover:text-brand-700"
+            className="group inline-flex items-center gap-1 whitespace-nowrap text-sm font-medium text-brand-600 hover:text-brand-700"
           >
             {t("common.seeAll")}
-            <Icon name="arrow" className="ms-1 inline h-4 w-4" />
+            <Icon
+              name="arrow"
+              className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
+            />
           </Link>
-        </div>
+        </Reveal>
 
-        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {featured.map((cleaner) => (
-            <CleanerCard key={cleaner.id} cleaner={cleaner} />
+        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {featured.map((cleaner, index) => (
+            /* Staggered: each card arrives slightly after the previous one. */
+            <Reveal key={cleaner.id} delay={index * 0.08}>
+              <CleanerCard cleaner={cleaner} />
+            </Reveal>
           ))}
         </div>
       </Container>
 
       {/* ---------- how it works ---------- */}
-      <Container className="pb-16">
-        <h2 className="font-display text-3xl">{t("landing.howItWorks")}</h2>
-        <ol className="mt-8 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((key, index) => (
-            <li key={key} className="space-y-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 font-medium text-brand-600">
-                {index + 1}
-              </span>
-              <h3 className="font-semibold">{t(`landing.steps.${key}.title`)}</h3>
-              <p className="text-sm text-muted">{t(`landing.steps.${key}.text`)}</p>
-            </li>
-          ))}
-        </ol>
-      </Container>
-
-      {/* ---------- closing band: full width ---------- */}
-      <section className="relative isolate">
-        <img
-          src="/images/city-band.jpg"
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 h-full w-full object-cover object-[center_82%]"
-        />
-
-        <Container className="relative py-18">
-          <p className="whitespace-pre-line font-script text-3xl leading-tight text-clay-600">
-            {t("landing.closing")}
-          </p>
+      <section className="border-y border-line bg-surface">
+        <Container className="py-20">
+          <Reveal>
+            <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+              {t("landing.howItWorks")}
+            </h2>
+          </Reveal>
+          <ol className="mt-12 grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
+            {STEPS.map((key, index) => (
+              <li key={key}>
+                <Reveal delay={index * 0.08} className="space-y-3">
+                  <span className="text-sm font-semibold text-brand-600">0{index + 1}</span>
+                  <h3 className="text-lg font-semibold tracking-tight">
+                    {t(`landing.steps.${key}.title`)}
+                  </h3>
+                  <p className="text-sm text-muted">{t(`landing.steps.${key}.text`)}</p>
+                </Reveal>
+              </li>
+            ))}
+          </ol>
         </Container>
       </section>
+
+      {/* ---------- closing call to action ---------- */}
+      <Container className="py-20">
+        <Reveal>
+          <div className="relative isolate overflow-hidden rounded-card bg-ink px-8 py-16 text-center sm:px-16">
+            <div
+              aria-hidden="true"
+              className="absolute start-1/2 top-0 -z-10 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-500/40 blur-3xl animate-drift rtl:translate-x-1/2"
+            />
+            <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
+              {t("landing.cta.title")}
+            </h2>
+            <p className="mx-auto mt-4 max-w-md text-white/70">{t("landing.cta.text")}</p>
+            <Link to="/cleaners" className={buttonClasses({ size: "lg", className: "mt-8" })}>
+              {t("landing.cta.button")}
+              <Icon name="arrow" className="h-5 w-5" />
+            </Link>
+          </div>
+        </Reveal>
+      </Container>
     </div>
   );
 }

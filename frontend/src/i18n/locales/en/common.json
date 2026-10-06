@@ -22,18 +22,8 @@
     "close": "Close"
   },
   "landing": {
-    "kicker": "Trusted local cleaners\nacross Morocco",
-    "heroAlt": "A cleaner at work in a Moroccan home",
-    "title": "Local experts.\nTrusted work.",
-    "subtitle": "Home cleaning, done right.\nSkilled cleaners near you.",
+    "subtitle": "Real reviews, clear hourly prices, cleaners near you. Book in a minute.",
     "search": "Find a cleaner",
-    "trust": {
-      "reviews": "Real customer reviews",
-      "nearYou": "Cleaners in your area",
-      "prices": "Clear hourly prices",
-      "economy": "A stronger local economy"
-    },
-    "handwritten": "Fiers de notre\nsavoir-faire",
     "featured": "Featured cleaners in {{city}}",
     "howItWorks": "How it works",
     "steps": {
@@ -54,7 +44,30 @@
         "text": "Leave a review once the job is done."
       }
     },
-    "closing": "Same people.\nBrighter Morocco."
+    "badge": "Home cleaning across Morocco",
+    "titleBefore": "Book a trusted cleaner in",
+    "cities": [
+      "Casablanca",
+      "Rabat",
+      "Marrakech",
+      "Tangier"
+    ],
+    "stats": {
+      "cleaners": "cleaners",
+      "cities": "cities",
+      "rating": "average rating"
+    },
+    "cta": {
+      "title": "Your home, spotless this week.",
+      "text": "Pick a cleaner, choose the hours, done.",
+      "button": "Find a cleaner"
+    },
+    "chips": {
+      "accepted": "Booking accepted",
+      "schedule": "Tomorrow · 10:00 · 3h",
+      "messageFrom": "Fatima Z.",
+      "message": "On my way, 10 minutes"
+    }
   },
   "status": {
     "requested": "Requested",
