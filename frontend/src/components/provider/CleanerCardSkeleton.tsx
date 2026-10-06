@@ -5,12 +5,13 @@ import { Skeleton } from "../ui/Skeleton";
 export function CleanerCardSkeleton() {
   return (
     <div className="overflow-hidden rounded-card border border-line bg-surface">
-      <Skeleton className="aspect-[4/3] w-full rounded-none" />
-      <div className="space-y-3 p-5">
-        <div className="flex justify-between gap-3">
-          <Skeleton className="h-5 w-1/2" />
+      <Skeleton className="h-20 w-full rounded-none" />
+      <div className="space-y-3 px-5 pb-5">
+        <div className="-mt-10 flex items-end justify-between">
+          <Skeleton className="h-20 w-20 rounded-full ring-4 ring-surface" />
           <Skeleton className="h-4 w-20" />
         </div>
+        <Skeleton className="h-5 w-1/2" />
         <Skeleton className="h-4 w-1/3" />
         <Skeleton className="h-4 w-full" />
         <div className="flex items-end justify-between pt-2">
