@@ -1,0 +1,56 @@
+import type { FastifyInstance } from "fastify";
+import { z } from "zod";
+import { checkBookingAccess } from "./service.ts";
+
+const bookingParamsSchema = z.strictObject({ bookingId: z.uuid() });
+
+export async function chatWebsocketRoutes(app: FastifyInstance) {
+  app.get<{ Params: { bookingId: string } }>("/bookings/:bookingId", {
+    websocket: true,
+    // These checks run before the HTTP connection is upgraded to a WebSocket.
+    preValidation: async (request, reply) => {
+      const user = app.hasRequestDecorator("user")
+        ? request.getDecorator<{ id: string } | null>("user")
+        : null;
+
+      if (!user?.id) {
+        return reply.code(401).send({
+          error: { code: "UNAUTHORIZED", message: "Authentication is required" }
+        });
+      }
+
+      const params = bookingParamsSchema.safeParse(request.params);
+
+      if (!params.success) {
+        return reply.code(400).send({
+          error: { code: "INVALID_BOOKING_ID", message: "Booking ID must be a valid UUID" }
+        });
+      }
+
+      try {
+        const hasAccess = await checkBookingAccess(params.data.bookingId, user.id);
+
+        if (!hasAccess) {
+          return reply.code(403).send({
+            error: { code: "CHAT_ACCESS_DENIED", message: "You cannot connect to this booking's chat" }
+          });
+        }
+      } catch (error) {
+        request.log.error({ err: error }, "Failed to check chat WebSocket access");
+        return reply.code(500).send({
+          error: { code: "INTERNAL_ERROR", message: "Unable to connect to chat" }
+        });
+      }
+    }
+  }, (socket, request) => {
+    // Sending still goes through the validated, booking-scoped HTTP endpoint.
+    socket.on("message", () => {
+      socket.close(1008, "Send messages using the HTTP endpoint");
+    });
+
+    socket.send(JSON.stringify({
+      type: "chat.connected",
+      bookingId: request.params.bookingId
+    }));
+  });
+}

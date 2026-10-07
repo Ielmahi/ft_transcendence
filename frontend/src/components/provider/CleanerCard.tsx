@@ -1,54 +1,81 @@
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 import { Avatar } from "../ui/Avatar";
-import { Button } from "../ui/Button";
+import { Button, buttonClasses } from "../ui/Button";
+import { Icon } from "../ui/Icon";
 import { Rating } from "../ui/Rating";
+import type { CleanerSummary } from "../../lib/api/providers";
 
-/* What a card needs from a cleaner. The search endpoint returns exactly this
-   shape, so the card can be dropped straight onto a results page. */
-export type CleanerSummary = {
-  id: string;
-  fullName: string;
-  avatarUrl?: string | null;
-  city: string;
-  hourlyRate: number;
-  ratingAvg: number;
-  reviewCount: number;
-  bio?: string | null;
-  isAvailable: boolean;
-};
+/* Re-exported so screens can import the card and its data type together. */
+export type { CleanerSummary };
 
 type CleanerCardProps = {
   cleaner: CleanerSummary;
-  onView?: (id: string) => void;
 };
 
-export function CleanerCard({ cleaner, onView }: CleanerCardProps) {
-  const { fullName, avatarUrl, city, hourlyRate, ratingAvg, reviewCount, bio, isAvailable } =
+/* The identity is the avatar, not a cover photo: it looks complete whether the
+   cleaner uploaded a picture or not. */
+export function CleanerCard({ cleaner }: CleanerCardProps) {
+  const { t } = useTranslation();
+  const { id, fullName, avatarUrl, city, hourlyRate, ratingAvg, reviewCount, bio, isAvailable } =
     cleaner;
 
   return (
-    <article className="flex flex-col gap-4 rounded-card border border-line bg-surface p-5">
-      <div className="flex items-start gap-3">
-        <Avatar name={fullName} src={avatarUrl} size="lg" />
-
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate font-display text-xl">{fullName}</h3>
-          <p className="text-sm text-muted">{city}</p>
-          <div className="mt-1">
-            <Rating value={ratingAvg} count={reviewCount} size="sm" />
-          </div>
-        </div>
+    <article className="group flex flex-col overflow-hidden rounded-card border border-line bg-surface transition duration-300 hover:-translate-y-1 hover:border-brand-100 hover:shadow-xl hover:shadow-brand-500/10">
+      <div className="relative h-20 bg-gradient-to-br from-brand-500 via-brand-500/60 to-brand-100">
+        {!isAvailable && (
+          <span className="absolute end-3 top-3 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-medium text-muted">
+            {t("common.unavailable")}
+          </span>
+        )}
       </div>
 
-      {bio && <p className="line-clamp-2 text-sm text-muted">{bio}</p>}
+      <div className="flex flex-1 flex-col gap-3 px-5 pb-5">
+        <div className="-mt-10 flex items-end justify-between gap-3">
+          {/* The ring separates the avatar from the green band behind it. */}
+          <span className="rounded-full ring-4 ring-surface">
+            <Avatar name={fullName} src={avatarUrl} size="lg" />
+          </span>
+          <span className="shrink-0">
+            <Rating value={ratingAvg} count={reviewCount} size="sm" />
+          </span>
+        </div>
 
-      <div className="mt-auto flex items-end justify-between gap-3">
-        <p className="text-lg font-semibold">
-          {hourlyRate} <span className="text-sm font-normal text-muted">MAD/h</span>
-        </p>
+        <div>
+          <h3 dir="auto" className="text-lg font-semibold tracking-tight">
+            {fullName}
+          </h3>
+          <p className="flex items-center gap-1 text-sm text-muted">
+            <Icon name="pin" className="h-4 w-4" />
+            <span dir="auto">{city}</span>
+          </p>
+        </div>
 
-        <Button size="sm" disabled={!isAvailable} onClick={() => onView?.(cleaner.id)}>
-          {isAvailable ? "View profile" : "Unavailable"}
-        </Button>
+        {bio && (
+          <p dir="auto" className="line-clamp-2 text-sm text-muted">
+            “{bio}”
+          </p>
+        )}
+
+        <div className="mt-auto flex items-end justify-between gap-3 pt-2">
+          <p className="text-lg font-semibold">
+            {hourlyRate} <span className="text-sm font-normal text-muted">{t("common.perHour")}</span>
+          </p>
+
+          {isAvailable ? (
+            <Link to={`/cleaners/${id}`} className={buttonClasses({ size: "sm" })}>
+              {t("common.viewProfile")}
+              <Icon
+                name="arrow"
+                className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
+              />
+            </Link>
+          ) : (
+            <Button size="sm" disabled>
+              {t("common.viewProfile")}
+            </Button>
+          )}
+        </div>
       </div>
     </article>
   );

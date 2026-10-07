@@ -1,0 +1,20 @@
+import { useTranslation } from "react-i18next";
+import { Container } from "../components/ui/Container";
+import { LegalSections } from "./legal-sections";
+
+export function Terms() {
+  const { t } = useTranslation("legal");
+
+  return (
+    <Container className="py-12">
+      <article className="max-w-2xl space-y-6">
+        <header className="space-y-1">
+          <h1 className="font-display text-3xl">{t("terms.title")}</h1>
+          <p className="text-sm text-muted">{t("updated")}</p>
+        </header>
+
+        <LegalSections namespaceKey="terms" />
+      </article>
+    </Container>
+  );
+}

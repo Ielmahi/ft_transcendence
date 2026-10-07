@@ -1,10 +1,17 @@
 import "./styles/tokens.css";
+import "./i18n";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { App } from "./App.tsx";
+import { BrowserRouter } from "react-router";
+import { ToastProvider } from "./components/ui/Toast";
+import { AppRoutes } from "./router.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <BrowserRouter>
+      <ToastProvider>
+        <AppRoutes />
+      </ToastProvider>
+    </BrowserRouter>
   </StrictMode>,
 );

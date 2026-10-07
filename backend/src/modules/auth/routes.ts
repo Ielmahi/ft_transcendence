@@ -1,10 +1,12 @@
 import type { FastifyInstance } from "fastify";
 //Unlike import type, this imports code that will actually run.
 import { z } from "zod";
-import { Role,Prisma } from "../../generated/prisma/index.js";
+import { Role,Prisma,UserStatus } from "../../generated/prisma/index.js";
 import {readFileSync} from "node:fs";//Node’s built-in filesystem module
 import {db} from "../../lib/db.ts";
-import { hashPassword } from "../../lib/auth/password.ts";
+import { hashPassword ,verifyPassword} from "../../lib/auth/password.ts";
+import { createAccessToken,createRefreshToken ,hashRefreshToken} from "../../lib/auth/tokens.ts";
+import { decodeJwt } from "jose";
 
 
 const blocklistText=readFileSync(
@@ -25,10 +27,17 @@ const registerBodySchema = z.strictObject({
   role: z.enum([Role.customer, Role.provider]),
 });
 
+const loginBodySchema = z.strictObject({
+    email:z.email(),
+    password:z.string().min(1).max(128),
+});
+
 export async function authRoutes(app: FastifyInstance) {
   app.get("/ping", async () => {
     return { message: "Auth routes are working!" };
   });
+
+
   app.post("/register", async (request, reply) => {
     const result = registerBodySchema.safeParse(request.body);
 
@@ -142,5 +151,104 @@ export async function authRoutes(app: FastifyInstance) {
         throw error;
     }
 
+  });
+
+
+
+  //.  LOGIN
+
+  app.post("/login",async(request,reply)=>{
+    const result = loginBodySchema.safeParse(request.body);
+    if(!result.success){
+        const details = result.error.issues.map((issue)=>{
+            const field = issue.path[0] ?? null;
+
+            return{
+                field:field,
+                code: field === null ? "INVALID_BODY" : "INVALID_FIELD",
+                message:issue.message,
+            };
+        });
+        return reply.code(400).send({
+            error:{
+                code:"INVALID_LOGIN_INPUT",
+                message:"Check your email and password fields.",
+                details:details,
+            },
+        });
+    }
+    const user = await db.user.findUnique({
+        where:{
+            email:result.data.email,
+        },
+        select:{
+            id:true,
+            email:true,
+            fullName:true,
+            role:true,
+            passwordHash:true,
+            status:true,
+        },
+    });
+    if(!user){
+        return reply.code(401).send({
+            error:{
+                code:"INVALID_CREDENTIALS",
+                message:"Email or password is incorrect.",
+            },
+        });
+    }
+    const passwordMatches = await verifyPassword(user.passwordHash,result.data.password,);
+    if(!passwordMatches){
+        return reply.code(401).send({
+            error:{
+                code:"INVALID_CREDENTIALS",
+                message:"Email or password is incorrect.",
+            },
+        });
+    }
+    if(user.status !== UserStatus.active){
+        return reply.code(403).send({
+            error:{
+                code:"ACCOUNT_DISABLED",
+                message:"This account cannot log in.",
+            },
+        });
+    }
+    const accessToken = await createAccessToken(user.id);
+    const refreshToken = await createRefreshToken(user.id);
+    const tokenHash = hashRefreshToken(refreshToken);
+    const refreshPayload = decodeJwt(refreshToken);
+
+    if(typeof refreshPayload.exp !== "number"){
+        throw new Error("Generated refresh token is missing its expiration.");
+    }
+    const expiresAt = new Date(refreshPayload.exp * 1000);
+
+    await db.refreshToken.create({
+        data:{
+            userId:user.id,
+            tokenHash:tokenHash,
+            expiresAt:expiresAt,
+        },
+    });
+
+    reply.setCookie("refreshToken",refreshToken,{
+        httpOnly:true,
+        secure:process.env.NODE_ENV !== "development",
+        sameSite:"lax",
+        path:"/api/v1/auth",
+        expires:expiresAt,
+    });
+    return reply.code(200).send({
+        accessToken:accessToken,
+        user:{
+            id:user.id,
+            fullName:user.fullName,
+            email:user.email,
+            role:user.role,
+        },
+    });
+    
   });
 }

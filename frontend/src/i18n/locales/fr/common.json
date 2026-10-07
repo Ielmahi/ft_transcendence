@@ -1,0 +1,124 @@
+{
+  "brand": "M3allem.ma",
+  "nav": {
+    "findCleaner": "Trouver une femme de ménage",
+    "myBookings": "Mes réservations"
+  },
+  "footer": {
+    "rights": "© {{year}} M3allem.ma",
+    "privacy": "Confidentialité",
+    "terms": "Conditions",
+    "designSystem": "Design system"
+  },
+  "common": {
+    "perHour": "MAD/h",
+    "seeAll": "Voir toutes les femmes de ménage",
+    "viewProfile": "Voir le profil",
+    "unavailable": "Indisponible",
+    "city": "Ville",
+    "reviews_one": "{{count}} avis",
+    "reviews_other": "{{count}} avis",
+    "ratingOutOfFive": "{{value}} sur 5",
+    "close": "Fermer"
+  },
+  "landing": {
+    "subtitle": "De vrais avis, des tarifs horaires clairs, des professionnels près de chez vous. Réservez en une minute.",
+    "search": "Trouver une femme de ménage",
+    "featured": "Femmes de ménage à {{city}}",
+    "howItWorks": "Comment ça marche",
+    "steps": {
+      "city": {
+        "title": "Choisissez votre ville",
+        "text": "Dites-nous où vous avez besoin d'aide."
+      },
+      "pick": {
+        "title": "Choisissez une professionnelle",
+        "text": "Comparez les tarifs, les notes et les avis."
+      },
+      "book": {
+        "title": "Réservez vos heures",
+        "text": "Le prix, c'est simplement heures × tarif horaire."
+      },
+      "review": {
+        "title": "Laissez un avis",
+        "text": "Notez le travail une fois la mission terminée."
+      }
+    },
+    "badge": "Le ménage à domicile, partout au Maroc",
+    "titleBefore": "Réservez une femme de ménage de confiance à",
+    "cities": [
+      "Casablanca",
+      "Rabat",
+      "Marrakech",
+      "Tanger"
+    ],
+    "stats": {
+      "cleaners": "professionnels",
+      "cities": "villes",
+      "rating": "note moyenne"
+    },
+    "cta": {
+      "title": "Votre maison, impeccable cette semaine.",
+      "text": "Choisissez une professionnelle, réservez vos heures, c'est fait.",
+      "button": "Trouver une femme de ménage"
+    },
+    "chips": {
+      "accepted": "Réservation acceptée",
+      "schedule": "Demain · 10:00 · 3 h",
+      "messageFrom": "Fatima Z.",
+      "message": "J'arrive dans 10 minutes"
+    }
+  },
+  "status": {
+    "requested": "Demandée",
+    "accepted": "Acceptée",
+    "declined": "Refusée",
+    "completed": "Terminée",
+    "cancelled": "Annulée"
+  },
+  "notFound": {
+    "title": "Cette page n'existe pas",
+    "text": "L'adresse est peut-être incorrecte, ou la page a été supprimée.",
+    "back": "Retour à l'accueil"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Page précédente",
+    "next": "Page suivante",
+    "page": "Page {{page}}"
+  },
+  "search": {
+    "title": "Trouver une femme de ménage",
+    "subtitle": "Comparez les tarifs, les notes et les avis, puis réservez en une minute.",
+    "count_one": "{{count}} professionnelle",
+    "count_other": "{{count}} professionnelles",
+    "loading": "Chargement…",
+    "filters": {
+      "city": "Ville",
+      "allCities": "Toutes les villes",
+      "maxRate": "Tarif horaire",
+      "anyRate": "Tous les tarifs",
+      "upTo": "Jusqu'à {{rate}} MAD/h",
+      "minRating": "Note",
+      "anyRating": "Toutes les notes",
+      "atLeast": "{{rating}} ★ et plus",
+      "available": "Disponibles uniquement",
+      "clear": "Effacer les filtres"
+    },
+    "sort": {
+      "label": "Trier par",
+      "rating": "Mieux notées",
+      "price_asc": "Prix croissant",
+      "price_desc": "Prix décroissant"
+    },
+    "empty": {
+      "title": "Aucun résultat",
+      "message": "Essayez une autre ville ou assouplissez un filtre."
+    },
+    "error": {
+      "title": "Une erreur est survenue",
+      "message": "Impossible de charger les résultats. Vérifiez votre connexion et réessayez.",
+      "retry": "Réessayer"
+    }
+  }
+}

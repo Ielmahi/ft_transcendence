@@ -1,0 +1,124 @@
+{
+  "brand": "M3allem.ma",
+  "nav": {
+    "findCleaner": "Find a cleaner",
+    "myBookings": "My bookings"
+  },
+  "footer": {
+    "rights": "© {{year}} M3allem.ma",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "designSystem": "Design system"
+  },
+  "common": {
+    "perHour": "MAD/h",
+    "seeAll": "See all cleaners",
+    "viewProfile": "View profile",
+    "unavailable": "Unavailable",
+    "city": "City",
+    "reviews_one": "{{count}} review",
+    "reviews_other": "{{count}} reviews",
+    "ratingOutOfFive": "{{value}} out of 5",
+    "close": "Close"
+  },
+  "landing": {
+    "subtitle": "Real reviews, clear hourly prices, cleaners near you. Book in a minute.",
+    "search": "Find a cleaner",
+    "featured": "Featured cleaners in {{city}}",
+    "howItWorks": "How it works",
+    "steps": {
+      "city": {
+        "title": "Choose your city",
+        "text": "Tell us where you need help at home."
+      },
+      "pick": {
+        "title": "Pick a cleaner",
+        "text": "Compare hourly rates, ratings and reviews."
+      },
+      "book": {
+        "title": "Book the hours",
+        "text": "The price is simply hours × the hourly rate."
+      },
+      "review": {
+        "title": "Rate the work",
+        "text": "Leave a review once the job is done."
+      }
+    },
+    "badge": "Home cleaning across Morocco",
+    "titleBefore": "Book a trusted cleaner in",
+    "cities": [
+      "Casablanca",
+      "Rabat",
+      "Marrakech",
+      "Tangier"
+    ],
+    "stats": {
+      "cleaners": "cleaners",
+      "cities": "cities",
+      "rating": "average rating"
+    },
+    "cta": {
+      "title": "Your home, spotless this week.",
+      "text": "Pick a cleaner, choose the hours, done.",
+      "button": "Find a cleaner"
+    },
+    "chips": {
+      "accepted": "Booking accepted",
+      "schedule": "Tomorrow · 10:00 · 3h",
+      "messageFrom": "Fatima Z.",
+      "message": "On my way, 10 minutes"
+    }
+  },
+  "status": {
+    "requested": "Requested",
+    "accepted": "Accepted",
+    "declined": "Declined",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  },
+  "notFound": {
+    "title": "This page does not exist",
+    "text": "The address may be wrong, or the page may have been removed.",
+    "back": "Back to home"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "Previous page",
+    "next": "Next page",
+    "page": "Page {{page}}"
+  },
+  "search": {
+    "title": "Find a cleaner",
+    "subtitle": "Compare rates, ratings and reviews, then book in a minute.",
+    "count_one": "{{count}} cleaner",
+    "count_other": "{{count}} cleaners",
+    "loading": "Loading cleaners…",
+    "filters": {
+      "city": "City",
+      "allCities": "All cities",
+      "maxRate": "Hourly rate",
+      "anyRate": "Any rate",
+      "upTo": "Up to {{rate}} MAD/h",
+      "minRating": "Rating",
+      "anyRating": "Any rating",
+      "atLeast": "{{rating}} ★ and up",
+      "available": "Available only",
+      "clear": "Clear filters"
+    },
+    "sort": {
+      "label": "Sort by",
+      "rating": "Best rated",
+      "price_asc": "Price: low to high",
+      "price_desc": "Price: high to low"
+    },
+    "empty": {
+      "title": "No cleaner matches",
+      "message": "Try another city, or loosen a filter."
+    },
+    "error": {
+      "title": "Something went wrong",
+      "message": "We couldn't load the cleaners. Check your connection and try again.",
+      "retry": "Try again"
+    }
+  }
+}
