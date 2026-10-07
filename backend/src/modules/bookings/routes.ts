@@ -70,15 +70,38 @@ export async function bookingRoutes(app: FastifyInstance) {
          }
       );
 
-      app.patch(
-         "/:id/status",
-         async (
-            req: FastifyRequest<{ Params: BookingParams; Body: UpdateBookingStatusInput }>,
-            reply: FastifyReply
-         ) => {
+      app.post(
+         "/:id/accept",
+         async (req: FastifyRequest<{ Params: BookingParams}>,reply: FastifyReply) => {
             const { id } = BookingParamsSchema.parse(req.params);
-            const body = UpdateBookingStatusSchema.parse(req.body);
-            const updated = await bookingService.updateStatus(req.user.id, id, body);
+            const updated = await bookingService.updateStatus(req.user.id, id, "accepted");
+            return reply.status(200).send(updated);
+         }
+      );
+
+        app.post(
+         "/:id/decline",
+         async (req: FastifyRequest<{ Params: BookingParams}>,reply: FastifyReply) => {
+            const { id } = BookingParamsSchema.parse(req.params);
+            const updated = await bookingService.updateStatus(req.user.id, id, "declined");
+            return reply.status(200).send(updated);
+         }
+      );
+
+        app.post(
+         "/:id/cancel",
+         async (req: FastifyRequest<{ Params: BookingParams}>,reply: FastifyReply) => {
+            const { id } = BookingParamsSchema.parse(req.params);
+            const updated = await bookingService.updateStatus(req.user.id, id, "cancelled");
+            return reply.status(200).send(updated);
+         }
+      );
+
+        app.post(
+         "/:id/complete",
+         async (req: FastifyRequest<{ Params: BookingParams}>,reply: FastifyReply) => {
+            const { id } = BookingParamsSchema.parse(req.params);
+            const updated = await bookingService.updateStatus(req.user.id, id, "completed");
             return reply.status(200).send(updated);
          }
       );

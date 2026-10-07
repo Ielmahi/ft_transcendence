@@ -105,7 +105,7 @@ export class BookingService {
 
     }
 
-    async updateStatus(userId: string, bookingId: string, input: UpdateBookingStatusInput) {
+    async updateStatus(userId: string, bookingId: string, targetstatus: BookingStatus) {
         return await db.$transaction(async(tx) => {
             const booking = await tx.booking.findUnique({
                 where: {id: bookingId},
@@ -125,24 +125,24 @@ export class BookingService {
                 throw { statusCode: 403, code: "FORBIDDEN", message: "You are not part of this booking" };
             }
 
-            if(!canTransition(booking.status, input.status, party)){
+            if(!canTransition(booking.status, targetstatus, party)){
                 throw {
                     statusCode: 409,
                     code: "INVALID_TRANSITION",
-                    message: `Cannot change status from '${booking.status}' to '${input.status}' as ${party}`,
+                    message: `Cannot change status from '${booking.status}' to '${targetstatus}' as ${party}`,
                     };
             }
 
             const updated = await tx.booking.update({
                 where: {id: bookingId},
-                data: {status: input.status},
+                data: {status: targetstatus},
             });
 
             const notifyUserId = party === "customer" ? booking.provider.userId: booking.customerId;
             await tx.notification.create({
                 data: {
                     userId: notifyUserId,
-                    type: `booking_${input.status}`,
+                    type: `booking_${targetstatus}`,
                     payload: {bookingId: booking.id, actorId: userId},
                 },
             });
