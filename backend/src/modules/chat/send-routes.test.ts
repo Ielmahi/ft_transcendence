@@ -38,7 +38,7 @@ describe("send chat message endpoint", () => {
     queries.createMessage.mockImplementation(async ({ data }) => ({ ...message, ...data }));
 
     app = Fastify();
-    app.decorateRequest("user", null);
+    app.decorateRequest("user", null as unknown as { id: string });
     // Simulate trusted middleware until the team's token verification is ready.
     app.addHook("onRequest", async request => {
       request.setDecorator("user", authenticatedUserId ? { id: authenticatedUserId } : null);

@@ -31,7 +31,7 @@ describe("booking chat WebSocket access", () => {
     });
 
     app = Fastify();
-    app.decorateRequest("user", null);
+    app.decorateRequest("user", null as unknown as { id: string });
     // Only this server-side test hook supplies the authenticated identity.
     app.addHook("onRequest", async request => {
       request.setDecorator("user", authenticatedUserId ? { id: authenticatedUserId } : null);
