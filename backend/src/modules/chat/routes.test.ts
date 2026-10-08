@@ -60,7 +60,7 @@ describe("chat history endpoint", () => {
     queries.findCursorMessage.mockResolvedValue({ id: cursor });
 
     app = Fastify();
-    app.decorateRequest("user", null);
+    app.decorateRequest("user", null as any);
     // Simulate the trusted auth middleware, without accepting client-supplied IDs.
     app.addHook("onRequest", async request => {
       request.setDecorator("user", authenticatedUserId ? { id: authenticatedUserId } : null);
