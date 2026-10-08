@@ -5,8 +5,8 @@ import { Role,Prisma,UserStatus } from "../../generated/prisma/index.js";
 import {readFileSync} from "node:fs";//Node’s built-in filesystem module
 import {db} from "../../lib/db.ts";
 import { hashPassword ,verifyPassword} from "../../lib/auth/password.ts";
-import { createAccessToken,createRefreshToken ,hashRefreshToken} from "../../lib/auth/tokens.ts";
-import { decodeJwt } from "jose";
+import { createAccessToken,createRefreshToken ,hashRefreshToken,verifyAccessToken} from "../../lib/auth/tokens.ts";
+import { decodeJwt ,errors} from "jose";
 
 
 const blocklistText=readFileSync(
@@ -36,7 +36,79 @@ export async function authRoutes(app: FastifyInstance) {
   app.get("/ping", async () => {
     return { message: "Auth routes are working!" };
   });
+  app.get("/me",async(request,reply)=>{
+    const authorization = request.headers.authorization;
+    const match = /^Bearer +(\S+)$/i.exec(authorization ?? "");
+    const token = match?.[1];
 
+    if(!token){
+        return reply
+         .header("WWW-Authenticate","Bearer")
+         .code(401)
+         .send({
+            error:{
+                code: "UNAUTHORIZED",
+                message: "A Bearer access token is required.",
+            },
+         });
+    }
+    let userId:string;
+    try{
+        userId = await verifyAccessToken(token);
+    }catch(error){
+        if(error instanceof errors.JOSEError){
+            return reply
+                .header("WWW-Authenticate","Bearer")
+                .code(401)
+                .send({
+                    error:{
+                        code:"UNAUTHORIZED",
+                        message:"The access token is invalid or expired.",
+                    },
+                });
+        }
+        throw error;
+    }
+    const user = await db.user.findUnique({
+        where:{
+            id:userId,
+        },
+        select:{
+            id:true,
+            fullName:true,
+            email:true,
+            role:true,
+            status:true,
+        },
+    });
+    if(!user){
+        return reply
+            .header("WWW-Authenticate","Bearer")
+            .code(401)
+            .send({
+                error:{
+                    code:"UNAUTHORIZED",
+                    message:"The user account no longer exists.",
+                },
+            });
+    }
+    if(user.status !== UserStatus.active){
+        return reply.code(403).send({
+            error:{
+                code:"ACCOUNT_DISABLED",
+                message:"This account cannot access this ressource.",
+            },
+        });
+    }
+    return reply.code(200).send({
+        user:{
+            id:user.id,
+            fullName:user.fullName,
+            email:user.email,
+            role:user.role,
+        },
+    });
+  });
 
   app.post("/register", async (request, reply) => {
     const result = registerBodySchema.safeParse(request.body);
@@ -198,7 +270,7 @@ export async function authRoutes(app: FastifyInstance) {
             },
         });
     }
-    const passwordMatches = await verifyPassword(user.passwordHash,result.data.password,);
+    const passwordMatches = await verifyPassword(user.passwordHash,result.data.password);
     if(!passwordMatches){
         return reply.code(401).send({
             error:{
