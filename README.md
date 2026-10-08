@@ -176,7 +176,7 @@ See `CONTRIBUTING.md`.
 | Database schema, auth, users, providers | Iman | `@iman-iqor` |
 | Bookings, reviews, search, notifications | Oumaima | `@Ouuuumyy` |
 | Chat, realtime | Boxee | `@ossamatouayri` |
-| Docker, nginx, WAF, Vault, CI, demo | Issam | `@elkhailiissam` |
+| Docker, nginx, WAF, Vault, CI, demo | Chaka | `@ismailchaka1` |
 
 Ownership is by convention: anyone can open a PR anywhere, the owner is just
 the person to ask.
