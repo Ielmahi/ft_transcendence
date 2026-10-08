@@ -120,5 +120,25 @@
       "message": "Impossible de charger les résultats. Vérifiez votre connexion et réessayez.",
       "retry": "Réessayer"
     }
+  },
+  "profile": {
+    "backToSearch": "Toutes les professionnelles",
+    "available": "Disponible",
+    "memberSince": "Membre depuis {{date}}",
+    "about": "À propos",
+    "reviews_one": "{{count}} avis",
+    "reviews_other": "{{count}} avis",
+    "noReviews": "Pas encore d'avis. Réservez et laissez le premier.",
+    "priceNote": "Prix = heures × tarif horaire, fixé au moment de la réservation.",
+    "book": "Réserver",
+    "perks": {
+      "noFee": "Aucun frais de réservation",
+      "chat": "Messagerie dès l'acceptation",
+      "cancel": "Annulation possible avant la mission"
+    },
+    "notFound": {
+      "title": "Profil introuvable",
+      "message": "Ce profil n'existe pas ou n'est plus disponible."
+    }
   }
 }
