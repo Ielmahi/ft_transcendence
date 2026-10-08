@@ -1,4 +1,4 @@
-import {SignJWT} from "jose";
+import {SignJWT,jwtVerify,errors} from "jose";
 import {randomUUID,createHash} from "node:crypto";
 export async function createAccessToken(userId: string):Promise<string>{
     const secret=process.env.JWT_ACCESS_SECRET;
@@ -42,4 +42,30 @@ export function hashRefreshToken(token:string):string{
     return createHash("sha256")
         .update(token,"utf8")
         .digest("hex");
+}
+
+export async function verifyAccessToken(token: string):Promise<string>{
+    const secret= process.env.JWT_ACCESS_SECRET;
+
+    if(!secret || secret === "change_me"){
+        throw new Error("JWT_ACCESS_SECRET must be configured.");
+    }
+
+    const key = new TextEncoder().encode(secret);
+
+    if(key.byteLength<32){
+        throw new Error("JWT_ACCESS_SECRET must contain at least 32 bytes.");
+    }
+    const verified = await jwtVerify(token,key,{
+        algorithms:["HS256"],
+        requiredClaims:["sub","exp"],
+    });
+    const userId = verified.payload.sub;
+    if(verified.payload.tokenType !== "access" || typeof userId !== "string" || userId.length ===0){
+        throw new errors.JWTClaimValidationFailed(
+            "Invalid access token payload.",
+            verified.payload,
+        );
+    }
+    return userId;
 }
