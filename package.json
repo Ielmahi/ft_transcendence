@@ -30,7 +30,8 @@
   },
   "devDependencies": {
     "tsx": "^4.23.15",
-    "typescript": "^5.9.3"
+    "typescript": "^5.9.3",
+    "vite": "^6.4.4"
   },
   "allowScripts": {
     "@prisma/client@6.19.3": true,
