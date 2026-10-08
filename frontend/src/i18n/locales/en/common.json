@@ -120,5 +120,25 @@
       "message": "We couldn't load the cleaners. Check your connection and try again.",
       "retry": "Try again"
     }
+  },
+  "profile": {
+    "backToSearch": "All cleaners",
+    "available": "Available",
+    "memberSince": "Member since {{date}}",
+    "about": "About",
+    "reviews_one": "{{count}} review",
+    "reviews_other": "{{count}} reviews",
+    "noReviews": "No reviews yet. Be the first to book and leave one.",
+    "priceNote": "Price = hours × hourly rate, fixed when you book.",
+    "book": "Book this cleaner",
+    "perks": {
+      "noFee": "No booking fee",
+      "chat": "Chat once the booking is accepted",
+      "cancel": "Cancel any time before the job"
+    },
+    "notFound": {
+      "title": "Cleaner not found",
+      "message": "This profile doesn't exist or is no longer available."
+    }
   }
 }

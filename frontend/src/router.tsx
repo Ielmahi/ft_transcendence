@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router";
 import { AppShell } from "./layouts/AppShell";
+import { CleanerProfile } from "./pages/CleanerProfile";
 import { Landing } from "./pages/Landing";
 import { NotFound } from "./pages/NotFound";
 import { Privacy } from "./pages/Privacy";
@@ -16,6 +17,7 @@ export function AppRoutes() {
       <Route element={<AppShell />}>
         <Route path="/" element={<Landing />} />
         <Route path="/cleaners" element={<Search />} />
+        <Route path="/cleaners/:id" element={<CleanerProfile />} />
         <Route path="/privacy" element={<Privacy />} />
         <Route path="/terms" element={<Terms />} />
         <Route path="/ui" element={<UiKit />} />
