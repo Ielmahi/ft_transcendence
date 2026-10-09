@@ -12,12 +12,16 @@ Compose reads `.env` from the directory you run it in. Running it from a
 subfolder loads nothing and starts a broken stack.
 
 ```bash
-cp .env.example .env          # fill in the blanks
-sh infra/scripts/certs.sh     # self-signed TLS for local dev
-npm install
-npm run rebuild               # first time only, needs a network
-npm run up                    # every time after, works offline
+docker compose up -d --build
 ```
+
+That's it, open https://localhost. No `.env`, certs or `npm install` needed:
+compose has dev defaults (override any of them with a `.env`, see
+`.env.example`), the `certs` service generates a self-signed TLS cert, and
+dependencies install inside the images. The first build needs a network;
+after that `docker compose up -d` works offline.
+
+`docker compose down` stops it, `docker compose logs -f` follows the output.
 
 The browser will warn about the self-signed certificate on first visit. Expected.
 
