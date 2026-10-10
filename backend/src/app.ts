@@ -9,6 +9,7 @@ import websocket from "@fastify/websocket";
 import { checkHealth } from "./lib/health.ts";
 import { chatRoutes } from "./modules/chat/routes.ts";
 import { chatWebsocketRoutes } from "./modules/chat/websocket.ts";
+import { identifyChatUser, selectChatProtocol } from "./modules/chat/auth.ts";
 import { authRoutes } from "./modules/auth/routes.ts";
 import { bookingRoutes } from "./modules/bookings/routes.ts";
 const UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
@@ -24,8 +25,17 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(cookie, { secret: process.env.JWT_REFRESH_SECRET ?? "dev" });
   await app.register(multipart, { limits: { fileSize: UPLOAD_MAX_BYTES } });
   await app.register(rateLimit, { max: 300, timeWindow: "1 minute" });
-  await app.register(websocket);
-  await app.register(chatWebsocketRoutes, { prefix: "/ws/chat" });
+  await app.register(websocket, {
+    options: { handleProtocols: selectChatProtocol }
+  });
+
+  // This authentication hook applies to chat HTTP and WebSocket routes only.
+  await app.register(async (chat) => {
+    chat.decorateRequest("user");
+    chat.addHook("onRequest", identifyChatUser);
+    await chat.register(chatRoutes, { prefix: "/api/v1/chat" });
+    await chat.register(chatWebsocketRoutes, { prefix: "/ws/chat" });
+  });
 
   // Outside /api/v1: it must answer even when the application is broken.
   app.get("/health", async (_req, reply) => {
@@ -35,8 +45,6 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   await app.register(async (api) => {
     api.get("/ping", async () => ({ pong: true, ts: new Date().toISOString() }));
-
-    await api.register(chatRoutes, { prefix: "/chat" });
 
     // Modules register here:
     await api.register(authRoutes,     { prefix: "/auth" });
