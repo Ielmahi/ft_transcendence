@@ -129,7 +129,7 @@
     "reviews_one": "{{count}} review",
     "reviews_other": "{{count}} reviews",
     "noReviews": "No reviews yet. Be the first to book and leave one.",
-    "priceNote": "Price = hours × hourly rate, fixed when you book.",
+    "priceNote": "Estimated price = hours × hourly rate. You pay for the time actually worked.",
     "book": "Book this cleaner",
     "perks": {
       "noFee": "No booking fee",
@@ -140,5 +140,109 @@
       "title": "Cleaner not found",
       "message": "This profile doesn't exist or is no longer available."
     }
+  },
+  "booking": {
+    "title": "Book your cleaning",
+    "backToProfile": "Back to the profile",
+    "address": "Address",
+    "addressPlaceholder": "Street, number, apartment, district",
+    "date": "Date",
+    "time": "Start time",
+    "hours": "Duration",
+    "lessHours": "One hour less",
+    "moreHours": "One hour more",
+    "hoursCount_one": "{{count}} hour",
+    "hoursCount_other": "{{count}} hours",
+    "notes": "Notes (optional)",
+    "notesPlaceholder": "Door code, pets, anything the cleaner should know",
+    "notesHint_one": "{{count}} character left",
+    "notesHint_other": "{{count}} characters left",
+    "send": "Send request",
+    "sending": "Sending…",
+    "sendFailed": "We couldn't send your request. Check your connection and try again.",
+    "when": "When",
+    "rate": "Rate",
+    "total": "Total",
+    "priceNote": "You pay the cleaner directly after the job, for the time actually worked — never less than the minimum for your home.",
+    "unavailable": {
+      "title": "This cleaner isn't taking bookings",
+      "message": "They are unavailable right now. Pick another cleaner."
+    },
+    "yourHome": "Your home",
+    "home": "Home",
+    "homeSize": "Size",
+    "homeSizes": {
+      "studio": "Studio",
+      "rooms2": "2 rooms",
+      "rooms3": "3 rooms",
+      "rooms4": "4 rooms",
+      "house": "House or villa"
+    },
+    "cleaningType": "Type of cleaning",
+    "cleaningTypes": {
+      "regular": "Regular cleaning",
+      "deep": "Deep cleaning"
+    },
+    "duration": "Estimated duration",
+    "estimatedTotal": "Estimated total",
+    "longerNote": "If the job takes longer, agree on it with the cleaner in the chat.",
+    "minimumHint_one": "Minimum for this home: {{count}} hour.",
+    "minimumHint_other": "Minimum for this home: {{count}} hours.",
+    "backToMinimum": "Back to minimum"
+  },
+  "bookingDetail": {
+    "title": "Cleaning with {{name}}",
+    "reference": "Booking no. {{id}} · sent on {{date}}",
+    "sent": {
+      "title": "Request sent to {{name}}",
+      "message": "{{name}} will accept or decline it soon. You'll be notified."
+    },
+    "progress": "Progress",
+    "steps": {
+      "sent": "Request sent",
+      "response": "{{name}} answers",
+      "responseText": "{{name}} accepts or declines. Once accepted, the chat opens so you can agree on the details.",
+      "cleaning": "Cleaning day",
+      "pay": "Pay and review",
+      "payText": "Pay {{name}} directly for the time worked, then leave a review."
+    },
+    "stepState": {
+      "done": "done",
+      "current": "current step",
+      "upcoming": "upcoming"
+    },
+    "closed": {
+      "declined": "{{name}} declined this request",
+      "cancelled": "You cancelled this request",
+      "message": "Nothing to pay. Try another date or another cleaner."
+    },
+    "findAnother": "Find another cleaner",
+    "details": "Details",
+    "notes": "Notes",
+    "yourCleaner": "Your cleaner",
+    "message": "Message",
+    "messageHint": "The chat opens once {{name}} accepts.",
+    "cancel": {
+      "button": "Cancel request",
+      "title": "Cancel this request?",
+      "message": "{{name}} will be told. You can't undo this.",
+      "keep": "Keep it",
+      "confirm": "Yes, cancel",
+      "cancelling": "Cancelling…",
+      "done": "Request cancelled",
+      "failed": "We couldn't cancel the request. Try again."
+    },
+    "notFound": {
+      "title": "Booking not found",
+      "message": "This booking doesn't exist, or it isn't yours."
+    }
+  },
+  "errors": {
+    "REQUIRED": "This field is required.",
+    "ADDRESS_TOO_SHORT": "At least {{min}} characters.",
+    "DATE_IN_PAST": "Pick a date and time in the future.",
+    "HOURS_OUT_OF_RANGE": "Between {{min}} and {{max}} hours.",
+    "HOURS_BELOW_MINIMUM_one": "This home needs at least {{count}} hour.",
+    "HOURS_BELOW_MINIMUM_other": "This home needs at least {{count}} hours."
   }
 }

@@ -38,7 +38,7 @@
       },
       {
         "heading": "Réservations et prix",
-        "body": "Le prix d'une réservation correspond au nombre d'heures multiplié par le tarif horaire du professionnel au moment de la demande. Un changement de tarif ultérieur ne modifie pas les réservations déjà effectuées. Le professionnel peut accepter ou refuser une demande. Chaque partie peut annuler tant que la réservation est demandée ou acceptée."
+        "body": "Lors de la réservation, le client décrit son logement et la plateforme fixe une durée minimale correspondante. Le prix estimé est le nombre d'heures multiplié par le tarif horaire de la professionnelle au moment de la demande ; un changement de tarif ultérieur ne modifie pas les réservations déjà effectuées. Le client paie la professionnelle directement, pour le temps réellement travaillé, et jamais moins que ce minimum. Si la mission prend plus de temps, les deux parties s'accordent dans la messagerie de la réservation. La professionnelle peut accepter ou refuser une demande. Chaque partie peut annuler tant que la réservation est demandée ou acceptée."
       },
       {
         "heading": "Paiement",

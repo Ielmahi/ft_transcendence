@@ -1,5 +1,6 @@
+import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, NavLink, Outlet } from "react-router";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { Avatar } from "../components/ui/Avatar";
 import { LOCALES, type Locale } from "../i18n";
 
@@ -16,6 +17,14 @@ function navClass({ isActive }: { isActive: boolean }): string {
 
 export function AppShell() {
   const { t, i18n } = useTranslation();
+  const { pathname } = useLocation();
+
+  /* A new page starts at the top. The browser only does this for full page
+     loads; in a single-page app we do it ourselves. Only the path counts, so
+     changing a search filter (?city=) doesn't jump the page. */
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [pathname]);
 
   return (
     <div className="flex min-h-screen flex-col">

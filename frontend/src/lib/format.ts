@@ -25,3 +25,15 @@ export function formatMonthYear(iso: string, language: string): string {
     new Date(iso),
   );
 }
+
+/* "Friday 12 October 2026, 10:00" — a booking's day and start time */
+export function formatDateTime(iso: string, language: string): string {
+  return new Intl.DateTimeFormat(tag(language), {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  }).format(new Date(iso));
+}

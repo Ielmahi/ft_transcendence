@@ -38,7 +38,7 @@
       },
       {
         "heading": "Bookings and price",
-        "body": "The price of a booking is the number of hours multiplied by the cleaner's hourly rate at the moment the request is sent. A later change of rate does not affect bookings already made. A cleaner may accept or decline a request. Either side may cancel while the booking is still requested or accepted."
+        "body": "When booking, the customer describes their home and the platform sets a minimum duration for it. The estimated price is the number of hours multiplied by the cleaner's hourly rate at the moment the request is sent; a later change of rate does not affect bookings already made. The customer pays the cleaner directly, for the time actually worked, and never less than that minimum. If the job takes longer, both sides agree on it in the booking's chat. A cleaner may accept or decline a request. Either side may cancel while the booking is still requested or accepted."
       },
       {
         "heading": "Payment",
