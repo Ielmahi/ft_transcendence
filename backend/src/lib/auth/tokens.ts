@@ -69,3 +69,25 @@ export async function verifyAccessToken(token: string):Promise<string>{
     }
     return userId;
 }
+export async function verifyRefreshToken(token:string):Promise<string>{
+    const secret=process.env.JWT_REFRESH_SECRET;
+    if(!secret || secret === "change_me"){
+        throw new Error("JWT_REFRESH_SECRET must be configured.");
+    }
+    const key=new TextEncoder().encode(secret);
+    if(key.byteLength <32){
+        throw new Error("JWT_REFRESH_SECRET must contain at least 32 bytes.");
+    }
+    const verified = await jwtVerify(token,key,{
+        algorithms:["HS256"],
+        requiredClaims:["sub","exp"],
+    });
+    const userId = verified.payload.sub;
+    if(verified.payload.tokenType !== "refresh" || typeof userId !== "string" || userId.length ===0){
+        throw new errors.JWTClaimValidationFailed(
+            "Invalid refresh token payload.",
+            verified.payload,
+        );
+    }
+    return userId;
+}
