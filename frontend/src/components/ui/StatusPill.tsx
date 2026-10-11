@@ -1,13 +1,8 @@
 import { useTranslation } from "react-i18next";
+import type { BookingStatus } from "../../lib/api/bookings";
 
-/* The five booking statuses. They mirror the BookingStatus enum in
-   schema.prisma; the backend is the source of truth. */
-export type BookingStatus =
-  | "requested"
-  | "accepted"
-  | "declined"
-  | "completed"
-  | "cancelled";
+/* Re-exported so screens can import the pill and the status type together. */
+export type { BookingStatus };
 
 type StatusPillProps = {
   status: BookingStatus;
