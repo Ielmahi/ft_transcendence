@@ -1,0 +1,83 @@
+import { useEffect, useId, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
+import { Avatar } from "../components/ui/Avatar";
+import { Icon } from "../components/ui/Icon";
+import { useToast } from "../components/ui/Toast";
+import type { User } from "../lib/api/auth";
+import { useAuth } from "../lib/auth/AuthProvider";
+
+/* The avatar in the header, opening a small panel: who you are, log out.
+   A "disclosure" (a button that shows/hides a panel, aria-expanded), not an
+   ARIA menu: a real menu promises arrow-key navigation, a disclosure doesn't. */
+export function UserMenu({ user }: { user: User }) {
+  const { t } = useTranslation();
+  const { logout } = useAuth();
+  const navigate = useNavigate();
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const panelId = useId();
+  const ref = useRef<HTMLDivElement>(null);
+
+  /* Closes on a click outside or on Escape, like every menu people know. */
+  useEffect(() => {
+    if (!open) return;
+    function onPointerDown(event: PointerEvent) {
+      if (!ref.current?.contains(event.target as Node)) setOpen(false);
+    }
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [open]);
+
+  async function onLogout() {
+    setOpen(false);
+    await logout();
+    toast(t("auth.loggedOut"), "info");
+    navigate("/");
+  }
+
+  return (
+    <div ref={ref} className="relative">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={() => setOpen((o) => !o)}
+        className="flex items-center gap-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+      >
+        <Avatar name={user.fullName} size="sm" />
+        <Icon name="chevronDown" className={`h-4 w-4 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
+        <span className="sr-only">{t("nav.account")}</span>
+      </button>
+
+      {open && (
+        <div
+          id={panelId}
+          className="absolute end-0 top-full mt-3 w-64 rounded-card border border-line bg-surface p-2 shadow-xl"
+        >
+          <div className="px-3 py-2">
+            <p dir="auto" className="truncate font-medium">
+              {user.fullName}
+            </p>
+            <p className="truncate text-sm text-muted">{user.email}</p>
+          </div>
+          <div className="my-1 border-t border-line" />
+          <button
+            type="button"
+            onClick={onLogout}
+            className="w-full rounded-field px-3 py-2 text-start text-sm hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            {t("nav.logout")}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}

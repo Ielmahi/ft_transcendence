@@ -1,32 +1,48 @@
 import { Route, Routes } from "react-router";
+import { RequireAuth } from "./components/auth/RequireAuth";
 import { AppShell } from "./layouts/AppShell";
+import { ScrollToTop } from "./layouts/ScrollToTop";
 import { BookingDetail } from "./pages/BookingDetail";
 import { BookingRequest } from "./pages/BookingRequest";
 import { CleanerProfile } from "./pages/CleanerProfile";
 import { Landing } from "./pages/Landing";
+import { Login } from "./pages/Login";
 import { NotFound } from "./pages/NotFound";
 import { Privacy } from "./pages/Privacy";
+import { Register } from "./pages/Register";
 import { Search } from "./pages/Search";
 import { Terms } from "./pages/Terms";
 import { UiKit } from "./pages/UiKit";
 
-/* Address -> page. Every route is nested inside AppShell, so the header and
-   footer are rendered once and the page appears in its <Outlet />. */
+/* Address -> page. Routes nested inside AppShell share the header and footer
+   (the page appears in its <Outlet />). Login and register have their own
+   full-screen layout.
+   Routes inside RequireAuth ask a guest to log in first. */
 
 export function AppRoutes() {
   return (
-    <Routes>
-      <Route element={<AppShell />}>
-        <Route path="/" element={<Landing />} />
-        <Route path="/cleaners" element={<Search />} />
-        <Route path="/cleaners/:id" element={<CleanerProfile />} />
-        <Route path="/cleaners/:id/book" element={<BookingRequest />} />
-        <Route path="/bookings/:id" element={<BookingDetail />} />
-        <Route path="/privacy" element={<Privacy />} />
-        <Route path="/terms" element={<Terms />} />
-        <Route path="/ui" element={<UiKit />} />
-        <Route path="*" element={<NotFound />} />
-      </Route>
-    </Routes>
+    <>
+      <ScrollToTop />
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
+
+        <Route element={<AppShell />}>
+          <Route path="/" element={<Landing />} />
+          <Route path="/cleaners" element={<Search />} />
+          <Route path="/cleaners/:id" element={<CleanerProfile />} />
+          <Route element={<RequireAuth role="customer" />}>
+            <Route path="/cleaners/:id/book" element={<BookingRequest />} />
+          </Route>
+          <Route element={<RequireAuth />}>
+            <Route path="/bookings/:id" element={<BookingDetail />} />
+          </Route>
+          <Route path="/privacy" element={<Privacy />} />
+          <Route path="/terms" element={<Terms />} />
+          <Route path="/ui" element={<UiKit />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </>
   );
 }
