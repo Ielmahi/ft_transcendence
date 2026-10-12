@@ -1,10 +1,11 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { checkBookingAccess } from "./service.ts";
+import type { ChatRooms } from "./rooms.ts";
 
 const bookingParamsSchema = z.strictObject({ bookingId: z.uuid() });
 
-export async function chatWebsocketRoutes(app: FastifyInstance) {
+export async function chatWebsocketRoutes(app: FastifyInstance, options: { rooms: ChatRooms }) {
   app.get<{ Params: { bookingId: string } }>("/bookings/:bookingId", {
     websocket: true,
     // These checks run before the HTTP connection is upgraded to a WebSocket.
@@ -43,6 +44,13 @@ export async function chatWebsocketRoutes(app: FastifyInstance) {
       }
     }
   }, (socket, request) => {
+    // Access checks have passed, so this connection can join the booking group.
+    const bookingId = request.params.bookingId;
+    options.rooms.addConnection(bookingId, socket);
+    socket.once("close", () => {
+      options.rooms.removeConnection(bookingId, socket);
+    });
+
     // Sending still goes through the validated, booking-scoped HTTP endpoint.
     socket.on("message", () => {
       socket.close(1008, "Send messages using the HTTP endpoint");

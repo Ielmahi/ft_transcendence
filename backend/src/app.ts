@@ -10,6 +10,7 @@ import { checkHealth } from "./lib/health.ts";
 import { chatRoutes } from "./modules/chat/routes.ts";
 import { chatWebsocketRoutes } from "./modules/chat/websocket.ts";
 import { identifyChatUser, selectChatProtocol } from "./modules/chat/auth.ts";
+import { createChatRooms } from "./modules/chat/rooms.ts";
 import { authRoutes } from "./modules/auth/routes.ts";
 import { bookingRoutes } from "./modules/bookings/routes.ts";
 const UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
@@ -31,10 +32,11 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   // This authentication hook applies to chat HTTP and WebSocket routes only.
   await app.register(async (chat) => {
+    const rooms = createChatRooms();
     chat.decorateRequest("user");
     chat.addHook("onRequest", identifyChatUser);
-    await chat.register(chatRoutes, { prefix: "/api/v1/chat" });
-    await chat.register(chatWebsocketRoutes, { prefix: "/ws/chat" });
+    await chat.register(chatRoutes, { prefix: "/api/v1/chat", rooms });
+    await chat.register(chatWebsocketRoutes, { prefix: "/ws/chat", rooms });
   });
 
   // Outside /api/v1: it must answer even when the application is broken.
