@@ -1,9 +1,10 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import websocket from "@fastify/websocket";
 import { once } from "node:events";
-import type { WebSocket } from "ws";
+import WebSocket from "ws";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { chatWebsocketRoutes } from "./websocket.ts";
+import { createChatRooms, type ChatRooms } from "./rooms.ts";
 
 const queries = vi.hoisted(() => ({ findBooking: vi.fn() }));
 
@@ -15,6 +16,7 @@ describe("booking chat WebSocket access", () => {
   let app: FastifyInstance;
   let authenticatedUserId: string | null;
   let sockets: WebSocket[];
+  let rooms: ChatRooms;
   const bookingId = "11111111-1111-4111-8111-111111111111";
   const customerId = "22222222-2222-4222-8222-222222222222";
   const cleanerId = "33333333-3333-4333-8333-333333333333";
@@ -26,6 +28,7 @@ describe("booking chat WebSocket access", () => {
     vi.resetAllMocks();
     authenticatedUserId = customerId;
     sockets = [];
+    rooms = createChatRooms();
     queries.findBooking.mockResolvedValue({
       customerId, providerId: providerProfileId, provider: { userId: cleanerId }
     });
@@ -37,7 +40,7 @@ describe("booking chat WebSocket access", () => {
       request.setDecorator("user", authenticatedUserId ? { id: authenticatedUserId } : null);
     });
     await app.register(websocket);
-    await app.register(chatWebsocketRoutes, { prefix: "/ws/chat" });
+    await app.register(chatWebsocketRoutes, { prefix: "/ws/chat", rooms });
     await app.ready();
   });
 
@@ -62,6 +65,63 @@ describe("booking chat WebSocket access", () => {
       expect.objectContaining({ where: { id: bookingId } })
     );
     expect(app.websocketServer.clients.size).toBe(1);
+    expect(rooms.getConnections(bookingId)).toHaveLength(1);
+  });
+
+  it("removes disconnected sockets while keeping the other participant connected", async () => {
+    const address = await app.listen({ host: "127.0.0.1", port: 0 });
+    const url = address.replace("http:", "ws:") + path;
+    const first = new WebSocket(url);
+    sockets.push(first);
+    await once(first, "message");
+    authenticatedUserId = cleanerId;
+    const second = new WebSocket(url);
+    sockets.push(second);
+    await once(second, "message");
+    const [firstServer, secondServer] = rooms.getConnections(bookingId);
+    expect(rooms.getConnections(bookingId)).toHaveLength(2);
+
+    const firstClosed = once(firstServer!, "close");
+    first.close();
+    await firstClosed;
+    expect(rooms.getConnections(bookingId)).toEqual([secondServer]);
+
+    const secondClosed = once(secondServer!, "close");
+    second.close();
+    await secondClosed;
+    expect(rooms.getConnections(bookingId)).toEqual([]);
+  });
+
+  it("keeps connections for different bookings in separate groups", async () => {
+    const otherBookingId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    sockets.push(await app.injectWS(path));
+    sockets.push(await app.injectWS(`/ws/chat/bookings/${otherBookingId}`));
+
+    const firstGroup = rooms.getConnections(bookingId);
+    const secondGroup = rooms.getConnections(otherBookingId);
+    expect(firstGroup).toHaveLength(1);
+    expect(secondGroup).toHaveLength(1);
+    expect(firstGroup[0]).not.toBe(secondGroup[0]);
+    expect(rooms.getConnections("unknown-booking")).toEqual([]);
+  });
+
+  it("uses one group for uppercase and lowercase versions of a booking UUID", async () => {
+    const id = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+    sockets.push(await app.injectWS(`/ws/chat/bookings/${id}`));
+    sockets.push(await app.injectWS(`/ws/chat/bookings/${id.toUpperCase()}`));
+
+    expect(rooms.getConnections(id)).toHaveLength(2);
+    expect(rooms.getConnections(id.toUpperCase())).toEqual(rooms.getConnections(id));
+  });
+
+  it("keeps membership unique and protects it from changes to returned lists", async () => {
+    sockets.push(await app.injectWS(path));
+    const snapshot = rooms.getConnections(bookingId);
+    rooms.addConnection(bookingId, snapshot[0]!);
+    snapshot.length = 0;
+
+    expect(rooms.getConnections(bookingId)).toHaveLength(1);
+    expect(createChatRooms().getConnections(bookingId)).toEqual([]);
   });
 
   it("denies unauthenticated upgrades even with user IDs supplied by the client", async () => {
@@ -72,6 +132,7 @@ describe("booking chat WebSocket access", () => {
 
     expect(queries.findBooking).not.toHaveBeenCalled();
     expect(app.websocketServer.clients.size).toBe(0);
+    expect(rooms.getConnections(bookingId)).toEqual([]);
   });
 
   it("does not let an outsider impersonate a participant through headers or query", async () => {
@@ -81,6 +142,7 @@ describe("booking chat WebSocket access", () => {
     })).rejects.toThrow("Unexpected server response: 403");
 
     expect(app.websocketServer.clients.size).toBe(0);
+    expect(rooms.getConnections(bookingId)).toEqual([]);
   });
 
   it("does not accept the provider profile ID as the cleaner's user ID", async () => {

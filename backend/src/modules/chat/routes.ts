@@ -1,6 +1,7 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { getMessageHistory, MessageHistoryError, sendMessage, SendMessageError } from "./service.ts";
+import type { ChatRooms } from "./rooms.ts";
 
 const bookingParamsSchema = z.strictObject({
   bookingId: z.uuid()
@@ -16,7 +17,7 @@ const historyQuerySchema = z.strictObject({
   cursor: z.uuid().optional()
 });
 
-export async function chatRoutes(app: FastifyInstance) {
+export async function chatRoutes(app: FastifyInstance, options: { rooms: ChatRooms }) {
   app.get("/ping", async () => {
     return { message: "Chat routes are working!" };
   });
@@ -95,6 +96,8 @@ export async function chatRoutes(app: FastifyInstance) {
 
     try {
       const message = await sendMessage(params.data.bookingId, user.id, body.data.text);
+      // Only saved messages are sent to the booking's connected participants.
+      options.rooms.broadcastMessage(message);
       return reply.code(201).send({ message });
     } catch (error) {
       if (error instanceof SendMessageError) {
