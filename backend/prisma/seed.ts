@@ -5,7 +5,6 @@ const prisma = new PrismaClient();
 async function main() {
   console.log("Seeding database (clean 8-table ménage schema)...");
 
-  // A fixed hash for development testing
   const dummyHash = "$argon2id$v=19$m=65536,t=3,p=4$dummyhashfortestingseed";
 
   // 1. Seed Cities
@@ -61,7 +60,7 @@ async function main() {
     },
   });
 
-  // 4. Seed ProviderProfile (The cleaner linked to Casablanca)
+  // 4. Seed ProviderProfile
   const providerProfile = await prisma.providerProfile.upsert({
     where: { userId: providerUser.id },
     update: {},
@@ -76,17 +75,26 @@ async function main() {
     },
   });
 
+  // 5. Seed Completed Booking for Review Testing
+  const booking = await prisma.booking.create({
+  data: {
+      customerId: customer.id,
+      providerId: providerProfile.id,
+      cityId: casablanca.id,
+      address: "24 Bd d'Anfa, Maarif, Casablanca",
+      hours: 3,
+      price: 180.0, // 3 hours * 60.00 MAD/hr
+      status: "completed",
+      scheduledAt: new Date(),
+    },
+  });
+
   console.log("\n==========================================");
   console.log("Seeding complete! Copy these IDs for testing:");
   console.log("==========================================");
-  console.log("City (Casablanca) ID: ", casablanca.id);
-  console.log("City (Rabat) ID:      ", rabat.id);
-  console.log("Customer User ID:     ", customer.id);
-  console.log("Customer Email:       ", customer.email);
-  console.log("Provider User ID:     ", providerUser.id);
-  console.log("Provider Profile ID:  ", providerProfile.id);
-  console.log("Provider Email:       ", providerUser.email);
-  console.log("Hourly Rate:          ", "60.00 MAD");
+  console.log(`export CUSTOMER_ID="${customer.id}"`);
+  console.log(`export PROVIDER_ID="${providerProfile.id}"`);
+  console.log(`export BOOKING_ID="${booking.id}"`);
   console.log("==========================================\n");
 }
 

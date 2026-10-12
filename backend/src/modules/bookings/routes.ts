@@ -1,5 +1,4 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
-import { BookingService } from "./service.ts";
 import { CreateBookingSchema, UpdateBookingStatusSchema,ListBookingsQuerySchema,
     type CreateBookingInput, type UpdateBookingStatusInput, type ListBookingsQuery,
     BookingParamsSchema,
