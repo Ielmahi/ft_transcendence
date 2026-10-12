@@ -2,7 +2,70 @@
   "brand": "M3allem.ma",
   "nav": {
     "findCleaner": "Trouver une femme de ménage",
-    "myBookings": "Mes réservations"
+    "myBookings": "Mes réservations",
+    "login": "Se connecter",
+    "signup": "S'inscrire",
+    "logout": "Se déconnecter",
+    "account": "Votre compte"
+  },
+  "auth": {
+    "panel": {
+      "title": "Votre maison, impeccable.",
+      "subtitle": "Réservez une professionnelle de confiance en deux minutes, partout au Maroc.",
+      "point1": "Des professionnelles notées par de vrais clients",
+      "point2": "Vous payez après la mission, directement",
+      "point3": "En arabe, en français et en anglais",
+      "quote": "Fatima est arrivée à l'heure et a laissé l'appartement impeccable. Je la réserve chaque mois maintenant.",
+      "quoteAuthor": "Nadia, Casablanca"
+    },
+    "login": {
+      "title": "Bon retour",
+      "subtitle": "Connectez-vous pour réserver et suivre vos ménages.",
+      "submit": "Se connecter",
+      "sending": "Connexion…",
+      "noAccount": "Pas encore de compte ?",
+      "signup": "S'inscrire",
+      "welcome": "Bon retour, {{name}}"
+    },
+    "email": "E-mail",
+    "emailPlaceholder": "vous@exemple.com",
+    "password": "Mot de passe",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "loggedOut": "Vous êtes déconnecté.",
+    "failed": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+    "demo": {
+      "title": "Comptes de démo (fausses données)",
+      "customer": "Client",
+      "provider": "Professionnelle"
+    },
+    "wrongRole": {
+      "title": "Cette page est réservée aux clients",
+      "customer": "Vous utilisez un compte professionnelle. Seuls les clients peuvent réserver un ménage."
+    },
+    "register": {
+      "title": "Créer votre compte",
+      "subtitle": "Gratuit, et ça prend une minute.",
+      "roleLegend": "Je veux…",
+      "roles": {
+        "customer": {
+          "title": "Réserver un ménage",
+          "text": "Pour mon logement"
+        },
+        "provider": {
+          "title": "Travailler comme professionnelle",
+          "text": "Recevoir des réservations près de chez moi"
+        }
+      },
+      "fullName": "Nom complet",
+      "passwordRule": "Au moins {{min}} caractères",
+      "submit": "Créer mon compte",
+      "sending": "Création du compte…",
+      "consent": "En créant un compte, vous acceptez les <terms>Conditions</terms> et la <privacy>Politique de confidentialité</privacy>.",
+      "hasAccount": "Déjà un compte ?",
+      "login": "Se connecter",
+      "welcome": "Bienvenue sur M3allem.ma, {{name}} !"
+    }
   },
   "footer": {
     "rights": "© {{year}} M3allem.ma",
@@ -139,7 +202,8 @@
     "notFound": {
       "title": "Profil introuvable",
       "message": "Ce profil n'existe pas ou n'est plus disponible."
-    }
+    },
+    "providerCantBook": "Vous utilisez un compte professionnelle. Seuls les comptes clients peuvent réserver."
   },
   "booking": {
     "title": "Réserver votre ménage",
@@ -243,6 +307,14 @@
     "DATE_IN_PAST": "Choisissez une date et une heure à venir.",
     "HOURS_OUT_OF_RANGE": "Entre {{min}} et {{max}} heures.",
     "HOURS_BELOW_MINIMUM_one": "Ce logement demande au moins {{count}} heure.",
-    "HOURS_BELOW_MINIMUM_other": "Ce logement demande au moins {{count}} heures."
+    "HOURS_BELOW_MINIMUM_other": "Ce logement demande au moins {{count}} heures.",
+    "EMAIL_INVALID": "Saisissez une adresse e-mail valide.",
+    "INVALID_CREDENTIALS": "E-mail ou mot de passe incorrect.",
+    "ACCOUNT_DISABLED": "Ce compte ne peut pas se connecter. Contactez le support.",
+    "PASSWORD_TOO_SHORT": "Au moins {{min}} caractères.",
+    "PASSWORD_TOO_LONG": "Au plus {{max}} caractères.",
+    "PASSWORD_TOO_COMMON": "Ce mot de passe est trop courant. Choisissez-en un autre.",
+    "EMAIL_ALREADY_IN_USE": "Un compte utilise déjà cet e-mail.",
+    "INVALID_FIELD": "Vérifiez ce champ."
   }
 }
