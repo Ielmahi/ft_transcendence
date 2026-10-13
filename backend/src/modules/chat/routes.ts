@@ -98,7 +98,7 @@ export async function chatRoutes(app: FastifyInstance, options: { rooms: ChatRoo
     try {
       const message = await sendMessage(params.data.bookingId, user.id, body.data.text);
       // Only saved messages are sent to the booking's connected participants.
-      options.rooms.broadcastMessage(message);
+      await options.rooms.broadcastMessage(message);
       return reply.code(201).send({ message });
     } catch (error) {
       if (error instanceof SendMessageError) {
