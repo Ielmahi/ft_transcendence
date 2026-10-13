@@ -15,6 +15,7 @@ vi.mock("../../lib/db.ts", () => ({
 describe("booking chat WebSocket access", () => {
   let app: FastifyInstance;
   let authenticatedUserId: string | null;
+  let expiresAt: number;
   let sockets: WebSocket[];
   let rooms: ChatRooms;
   const bookingId = "11111111-1111-4111-8111-111111111111";
@@ -27,6 +28,7 @@ describe("booking chat WebSocket access", () => {
   beforeEach(async () => {
     vi.resetAllMocks();
     authenticatedUserId = customerId;
+    expiresAt = Date.now() + 15 * 60 * 1000;
     sockets = [];
     rooms = createChatRooms();
     queries.findBooking.mockResolvedValue({
@@ -37,7 +39,7 @@ describe("booking chat WebSocket access", () => {
     app.decorateRequest("user", null as any);
     // Only this server-side test hook supplies the authenticated identity.
     app.addHook("onRequest", async request => {
-      request.setDecorator("user", authenticatedUserId ? { id: authenticatedUserId } : null);
+      request.setDecorator("user", authenticatedUserId ? { id: authenticatedUserId, expiresAt } : null);
     });
     await app.register(websocket);
     await app.register(chatWebsocketRoutes, { prefix: "/ws/chat", rooms });
@@ -117,7 +119,7 @@ describe("booking chat WebSocket access", () => {
   it("keeps membership unique and protects it from changes to returned lists", async () => {
     sockets.push(await app.injectWS(path));
     const snapshot = rooms.getConnections(bookingId);
-    rooms.addConnection(bookingId, snapshot[0]!);
+    rooms.addConnection(bookingId, snapshot[0]!, expiresAt);
     snapshot.length = 0;
 
     expect(rooms.getConnections(bookingId)).toHaveLength(1);
@@ -165,6 +167,19 @@ describe("booking chat WebSocket access", () => {
 
     expect(queries.findBooking).not.toHaveBeenCalled();
     expect(app.websocketServer.clients.size).toBe(0);
+  });
+
+  it("rejects a token that expires during the booking lookup", async () => {
+    queries.findBooking.mockImplementationOnce(async () => {
+      vi.spyOn(Date, "now").mockReturnValue(expiresAt);
+      return { customerId, provider: { userId: cleanerId } };
+    });
+    try {
+      await expect(app.injectWS(path)).rejects.toThrow("Unexpected server response: 401");
+      expect(rooms.getConnections(bookingId)).toEqual([]);
+    } finally {
+      vi.restoreAllMocks();
+    }
   });
 
   it("rejects a failed access lookup without upgrading or leaking database details", async () => {

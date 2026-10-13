@@ -2,6 +2,7 @@ import type { FastifyInstance } from "fastify";
 import { z } from "zod";
 import { getMessageHistory, MessageHistoryError, sendMessage, SendMessageError } from "./service.ts";
 import type { ChatRooms } from "./rooms.ts";
+import type { ChatUser } from "./auth.ts";
 
 const bookingParamsSchema = z.strictObject({
   bookingId: z.uuid()
@@ -25,7 +26,7 @@ export async function chatRoutes(app: FastifyInstance, options: { rooms: ChatRoo
   app.get("/bookings/:bookingId/messages", async (request, reply) => {
     // Auth middleware must set request.user from a verified session or token.
     const user = app.hasRequestDecorator("user")
-      ? request.getDecorator<{ id: string } | null>("user")
+      ? request.getDecorator<ChatUser | null>("user")
       : null;
 
     if (!user?.id) {
@@ -66,7 +67,7 @@ export async function chatRoutes(app: FastifyInstance, options: { rooms: ChatRoo
   app.post("/bookings/:bookingId/messages", async (request, reply) => {
     // Use the same trusted auth context as the history endpoint.
     const user = app.hasRequestDecorator("user")
-      ? request.getDecorator<{ id: string } | null>("user")
+      ? request.getDecorator<ChatUser | null>("user")
       : null;
 
     if (!user?.id) {

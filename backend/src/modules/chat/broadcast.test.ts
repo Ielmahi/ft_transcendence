@@ -171,10 +171,47 @@ describe("saved message broadcasting through the real app", () => {
     await closed;
 
     const rooms = createChatRooms();
-    rooms.addConnection(bookingId, serverSocket);
+    rooms.addConnection(bookingId, serverSocket, Date.now() + 60_000);
     const send = vi.spyOn(serverSocket, "send");
     rooms.broadcastMessage(savedMessage);
     expect(send).not.toHaveBeenCalled();
     expect(rooms.getConnections(bookingId)).toEqual([]);
+  });
+
+  it("expires an idle connection, stops delivery, and allows reconnecting with a fresh token", async () => {
+    vi.stubEnv("ACCESS_TOKEN_TTL", "3s");
+    const expiring = await connect(customerId);
+    const closed = once(expiring.socket, "close");
+    vi.stubEnv("ACCESS_TOKEN_TTL", "15m");
+    const cleaner = await connect(cleanerId);
+    const [code, reason] = await closed;
+    expect(code).toBe(1008);
+    expect(reason.toString()).toBe("Access token expired");
+
+    const response = await post();
+    expect(response.statusCode).toBe(201);
+    await flush(cleaner.socket);
+    expect(expiring.events).toEqual([]);
+    expect(cleaner.events).toEqual([
+      { type: "chat.message", bookingId, message: response.json().message }
+    ]);
+    const reconnected = await connect(customerId);
+    expect(reconnected.socket.readyState).toBe(WebSocket.OPEN);
+  });
+
+  it("skips an expired socket even before its timer runs", async () => {
+    const customer = await connect(customerId);
+    const serverSocket = Array.from(app.websocketServer.clients)[0]!;
+    const rooms = createChatRooms();
+    rooms.addConnection(bookingId, serverSocket, Date.now());
+    const closed = once(customer.socket, "close");
+    const send = vi.spyOn(serverSocket, "send");
+
+    rooms.broadcastMessage(savedMessage);
+
+    expect(send).not.toHaveBeenCalled();
+    expect(rooms.getConnections(bookingId)).toEqual([]);
+    const [code] = await closed;
+    expect(code).toBe(1008);
   });
 });

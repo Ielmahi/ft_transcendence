@@ -24,8 +24,12 @@ const socket = new WebSocket(url, ["chat", `auth.${accessToken}`]);
 The server selects only `chat` as the response protocol. Do not put access
 tokens in URLs or log the Authorization / Sec-WebSocket-Protocol headers.
 Non-browser clients may use the Authorization header for WebSockets too.
-Token validity is checked when the connection opens; reconnect with a current
-token. Refresh tokens and client-supplied user IDs are not accepted as identity.
+Token validity is checked when the connection opens. When its access token
+expires, the socket is removed from the booking group and closed with code
+`1008` and reason `Access token expired`. Refresh your token and open a new
+connection, then load history to recover missed messages. An existing socket
+does not adopt a refreshed token automatically. Refresh tokens and
+client-supplied user IDs are not accepted as identity.
 
 Message sending uses the POST endpoint. A successful connection first emits
 `chat.connected`. After a message is saved, every open socket for that booking

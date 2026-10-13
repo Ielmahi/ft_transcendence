@@ -3,7 +3,12 @@ import { errors } from "jose";
 import { z } from "zod";
 import { UserStatus } from "../../generated/prisma/index.js";
 import { db } from "../../lib/db.ts";
-import { verifyAccessToken } from "../../lib/auth/tokens.ts";
+import { verifyAccessTokenDetails } from "../../lib/auth/tokens.ts";
+
+export interface ChatUser {
+  id: string;
+  expiresAt: number;
+}
 
 // Only negotiate the public protocol name, never echo the access token.
 export function selectChatProtocol(protocols: Set<string>) {
@@ -37,7 +42,7 @@ export async function identifyChatUser(request: FastifyRequest, reply: FastifyRe
       return unauthorized(reply);
     }
 
-    const userId = await verifyAccessToken(token);
+    const { userId, expiresAt } = await verifyAccessTokenDetails(token);
     if (!z.uuid().safeParse(userId).success) {
       return unauthorized(reply);
     }
@@ -55,7 +60,7 @@ export async function identifyChatUser(request: FastifyRequest, reply: FastifyRe
       });
     }
 
-    request.setDecorator("user", { id: user.id });
+    request.setDecorator<ChatUser>("user", { id: user.id, expiresAt });
   } catch (error) {
     if (error instanceof errors.JOSEError) return unauthorized(reply);
 
