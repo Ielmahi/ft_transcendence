@@ -119,7 +119,7 @@ describe("booking chat WebSocket access", () => {
   it("keeps membership unique and protects it from changes to returned lists", async () => {
     sockets.push(await app.injectWS(path));
     const snapshot = rooms.getConnections(bookingId);
-    rooms.addConnection(bookingId, snapshot[0]!, expiresAt);
+    rooms.addConnection(bookingId, snapshot[0]!, { id: customerId, expiresAt });
     snapshot.length = 0;
 
     expect(rooms.getConnections(bookingId)).toHaveLength(1);

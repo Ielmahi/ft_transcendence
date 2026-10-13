@@ -33,7 +33,9 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   // This authentication hook applies to chat HTTP and WebSocket routes only.
   await app.register(async (chat) => {
-    const rooms = createChatRooms();
+    const rooms = createChatRooms(error => {
+      chat.log.error({ err: error }, "Failed to verify chat recipients");
+    });
     chat.decorateRequest("user");
     chat.addHook("onRequest", identifyChatUser);
     await chat.register(chatRoutes, { prefix: "/api/v1/chat", rooms });

@@ -31,6 +31,15 @@ connection, then load history to recover missed messages. An existing socket
 does not adopt a refreshed token automatically. Refresh tokens and
 client-supplied user IDs are not accepted as identity.
 
+Before every broadcast, the server checks that each connected recipient's
+account still exists and is active. An inactive or deleted account receives
+no message, and all its connections on this backend are closed with code
+`1008` and reason `Account is no longer active`. This check runs when a message
+is broadcast; idle connections still close at token expiry. If account lookup
+fails, delivery is skipped and the affected connections close with code `1011`.
+The message remains saved and POST still returns success; reconnect and use
+history once the service is available again.
+
 Message sending uses the POST endpoint. A successful connection first emits
 `chat.connected`. After a message is saved, every open socket for that booking
 (including the sender's sockets) receives:

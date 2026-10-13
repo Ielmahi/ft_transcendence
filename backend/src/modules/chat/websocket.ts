@@ -56,7 +56,7 @@ export async function chatWebsocketRoutes(app: FastifyInstance, options: { rooms
     // Access checks have passed, so this connection can join the booking group.
     const bookingId = request.params.bookingId;
     const user = request.getDecorator<ChatUser>("user");
-    options.rooms.addConnection(bookingId, socket, user.expiresAt);
+    options.rooms.addConnection(bookingId, socket, user);
     socket.once("close", () => {
       options.rooms.removeConnection(bookingId, socket);
     });

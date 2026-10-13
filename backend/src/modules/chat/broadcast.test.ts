@@ -5,14 +5,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "../../app.ts";
 import { createAccessToken } from "../../lib/auth/tokens.ts";
 import { createChatRooms } from "./rooms.ts";
+import { UserStatus } from "../../generated/prisma/index.js";
 
 const queries = vi.hoisted(() => ({
-  findUser: vi.fn(), findBooking: vi.fn(), createMessage: vi.fn()
+  findUser: vi.fn(), findUsers: vi.fn(), findBooking: vi.fn(), createMessage: vi.fn()
 }));
 
 vi.mock("../../lib/db.ts", () => ({
   db: {
-    user: { findUnique: queries.findUser },
+    user: { findUnique: queries.findUser, findMany: queries.findUsers },
     booking: { findUnique: queries.findBooking },
     message: { create: queries.createMessage }
   }
@@ -67,6 +68,9 @@ describe("saved message broadcasting through the real app", () => {
     vi.stubEnv("LOG_LEVEL", "silent");
     sockets = [];
     queries.findUser.mockImplementation(async ({ where }) => ({ id: where.id, status: "active" }));
+    queries.findUsers.mockImplementation(async ({ where }) =>
+      where.id.in.map((id: string) => ({ id, status: "active" }))
+    );
     queries.findBooking.mockImplementation(async ({ where }) => {
       if (where.id.toLowerCase() === bookingId) {
         return { customerId, provider: { userId: cleanerId } };
@@ -171,9 +175,9 @@ describe("saved message broadcasting through the real app", () => {
     await closed;
 
     const rooms = createChatRooms();
-    rooms.addConnection(bookingId, serverSocket, Date.now() + 60_000);
+    rooms.addConnection(bookingId, serverSocket, { id: customerId, expiresAt: Date.now() + 60_000 });
     const send = vi.spyOn(serverSocket, "send");
-    rooms.broadcastMessage(savedMessage);
+    await rooms.broadcastMessage(savedMessage);
     expect(send).not.toHaveBeenCalled();
     expect(rooms.getConnections(bookingId)).toEqual([]);
   });
@@ -203,15 +207,121 @@ describe("saved message broadcasting through the real app", () => {
     const customer = await connect(customerId);
     const serverSocket = Array.from(app.websocketServer.clients)[0]!;
     const rooms = createChatRooms();
-    rooms.addConnection(bookingId, serverSocket, Date.now());
+    rooms.addConnection(bookingId, serverSocket, { id: customerId, expiresAt: Date.now() });
     const closed = once(customer.socket, "close");
     const send = vi.spyOn(serverSocket, "send");
 
-    rooms.broadcastMessage(savedMessage);
+    await rooms.broadcastMessage(savedMessage);
 
     expect(send).not.toHaveBeenCalled();
     expect(rooms.getConnections(bookingId)).toEqual([]);
     const [code] = await closed;
     expect(code).toBe(1008);
+  });
+
+  it.each([
+    { label: "disabled", status: UserStatus.banned },
+    { label: "deleted", status: null }
+  ])("stops delivery to a $label account and closes all its tabs and bookings", async ({ status }) => {
+    const customer = await connect(customerId);
+    const cleaner = await connect(cleanerId);
+    const secondTab = await connect(cleanerId);
+    const otherBooking = await connect(cleanerId, otherBookingId);
+    const blocked = [cleaner, secondTab, otherBooking];
+    const closed = Promise.all(blocked.map(connection => once(connection.socket, "close")));
+    queries.findUsers.mockResolvedValue([
+      { id: customerId, status: UserStatus.active },
+      ...(status === null ? [] : [{ id: cleanerId, status }])
+    ]);
+
+    const response = await post();
+    expect(response.statusCode).toBe(201);
+    for (const [code, reason] of await closed) {
+      expect(code).toBe(1008);
+      expect(reason.toString()).toBe("Account is no longer active");
+    }
+    await flush(customer.socket);
+    expect(customer.events).toEqual([
+      { type: "chat.message", bookingId, message: response.json().message }
+    ]);
+    for (const connection of blocked) expect(connection.events).toEqual([]);
+    expect(queries.findUsers).toHaveBeenCalledExactlyOnceWith({
+      where: { id: { in: [customerId, cleanerId] } },
+      select: { id: true, status: true }
+    });
+    expect(queries.createMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("skips delivery on account lookup failure while preserving the saved response", async () => {
+    const customer = await connect(customerId);
+    const cleaner = await connect(cleanerId);
+    const closed = Promise.all([once(customer.socket, "close"), once(cleaner.socket, "close")]);
+    queries.findUsers.mockRejectedValue(new Error("Private database details"));
+
+    const response = await post();
+
+    expect(response.statusCode).toBe(201);
+    expect(response.json().message.id).toBe(savedMessage.id);
+    expect(response.body).not.toContain("Private database details");
+    for (const [code, reason] of await closed) {
+      expect(code).toBe(1011);
+      expect(reason.toString()).toBe("Unable to verify chat access");
+    }
+    expect(customer.events).toEqual([]);
+    expect(cleaner.events).toEqual([]);
+    expect(queries.createMessage).toHaveBeenCalledTimes(1);
+  });
+
+  it("rechecks connection membership after waiting for account status", async () => {
+    const customer = await connect(customerId);
+    const serverSocket = Array.from(app.websocketServer.clients)[0]!;
+    const cleaner = await connect(cleanerId);
+    let finishLookup!: (accounts: { id: string; status: UserStatus }[]) => void;
+    let lookupStarted!: () => void;
+    const lookingUp = new Promise<void>(resolve => { lookupStarted = resolve; });
+    queries.findUsers.mockImplementationOnce(() => new Promise(resolve => {
+      finishLookup = resolve;
+      lookupStarted();
+    }));
+    const send = vi.spyOn(serverSocket, "send");
+    const responsePromise = post();
+    await lookingUp;
+    const closed = once(serverSocket, "close");
+    customer.socket.close();
+    await closed;
+    finishLookup([
+      { id: customerId, status: UserStatus.active }, { id: cleanerId, status: UserStatus.active }
+    ]);
+
+    const response = await responsePromise;
+
+    expect(response.statusCode).toBe(201);
+    expect(send).not.toHaveBeenCalled();
+    await flush(cleaner.socket);
+    expect(cleaner.events).toEqual([
+      { type: "chat.message", bookingId, message: response.json().message }
+    ]);
+  });
+
+  it("rechecks token expiry after waiting for account status", async () => {
+    const customer = await connect(customerId);
+    let finishLookup!: (accounts: { id: string; status: UserStatus }[]) => void;
+    let lookupStarted!: () => void;
+    const lookingUp = new Promise<void>(resolve => { lookupStarted = resolve; });
+    queries.findUsers.mockImplementationOnce(() => new Promise(resolve => {
+      finishLookup = resolve;
+      lookupStarted();
+    }));
+    const closed = once(customer.socket, "close");
+    const responsePromise = post();
+    await lookingUp;
+    vi.spyOn(Date, "now").mockReturnValue(Date.now() + 60 * 60 * 1000);
+    finishLookup([{ id: customerId, status: UserStatus.active }]);
+
+    expect((await responsePromise).statusCode).toBe(201);
+    const [code, reason] = await closed;
+    expect(code).toBe(1008);
+    expect(reason.toString()).toBe("Access token expired");
+    expect(customer.events).toEqual([]);
   });
 });
