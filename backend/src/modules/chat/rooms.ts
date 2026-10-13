@@ -2,20 +2,20 @@ import type { WebSocket } from "ws";
 import type { Message } from "../../generated/prisma/client.js";
 
 export function createChatRooms() {
-  // Each booking has its own set of connections. Each server gets its own map.
-  const rooms = new Map<string, Set<WebSocket>>();
+  // Store each booking's connections and their token expiry times per server.
+  const rooms = new Map<string, Map<WebSocket, number>>();
 
-  function addConnection(bookingId: string, socket: WebSocket) {
+  function addConnection(bookingId: string, socket: WebSocket, expiresAt: number) {
     // UUIDs with uppercase and lowercase letters refer to the same booking.
     const roomId = bookingId.toLowerCase();
     let connections = rooms.get(roomId);
 
     if (connections === undefined) {
-      connections = new Set<WebSocket>();
+      connections = new Map<WebSocket, number>();
       rooms.set(roomId, connections);
     }
 
-    connections.add(socket);
+    connections.set(socket, expiresAt);
   }
 
   function removeConnection(bookingId: string, socket: WebSocket) {
@@ -37,7 +37,7 @@ export function createChatRooms() {
     if (connections === undefined) return [];
 
     // Return a copy so callers cannot change the group's membership directly.
-    return Array.from(connections);
+    return Array.from(connections.keys());
   }
 
   function broadcastMessage(message: Message) {
@@ -47,9 +47,19 @@ export function createChatRooms() {
       message
     });
 
-    for (const socket of getConnections(message.bookingId)) {
+    const connections = rooms.get(message.bookingId.toLowerCase());
+    if (connections === undefined) return;
+
+    for (const [socket, expiresAt] of Array.from(connections)) {
       if (socket.readyState !== socket.OPEN) {
         removeConnection(message.bookingId, socket);
+        continue;
+      }
+
+      // A busy event loop may delay the expiry timer; check again before delivery.
+      if (!Number.isFinite(expiresAt) || expiresAt <= Date.now()) {
+        removeConnection(message.bookingId, socket);
+        socket.close(1008, "Access token expired");
         continue;
       }
 

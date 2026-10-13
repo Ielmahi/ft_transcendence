@@ -1,11 +1,12 @@
 import { once } from "node:events";
-import type { FastifyInstance } from "fastify";
+import Fastify, { type FastifyInstance } from "fastify";
 import WebSocket from "ws";
 import { SignJWT } from "jose";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "../../app.ts";
 import { hashPassword } from "../../lib/auth/password.ts";
 import { createAccessToken } from "../../lib/auth/tokens.ts";
+import { identifyChatUser, type ChatUser } from "./auth.ts";
 
 const queries = vi.hoisted(() => ({
   findUser: vi.fn(), findBooking: vi.fn(), findMessages: vi.fn(),
@@ -106,6 +107,30 @@ describe("chat authentication through the real app and token verifier", () => {
     });
     expect(response.statusCode).toBe(201);
     expect(response.json().message.senderId).toBe(cleanerId);
+  });
+
+  it("stores the verified expiry on the chat request without using client-supplied values", async () => {
+    const expiry = Math.floor(Date.now() / 1000) + 300;
+    const token = await new SignJWT({ tokenType: "access" })
+      .setProtectedHeader({ alg: "HS256" })
+      .setSubject(customerId)
+      .setExpirationTime(expiry)
+      .sign(new TextEncoder().encode(secret));
+    const probe = Fastify();
+    probe.decorateRequest("user");
+    probe.addHook("onRequest", identifyChatUser);
+    probe.get("/context", request => request.getDecorator<ChatUser>("user"));
+
+    try {
+      const response = await probe.inject({
+        url: "/context?expiresAt=9999999999999",
+        headers: { authorization: `Bearer ${token}`, "x-expires-at": "9999999999999" }
+      });
+      expect(response.statusCode).toBe(200);
+      expect(response.json()).toEqual({ id: customerId, expiresAt: expiry * 1000 });
+    } finally {
+      await probe.close();
+    }
   });
 
   it.each(["GET", "POST"] as const)("rejects unauthenticated %s before accessing the database", async method => {
