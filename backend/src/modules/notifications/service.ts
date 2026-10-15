@@ -1,0 +1,83 @@
+import { db } from "../../lib/db.ts";
+import type { Prisma } from "../../generated/prisma/client.js";
+
+export interface NotificationListOptions {
+  limit?: number;
+  cursor?: string;
+}
+
+export class NotificationListError extends Error {
+  readonly code: "INVALID_USER_ID" | "INVALID_NOTIFICATION_LIMIT" | "INVALID_NOTIFICATION_CURSOR";
+
+  constructor(code: NotificationListError["code"], message: string) {
+    super(message);
+    this.name = "NotificationListError";
+    this.code = code;
+  }
+}
+
+export async function getNotifications(
+  userId: string,
+  options: NotificationListOptions = {}
+) {
+  const uuidFormat = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+  // The caller must supply the verified user's ID, not an ID from the client.
+  // Reject missing IDs so Prisma can never omit the user filter.
+  if (typeof userId !== "string" || !uuidFormat.test(userId)) {
+    throw new NotificationListError("INVALID_USER_ID", "A valid user ID is required");
+  }
+
+  let limit = options.limit;
+  const cursor = options.cursor;
+
+  if (limit === undefined) {
+    limit = 50;
+  }
+
+  if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
+    throw new NotificationListError("INVALID_NOTIFICATION_LIMIT", "Notification limit must be an integer between 1 and 100");
+  }
+
+  if (cursor !== undefined) {
+    if (typeof cursor !== "string" || !uuidFormat.test(cursor)) {
+      throw new NotificationListError("INVALID_NOTIFICATION_CURSOR", "Invalid notification cursor");
+    }
+
+    // A cursor must belong to this user, not someone else's notification list.
+    const cursorNotification = await db.notification.findFirst({
+      where: { id: cursor, userId },
+      select: { id: true }
+    });
+
+    if (cursorNotification === null) {
+      throw new NotificationListError("INVALID_NOTIFICATION_CURSOR", "Invalid notification cursor");
+    }
+  }
+
+  const query: Prisma.NotificationFindManyArgs = {
+    where: { userId },
+    // The ID gives a stable order when notifications share a timestamp.
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: limit + 1 // One extra row tells us whether another page exists.
+  };
+
+  if (cursor !== undefined) {
+    query.cursor = { id: cursor };
+    query.skip = 1; // Do not repeat the cursor notification.
+  }
+
+  const rows = await db.notification.findMany(query);
+  const notifications = rows.slice(0, limit);
+  const hasMore = rows.length > limit;
+
+  let nextCursor: string | null = null;
+  const lastNotification = notifications[notifications.length - 1];
+
+  if (hasMore && lastNotification !== undefined) {
+    nextCursor = lastNotification.id;
+  }
+
+  // Unlike chat messages, a notification list stays newest first.
+  return { notifications, nextCursor };
+}
