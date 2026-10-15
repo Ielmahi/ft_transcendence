@@ -41,4 +41,34 @@ A malformed notification ID returns `400` with `INVALID_NOTIFICATION_ID`.
 Missing notifications and another user's notifications both return `404` with
 `NOTIFICATION_NOT_FOUND`. Authentication and internal errors follow the format above.
 
-Live delivery is a separate step.
+## Live notifications
+
+Open one authenticated connection per browser tab:
+
+```ts
+const url = new URL("/ws/notifications", location.href);
+url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
+const socket = new WebSocket(url, ["notifications", `auth.${accessToken}`]);
+```
+
+The server negotiates only `notifications`, never the token. Non-browser clients
+can instead supply `Authorization: Bearer <accessToken>`. Credentials in URLs
+and client-supplied user IDs are not accepted as identity.
+
+The first event is `{ type: "notifications.connected", userId }`. When a booking
+is created or its status changes, the database transaction saves the booking
+and notification together. After commit, the recipient's open tabs receive
+`{ type: "notification.created", notification }`, containing the saved record.
+Use the notification ID to avoid duplicates when combining live events and lists.
+Clients cannot create notifications by sending WebSocket messages.
+
+The socket closes with code `1008` when its token expires. Refresh the token,
+reconnect, and fetch the notification list to recover missed items. Delivery
+also checks that the recipient account is still active; deleted or disabled
+accounts receive no event and their connections close. A failed account lookup
+closes the affected sockets with `1011`.
+
+Delivery is best effort: an offline or broken connection never rolls back a saved
+booking or notification. Connections belong to one backend instance; multiple
+instances would need shared event distribution. Marking read continues to use
+the PATCH endpoint and does not emit a live event.
