@@ -25,5 +25,20 @@ Errors use `{ error: { code, message } }`:
 - `400`: invalid query parameters, missing cursor record, or another user's cursor.
 - `500`: internal failure, with details kept out of the response.
 
-This module currently lists existing notifications only. Marking them as read
-and delivering them live are separate steps.
+## Mark a notification as read
+
+```http
+PATCH /api/v1/notifications/<notificationId>/read
+Authorization: Bearer <accessToken>
+```
+
+No request body is needed. The server sets `readAt` and returns `200` with
+`{ notification }`. Only the authenticated owner can mark the notification read.
+Calling again returns the existing read timestamp, including when requests
+arrive simultaneously. Listing notifications continues to leave read status unchanged.
+
+A malformed notification ID returns `400` with `INVALID_NOTIFICATION_ID`.
+Missing notifications and another user's notifications both return `404` with
+`NOTIFICATION_NOT_FOUND`. Authentication and internal errors follow the format above.
+
+Live delivery is a separate step.
