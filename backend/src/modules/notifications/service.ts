@@ -1,6 +1,8 @@
 import { db } from "../../lib/db.ts";
 import type { Prisma } from "../../generated/prisma/client.js";
 
+const uuidFormat = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export interface NotificationListOptions {
   limit?: number;
   cursor?: string;
@@ -20,8 +22,6 @@ export async function getNotifications(
   userId: string,
   options: NotificationListOptions = {}
 ) {
-  const uuidFormat = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
   // The caller must supply the verified user's ID, not an ID from the client.
   // Reject missing IDs so Prisma can never omit the user filter.
   if (typeof userId !== "string" || !uuidFormat.test(userId)) {
@@ -80,4 +80,43 @@ export async function getNotifications(
 
   // Unlike chat messages, a notification list stays newest first.
   return { notifications, nextCursor };
+}
+
+export class NotificationReadError extends Error {
+  readonly code: "INVALID_USER_ID" | "INVALID_NOTIFICATION_ID" | "NOTIFICATION_NOT_FOUND";
+
+  constructor(code: NotificationReadError["code"], message: string) {
+    super(message);
+    this.name = "NotificationReadError";
+    this.code = code;
+  }
+}
+
+export async function markNotificationAsRead(userId: string, notificationId: string) {
+  if (typeof userId !== "string" || !uuidFormat.test(userId)) {
+    throw new NotificationReadError("INVALID_USER_ID", "A valid user ID is required");
+  }
+  if (typeof notificationId !== "string" || !uuidFormat.test(notificationId)) {
+    throw new NotificationReadError("INVALID_NOTIFICATION_ID", "Notification ID must be a valid UUID");
+  }
+
+  return await db.$transaction(async tx => {
+    // Only the owner can update an unread notification. Checking readAt in the
+    // update itself preserves the first read time even for simultaneous calls.
+    await tx.notification.updateMany({
+      where: { id: notificationId, userId, readAt: null },
+      data: { readAt: new Date() }
+    });
+
+    const notification = await tx.notification.findFirst({
+      where: { id: notificationId, userId }
+    });
+
+    // Use the same error for absent records and records owned by someone else.
+    if (notification === null) {
+      throw new NotificationReadError("NOTIFICATION_NOT_FOUND", "Notification not found");
+    }
+
+    return notification;
+  });
 }
