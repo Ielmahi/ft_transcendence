@@ -1,6 +1,7 @@
 import { db } from "../../lib/db.ts";
 import { BookingStatus } from "../../generated/prisma/index.js";
 import type { CreateBookingInput, UpdateBookingStatusInput, ListBookingsQuery } from "./schema.ts";
+import type { Notification } from "../../generated/prisma/client.js";
 
 export type Party = "customer" | "provider";
 
@@ -31,8 +32,28 @@ export function canTransition(from: BookingStatus, to: BookingStatus, party: Par
 }
 
 export class BookingService {
+    private readonly publishNotification: (notification: Notification) => Promise<void>;
+    private readonly onPublishError: (error: unknown) => void;
+
+    constructor(
+        publishNotification: (notification: Notification) => Promise<void> = async () => {},
+        onPublishError: (error: unknown) => void = () => {}
+    ) {
+        this.publishNotification = publishNotification;
+        this.onPublishError = onPublishError;
+    }
+
+    private async deliverNotification(notification: Notification) {
+        try {
+            await this.publishNotification(notification);
+        } catch (error) {
+            // The transaction already committed; delivery must not undo success.
+            this.onPublishError(error);
+        }
+    }
+
     async create(customerId: string, input: CreateBookingInput){
-        return await db.$transaction(async (tx) => {
+        const result = await db.$transaction(async (tx) => {
             const provider = await tx.providerProfile.findUnique({
                 where: {id: input.providerId},
             });
@@ -61,7 +82,7 @@ export class BookingService {
                 }
             });
 
-            await tx.notification.create({
+            const notification = await tx.notification.create({
                 data: {
                     userId: provider.userId,
                     type: "booking_requested",
@@ -69,8 +90,10 @@ export class BookingService {
                 },
             });
 
-            return booking;
+            return { booking, notification };
         });
+        await this.deliverNotification(result.notification);
+        return result.booking;
     }
 
     async getById(userId : string, bookingId: string)
@@ -106,7 +129,7 @@ export class BookingService {
     }
 
     async updateStatus(userId: string, bookingId: string, targetstatus: BookingStatus) {
-        return await db.$transaction(async(tx) => {
+        const result = await db.$transaction(async(tx) => {
             const booking = await tx.booking.findUnique({
                 where: {id: bookingId},
                 include: { provider : true},
@@ -139,15 +162,17 @@ export class BookingService {
             });
 
             const notifyUserId = party === "customer" ? booking.provider.userId: booking.customerId;
-            await tx.notification.create({
+            const notification = await tx.notification.create({
                 data: {
                     userId: notifyUserId,
                     type: `booking_${targetstatus}`,
                     payload: {bookingId: booking.id, actorId: userId},
                 },
             });
-            return updated;
+            return { booking: updated, notification };
         });
+        await this.deliverNotification(result.notification);
+        return result.booking;
     }
 
     async list(userId: string, query: ListBookingsQuery){
