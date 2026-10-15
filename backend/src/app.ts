@@ -15,6 +15,8 @@ import { authRoutes } from "./modules/auth/routes.ts";
 import { bookingRoutes } from "./modules/bookings/routes.ts";
 import { reviewRoutes } from "./modules/reviews/routes.ts";
 import { notificationRoutes } from "./modules/notifications/routes.ts";
+import { cityRoutes } from "./modules/cities/routes.ts";
+import { providerRoutes } from "./modules/providers/routes.ts";
 const UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
 
 export async function buildApp(): Promise<FastifyInstance> {
@@ -57,7 +59,8 @@ export async function buildApp(): Promise<FastifyInstance> {
     await api.register(bookingRoutes,  { prefix: "/bookings" });
     await api.register(reviewRoutes);
     await api.register(notificationRoutes, { prefix: "/notifications" });
-    
+    await api.register(cityRoutes);
+    await api.register(providerRoutes, { prefix: "/providers" });
   }, { prefix: "/api/v1" });
 
   app.setNotFoundHandler((req, reply) =>

@@ -2,33 +2,42 @@ import { PrismaClient, Role, Locale, UserStatus } from "../src/generated/prisma/
 
 const prisma = new PrismaClient();
 
+const MOROCCAN_CITIES = [
+  { slug: "casablanca", nameFr: "Casablanca", nameAr: "الدار البيضاء", nameEn: "Casablanca" },
+  { slug: "rabat",      nameFr: "Rabat",      nameAr: "الرباط",        nameEn: "Rabat" },
+  { slug: "marrakech",  nameFr: "Marrakech",  nameAr: "مراكش",         nameEn: "Marrakech" },
+  { slug: "tanger",     nameFr: "Tanger",     nameAr: "طنجة",          nameEn: "Tangier" },
+  { slug: "fes",        nameFr: "Fès",        nameAr: "فاس",           nameEn: "Fez" },
+  { slug: "agadir",     nameFr: "Agadir",     nameAr: "أكادير",        nameEn: "Agadir" },
+  { slug: "meknes",     nameFr: "Meknès",     nameAr: "مكناس",         nameEn: "Meknes" },
+  { slug: "oujda",      nameFr: "Oujda",      nameAr: "وجدة",          nameEn: "Oujda" },
+  { slug: "kenitra",    nameFr: "Kénitra",    nameAr: "القنيطرة",      nameEn: "Kenitra" },
+  { slug: "tetouan",    nameFr: "Tétouan",    nameAr: "تطوان",         nameEn: "Tetouan" },
+];
+
+async function seedCities() {
+  console.log("Seeding cities...");
+  for (const city of MOROCCAN_CITIES) {
+    await prisma.city.upsert({
+      where: { slug: city.slug },
+      update: {},
+      create: city,
+    });
+  }
+}
+
 async function main() {
   console.log("Seeding database (clean 8-table ménage schema)...");
+  
+  // 1. Seed all cities
+  await seedCities();
+
+  // Fetch Casablanca for provider and booking references
+  const casablanca = await prisma.city.findUniqueOrThrow({
+    where: { slug: "casablanca" },
+  });
 
   const dummyHash = "$argon2id$v=19$m=65536,t=3,p=4$dummyhashfortestingseed";
-
-  // 1. Seed Cities
-  const casablanca = await prisma.city.upsert({
-    where: { slug: "casablanca" },
-    update: {},
-    create: {
-      slug: "casablanca",
-      nameFr: "Casablanca",
-      nameAr: "الدار البيضاء",
-      nameEn: "Casablanca",
-    },
-  });
-
-  const rabat = await prisma.city.upsert({
-    where: { slug: "rabat" },
-    update: {},
-    create: {
-      slug: "rabat",
-      nameFr: "Rabat",
-      nameAr: "الرباط",
-      nameEn: "Rabat",
-    },
-  });
 
   // 2. Seed Customer User
   const customer = await prisma.user.upsert({
@@ -77,7 +86,7 @@ async function main() {
 
   // 5. Seed Completed Booking for Review Testing
   const booking = await prisma.booking.create({
-  data: {
+    data: {
       customerId: customer.id,
       providerId: providerProfile.id,
       cityId: casablanca.id,
