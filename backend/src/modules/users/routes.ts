@@ -113,7 +113,7 @@ export async function userRoutes(app: FastifyInstance) {
             }
         }
     }
-
+    const isOnline = app.isUserOnline(user.id);
     return reply.code(200).send({
       id: user.id,
       fullName: user.fullName,
@@ -121,6 +121,7 @@ export async function userRoutes(app: FastifyInstance) {
       memberSince: user.createdAt.toISOString(),
       avatarUrl: user.avatarPath,
       friendship:friendship,
+      isOnline:isOnline,
     });
   });
 
