@@ -1,3 +1,4 @@
+import type { Locale } from "../../i18n";
 import { ApiError, type ErrorDetail } from "./errors";
 
 /* The auth API, as the screens see it. Fake for now, shaped after Iman's real
@@ -5,12 +6,18 @@ import { ApiError, type ErrorDetail } from "./errors";
    Only these bodies change when the backend is wired. */
 
 export type Role = "customer" | "provider";
+export type { Locale };
 
 export type User = {
   id: string;
   role: Role;
   fullName: string;
   email: string;
+  phone: string | null;
+  /* Saved on the account, so the language follows the user to any device. */
+  locale: Locale;
+  /* null: no photo yet, the Avatar shows the initials. */
+  avatarUrl: string | null;
 };
 
 export type NewAccount = {
@@ -18,6 +25,7 @@ export type NewAccount = {
   fullName: string;
   email: string;
   password: string;
+  locale: Locale;
 };
 
 /* The password policy agreed with Iman: length only, no "1 capital, 1 symbol"
@@ -34,8 +42,24 @@ function wait(ms: number): Promise<void> {
 /* Two ready-made accounts, so every screen can be tried without signing up. */
 export const DEMO_PASSWORD = "menage-demo-2026";
 export const DEMO_ACCOUNTS: User[] = [
-  { id: "u-customer", role: "customer", fullName: "Nadia Berrada", email: "client@m3allem.ma" },
-  { id: "u-provider", role: "provider", fullName: "Fatima Zahra", email: "cleaner@m3allem.ma" },
+  {
+    id: "u-customer",
+    role: "customer",
+    fullName: "Nadia Berrada",
+    email: "client@m3allem.ma",
+    phone: "0612345678",
+    locale: "fr",
+    avatarUrl: null,
+  },
+  {
+    id: "u-provider",
+    role: "provider",
+    fullName: "Fatima Zahra",
+    email: "cleaner@m3allem.ma",
+    phone: null,
+    locale: "fr",
+    avatarUrl: null,
+  },
 ];
 
 /* A sample of the server's blocklist (common-passwords.txt). */
@@ -54,6 +78,9 @@ const COMMON_PASSWORDS = new Set([
    survives the tab. The session key stands in for the refresh cookie. */
 const USERS_KEY = "m3allem.fakeUsers";
 const SESSION_KEY = "m3allem.fakeSession";
+/* What Settings changed (name, phone, language, photo), for every account,
+   demo ones included. */
+const PROFILES_KEY = "m3allem.fakeProfiles";
 
 type StoredUser = User & { passwordHash: string };
 
@@ -97,6 +124,32 @@ function writeSession(userId: string | null): void {
   }
 }
 
+export type ProfileFields = Pick<User, "fullName" | "phone" | "locale" | "avatarUrl">;
+
+function readProfiles(): Record<string, Partial<ProfileFields>> {
+  try {
+    return JSON.parse(localStorage.getItem(PROFILES_KEY) ?? "{}");
+  } catch {
+    return {};
+  }
+}
+
+/* The account as the server would return it: stored fields, then what
+   Settings changed. Accounts saved before phone/locale/photo existed get
+   the server's defaults. */
+function publicUser(user: User): User {
+  const merged = { ...user, ...readProfiles()[user.id] };
+  return {
+    id: merged.id,
+    role: merged.role,
+    fullName: merged.fullName,
+    email: merged.email,
+    phone: merged.phone ?? null,
+    locale: merged.locale ?? "fr",
+    avatarUrl: merged.avatarUrl ?? null,
+  };
+}
+
 async function findUser(email: string): Promise<StoredUser | undefined> {
   const wanted = email.trim().toLowerCase();
   const demo = DEMO_ACCOUNTS.find((u) => u.email === wanted);
@@ -105,11 +158,26 @@ async function findUser(email: string): Promise<StoredUser | undefined> {
 }
 
 function findById(id: string): User | undefined {
-  return [...DEMO_ACCOUNTS, ...readUsers()].find((u) => u.id === id);
+  const user = [...DEMO_ACCOUNTS, ...readUsers()].find((u) => u.id === id);
+  return user && publicUser(user);
 }
 
-function publicUser({ id, role, fullName, email }: User): User {
-  return { id, role, fullName, email };
+/* Fake only: who an access token belongs to, as the server reads it from
+   the Authorization header. Used by the other fake modules (users.ts). */
+export function fakeUserFromToken(token: string | null): User | undefined {
+  return token ? findById(token.replace(/^fake\./, "")) : undefined;
+}
+
+/* Fake only: saves what PATCH /users/me or the avatar upload changed. */
+export function fakeSaveProfile(id: string, changes: Partial<ProfileFields>): User | undefined {
+  const profiles = readProfiles();
+  profiles[id] = { ...profiles[id], ...changes };
+  try {
+    localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles));
+  } catch {
+    /* storage full or unavailable: the change won't survive a refresh */
+  }
+  return findById(id);
 }
 
 /* A real access token is a signed JWT that expires after ~15 minutes. */
@@ -121,7 +189,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /* ---------------- the endpoints ---------------- */
 
-/* POST /api/v1/auth/register
+/* POST /api/v1/auth/register — body { role, fullName, email, password, locale }
    201 { user }  — no token: the account exists, the user logs in next.
    400 INVALID_REGISTRATION · 409 INVALID_REGISTRATION (EMAIL_ALREADY_IN_USE) */
 export async function register(input: NewAccount): Promise<{ user: User }> {
@@ -168,6 +236,9 @@ export async function register(input: NewAccount): Promise<{ user: User }> {
     role: input.role,
     fullName: input.fullName.trim(),
     email: input.email.trim().toLowerCase(),
+    phone: null,
+    locale: input.locale,
+    avatarUrl: null,
   };
   saveUsers([...readUsers(), { ...user, passwordHash: await hash(input.password) }]);
   return { user };
@@ -208,9 +279,9 @@ export async function refresh(): Promise<{ accessToken: string }> {
    200 { user } · 401 UNAUTHORIZED */
 export async function me(accessToken: string): Promise<{ user: User }> {
   await wait(200);
-  const user = findById(accessToken.replace(/^fake\./, ""));
+  const user = fakeUserFromToken(accessToken);
   if (!user) throw new ApiError(401, "UNAUTHORIZED");
-  return { user: publicUser(user) };
+  return { user };
 }
 
 /* POST /api/v1/auth/logout — revokes the refresh token, clears the cookie. 204 */

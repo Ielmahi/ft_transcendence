@@ -1,4 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import i18n from "../../i18n";
 import * as api from "../api/auth";
 import { setAccessToken } from "../api/token";
 
@@ -16,6 +17,9 @@ type AuthContextValue = {
   login: (email: string, password: string) => Promise<api.User>;
   register: (account: api.NewAccount) => Promise<api.User>;
   logout: () => Promise<void>;
+  /* After the server saved a change (Settings), puts it in the session so
+     the header and every page show it at once. */
+  updateUser: (changes: Partial<api.User>) => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -29,6 +33,18 @@ export function useAuth(): AuthContextValue {
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<AuthState>({ status: "loading" });
 
+  /* A session starts: the app takes the language saved on the account, so a
+     user who chose Arabic on their phone gets Arabic on their laptop too.
+     Only here, not on every change of the user: switching the language later
+     is the user's own click.
+     The i18next instance itself, not useTranslation()'s: that one is a new
+     object after every language change, which would re-run the start-up
+     effect below and switch the language back. */
+  const startSession = useCallback(async (user: api.User) => {
+    setState({ status: "user", user });
+    if (user.locale !== i18n.language) await i18n.changeLanguage(user.locale);
+  }, []);
+
   /* On start: the refresh cookie (if any) gives a fresh access token, and
      /me says whose it is. No cookie, or an expired one: guest. The user is
      never read from localStorage — the server is the only source of truth. */
@@ -41,20 +57,24 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return api.me(accessToken);
       })
       .then(
-        ({ user }) => current && setState({ status: "user", user }),
+        ({ user }) => current && void startSession(user),
         () => current && setState({ status: "guest" }),
       );
     return () => {
       current = false;
     };
-  }, []);
+  }, [startSession]);
 
-  const login = useCallback(async (email: string, password: string) => {
-    const { accessToken, user } = await api.login(email, password);
-    setAccessToken(accessToken);
-    setState({ status: "user", user });
-    return user;
-  }, []);
+  const login = useCallback(
+    async (email: string, password: string) => {
+      const { accessToken, user } = await api.login(email, password);
+      setAccessToken(accessToken);
+      /* Awaited, so the page's "Welcome" toast comes in the new language. */
+      await startSession(user);
+      return user;
+    },
+    [startSession],
+  );
 
   /* The server creates the account without a session, so we log in right
      after: for the user it is one step. */
@@ -76,6 +96,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const updateUser = useCallback((changes: Partial<api.User>) => {
+    setState((current) => (current.status === "user" ? { ...current, user: { ...current.user, ...changes } } : current));
+  }, []);
+
   /* useMemo: the object only changes when the state does, so components
      reading the context don't re-render for nothing. */
   const value = useMemo<AuthContextValue>(
@@ -85,8 +109,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       register,
       logout,
+      updateUser,
     }),
-    [state, login, register, logout],
+    [state, login, register, logout, updateUser],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

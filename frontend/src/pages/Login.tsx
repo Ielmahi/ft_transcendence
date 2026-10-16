@@ -8,6 +8,7 @@ import { PasswordInput } from "../components/ui/PasswordInput";
 import { useToast } from "../components/ui/Toast";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "../lib/api/auth";
 import { ApiError } from "../lib/api/errors";
+import i18n from "../i18n";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { safeNext } from "../lib/auth/safeNext";
 
@@ -50,7 +51,9 @@ export function Login() {
     setFormError(null);
     try {
       const user = await auth.login(email.trim(), password);
-      toast(t("auth.login.welcome", { name: user.fullName }), "success");
+      /* i18n.t, not t: login may have just switched to the account's
+         language, and t still speaks the old one. */
+      toast(i18n.t("auth.login.welcome", { name: user.fullName }), "success");
     } catch (error) {
       /* One message for "unknown email" and "wrong password", on purpose: the
          server doesn't say which, so the form can't reveal who has an account. */

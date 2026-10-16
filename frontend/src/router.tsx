@@ -11,6 +11,7 @@ import { NotFound } from "./pages/NotFound";
 import { Privacy } from "./pages/Privacy";
 import { Register } from "./pages/Register";
 import { Search } from "./pages/Search";
+import { Settings } from "./pages/Settings";
 import { Terms } from "./pages/Terms";
 import { UiKit } from "./pages/UiKit";
 
@@ -36,6 +37,7 @@ export function AppRoutes() {
           </Route>
           <Route element={<RequireAuth />}>
             <Route path="/bookings/:id" element={<BookingDetail />} />
+            <Route path="/settings" element={<Settings />} />
           </Route>
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />

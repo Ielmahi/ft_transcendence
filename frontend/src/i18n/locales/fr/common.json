@@ -6,7 +6,8 @@
     "login": "Se connecter",
     "signup": "S'inscrire",
     "logout": "Se déconnecter",
-    "account": "Votre compte"
+    "account": "Votre compte",
+    "settings": "Paramètres"
   },
   "auth": {
     "panel": {
@@ -301,6 +302,35 @@
       "message": "Cette réservation n'existe pas ou ne vous appartient pas."
     }
   },
+  "settings": {
+    "title": "Paramètres",
+    "subtitle": "Votre photo, vos informations et la langue de l'application.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "discard": "Annuler les modifications",
+    "failed": "Enregistrement impossible. Vérifiez votre connexion et réessayez.",
+    "photo": {
+      "title": "Photo",
+      "text": "Affichée sur votre profil et à côté de vos messages.",
+      "change": "Changer la photo",
+      "uploading": "Envoi…",
+      "hint": "JPG, PNG ou WebP, {{max}} Mo maximum.",
+      "saved": "Photo mise à jour."
+    },
+    "profile": {
+      "title": "Vos informations",
+      "fullName": "Nom complet",
+      "phone": "Téléphone (facultatif)",
+      "phoneHint": "Un numéro marocain. Jamais affiché sur votre profil public.",
+      "emailHint": "L'e-mail de connexion. Il ne se modifie pas ici.",
+      "saved": "Vos informations sont enregistrées."
+    },
+    "language": {
+      "title": "Langue",
+      "text": "Enregistrée sur votre compte : l'application s'ouvre dans cette langue sur tous vos appareils.",
+      "failed": "La langue a changé ici, mais n'a pas pu être enregistrée sur votre compte."
+    }
+  },
   "errors": {
     "REQUIRED": "Ce champ est obligatoire.",
     "ADDRESS_TOO_SHORT": "Au moins {{min}} caractères.",
@@ -315,6 +345,11 @@
     "PASSWORD_TOO_LONG": "Au plus {{max}} caractères.",
     "PASSWORD_TOO_COMMON": "Ce mot de passe est trop courant. Choisissez-en un autre.",
     "EMAIL_ALREADY_IN_USE": "Un compte utilise déjà cet e-mail.",
-    "INVALID_FIELD": "Vérifiez ce champ."
+    "INVALID_FIELD": "Vérifiez ce champ.",
+    "TOO_LONG": "Au plus {{max}} caractères.",
+    "PHONE_INVALID": "Saisissez un numéro marocain, par ex. 06 12 34 56 78.",
+    "BAD_TYPE": "Utilisez une image JPG, PNG ou WebP.",
+    "FILE_TOO_LARGE": "L'image dépasse {{max}} Mo.",
+    "UNKNOWN_FIELD": "Ce champ ne se modifie pas ici."
   }
 }
