@@ -2,7 +2,78 @@
   "brand": "M3allem.ma",
   "nav": {
     "findCleaner": "Trouver une femme de ménage",
-    "myBookings": "Mes réservations"
+    "myBookings": "Mes réservations",
+    "login": "Se connecter",
+    "signup": "S'inscrire",
+    "logout": "Se déconnecter",
+    "account": "Votre compte",
+    "settings": "Paramètres",
+    "myJobs": "Mes missions"
+  },
+  "auth": {
+    "panel": {
+      "title": "Votre maison, impeccable.",
+      "subtitle": "Réservez une professionnelle de confiance en deux minutes, partout au Maroc.",
+      "point1": "Des professionnelles notées par de vrais clients",
+      "point2": "Vous payez après la mission, directement",
+      "point3": "En arabe, en français et en anglais",
+      "quote": "Fatima est arrivée à l'heure et a laissé l'appartement impeccable. Je la réserve chaque mois maintenant.",
+      "quoteAuthor": "Nadia, Casablanca"
+    },
+    "login": {
+      "title": "Bon retour",
+      "subtitle": "Connectez-vous pour réserver et suivre vos ménages.",
+      "submit": "Se connecter",
+      "sending": "Connexion…",
+      "noAccount": "Pas encore de compte ?",
+      "signup": "S'inscrire",
+      "welcome": "Bon retour, {{name}}"
+    },
+    "email": "E-mail",
+    "emailPlaceholder": "vous@exemple.com",
+    "password": "Mot de passe",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "loggedOut": "Vous êtes déconnecté.",
+    "failed": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
+    "demo": {
+      "title": "Comptes de démo (fausses données)",
+      "customer": "Client",
+      "provider": "Professionnelle"
+    },
+    "wrongRole": {
+      "customer": {
+        "title": "Cette page est réservée aux clients",
+        "message": "Vous utilisez un compte professionnelle. Seuls les clients peuvent réserver un ménage."
+      },
+      "provider": {
+        "title": "Cette page est réservée aux professionnelles",
+        "message": "Vous utilisez un compte client. Cette page sert à créer un profil de professionnelle."
+      }
+    },
+    "register": {
+      "title": "Créer votre compte",
+      "subtitle": "Gratuit, et ça prend une minute.",
+      "roleLegend": "Je veux…",
+      "roles": {
+        "customer": {
+          "title": "Réserver un ménage",
+          "text": "Pour mon logement"
+        },
+        "provider": {
+          "title": "Travailler comme professionnelle",
+          "text": "Recevoir des réservations près de chez moi"
+        }
+      },
+      "fullName": "Nom complet",
+      "passwordRule": "Au moins {{min}} caractères",
+      "submit": "Créer mon compte",
+      "sending": "Création du compte…",
+      "consent": "En créant un compte, vous acceptez les <terms>Conditions</terms> et la <privacy>Politique de confidentialité</privacy>.",
+      "hasAccount": "Déjà un compte ?",
+      "login": "Se connecter",
+      "welcome": "Bienvenue sur M3allem.ma, {{name}} !"
+    }
   },
   "footer": {
     "rights": "© {{year}} M3allem.ma",
@@ -19,7 +90,8 @@
     "reviews_one": "{{count}} avis",
     "reviews_other": "{{count}} avis",
     "ratingOutOfFive": "{{value}} sur 5",
-    "close": "Fermer"
+    "close": "Fermer",
+    "new": "Nouveau"
   },
   "landing": {
     "subtitle": "De vrais avis, des tarifs horaires clairs, des professionnels près de chez vous. Réservez en une minute.",
@@ -139,7 +211,8 @@
     "notFound": {
       "title": "Profil introuvable",
       "message": "Ce profil n'existe pas ou n'est plus disponible."
-    }
+    },
+    "providerCantBook": "Vous utilisez un compte professionnelle. Seuls les comptes clients peuvent réserver."
   },
   "booking": {
     "title": "Réserver votre ménage",
@@ -212,9 +285,15 @@
       "upcoming": "à venir"
     },
     "closed": {
-      "declined": "{{name}} a refusé cette demande",
-      "cancelled": "Vous avez annulé cette demande",
-      "message": "Rien à payer. Essayez une autre date ou une autre professionnelle."
+      "message": "Rien à payer. Essayez une autre date ou une autre professionnelle.",
+      "customer": {
+        "declined": "{{name}} a refusé cette demande",
+        "cancelled": "Cette réservation a été annulée"
+      },
+      "provider": {
+        "declined": "Vous avez refusé cette demande",
+        "cancelled": "Cette réservation a été annulée"
+      }
     },
     "findAnother": "Trouver une autre professionnelle",
     "details": "Détails",
@@ -222,19 +301,155 @@
     "yourCleaner": "Votre professionnelle",
     "message": "Envoyer un message",
     "messageHint": "La messagerie s'ouvre dès que {{name}} accepte.",
-    "cancel": {
-      "button": "Annuler la demande",
-      "title": "Annuler cette demande ?",
-      "message": "{{name}} sera prévenue. Cette action est définitive.",
-      "keep": "La garder",
-      "confirm": "Oui, annuler",
-      "cancelling": "Annulation…",
-      "done": "Demande annulée",
-      "failed": "Impossible d'annuler la demande. Réessayez."
-    },
     "notFound": {
       "title": "Réservation introuvable",
       "message": "Cette réservation n'existe pas ou ne vous appartient pas."
+    },
+    "titleProvider": "Ménage chez {{name}}",
+    "stepsProvider": {
+      "sent": "Demande reçue",
+      "response": "Votre réponse",
+      "responseText": "Acceptez ou refusez. Une fois acceptée, la messagerie s'ouvre pour convenir des détails.",
+      "cleaning": "Jour du ménage",
+      "pay": "Paiement",
+      "payText": "{{name}} vous paie directement pour le temps travaillé."
+    },
+    "backToJobs": "Retour à mes missions",
+    "yourClient": "Votre client",
+    "messageHintProvider": "La messagerie s'ouvre une fois la demande acceptée.",
+    "actions": {
+      "accept": {
+        "button": "Accepter",
+        "done": "Demande acceptée. Le client est prévenu."
+      },
+      "decline": {
+        "button": "Refuser",
+        "title": "Refuser cette demande ?",
+        "message": "{{name}} sera prévenu·e. Impossible d'annuler.",
+        "confirm": "Oui, refuser",
+        "done": "Demande refusée"
+      },
+      "complete": {
+        "button": "Marquer comme terminé",
+        "title": "Marquer cette mission comme terminée ?",
+        "message": "À faire une fois le ménage fini. {{name}} pourra alors laisser un avis.",
+        "confirm": "Oui, c'est terminé",
+        "done": "Mission marquée comme terminée"
+      },
+      "cancel": {
+        "button": "Annuler la réservation",
+        "title": "Annuler cette réservation ?",
+        "message": "{{name}} sera prévenu·e. Impossible de revenir en arrière.",
+        "confirm": "Oui, annuler",
+        "done": "Réservation annulée"
+      },
+      "keep": "Retour",
+      "running": "Un instant…",
+      "failed": "Ça n'a pas marché. Actualisez la page et réessayez."
+    }
+  },
+  "dashboard": {
+    "title": {
+      "customer": "Mes réservations",
+      "provider": "Mes missions"
+    },
+    "subtitle": {
+      "customer": "Vos ménages, passés et à venir.",
+      "provider": "Les demandes des clients et les missions acceptées."
+    },
+    "book": "Réserver un ménage",
+    "onboarding": {
+      "title": "Terminez votre profil de professionnelle",
+      "message": "Les clients ne peuvent pas vous trouver tant que votre ville et votre tarif ne sont pas renseignés.",
+      "button": "Créer mon profil"
+    },
+    "tabs": {
+      "requested": "En attente",
+      "accepted": "À venir",
+      "completed": "Terminées",
+      "declined": "Refusées",
+      "cancelled": "Annulées"
+    },
+    "empty": {
+      "requested": "Rien en attente",
+      "accepted": "Rien à venir",
+      "completed": "Rien de terminé pour l'instant",
+      "declined": "Rien de refusé",
+      "cancelled": "Rien d'annulé"
+    },
+    "emptyText": {
+      "customer": "Vos réservations apparaissent ici dès que vous envoyez une demande.",
+      "provider": "Les nouvelles demandes des clients apparaissent ici."
+    },
+    "error": "Impossible de charger vos réservations. Vérifiez votre connexion et réessayez.",
+    "unavailable": "Vous ne prenez pas de nouvelles réservations : les clients vous voient indisponible.",
+    "changeInSettings": "Modifier dans les Paramètres",
+    "stats": {
+      "rating": "Note",
+      "completed": "Missions terminées",
+      "pending": "En attente de votre réponse"
+    }
+  },
+  "provider": {
+    "city": "Ville",
+    "cityPlaceholder": "Choisissez votre ville",
+    "rate": "Tarif horaire (MAD)",
+    "rateHint": "Ce que les clients paient par heure, entre {{min}} et {{max}} MAD.",
+    "bio": "À propos de vous (facultatif)",
+    "bioPlaceholder": "Ce que vous faites, votre expérience, ce que les clients apprécient…",
+    "bioHint": "{{count}}/{{max}}"
+  },
+  "onboarding": {
+    "step": "Dernière étape",
+    "title": "Créez votre profil de professionnelle",
+    "subtitle": "Les clients vous trouvent par ville et par prix. Ça prend une minute.",
+    "submit": "Publier mon profil",
+    "sending": "Publication…",
+    "later": "Vous pourrez tout modifier plus tard dans les Paramètres.",
+    "preview": "Ce que les clients verront",
+    "previewCity": "Votre ville",
+    "live": "Votre profil est en ligne. Les clients peuvent vous trouver.",
+    "failed": "Publication impossible. Vérifiez votre connexion et réessayez."
+  },
+  "settings": {
+    "title": "Paramètres",
+    "subtitle": "Votre photo, vos informations et la langue de l'application.",
+    "save": "Enregistrer",
+    "saving": "Enregistrement…",
+    "discard": "Annuler les modifications",
+    "failed": "Enregistrement impossible. Vérifiez votre connexion et réessayez.",
+    "photo": {
+      "title": "Photo",
+      "text": "Affichée sur votre profil et à côté de vos messages.",
+      "change": "Changer la photo",
+      "uploading": "Envoi…",
+      "hint": "JPG, PNG ou WebP, {{max}} Mo maximum.",
+      "saved": "Photo mise à jour."
+    },
+    "profile": {
+      "title": "Vos informations",
+      "fullName": "Nom complet",
+      "phone": "Téléphone (facultatif)",
+      "phoneHint": "Un numéro marocain. Jamais affiché sur votre profil public.",
+      "emailHint": "L'e-mail de connexion. Il ne se modifie pas ici.",
+      "saved": "Vos informations sont enregistrées."
+    },
+    "cleaner": {
+      "title": "Profil de professionnelle",
+      "text": "Ce que voient les clients quand ils cherchent.",
+      "missing": "Votre profil de professionnelle n'est pas encore créé. Les clients ne peuvent pas vous trouver avant.",
+      "setUp": "Créer mon profil",
+      "available": "Disponible pour de nouvelles réservations",
+      "availableOn": "Les clients peuvent vous réserver.",
+      "availableOff": "Vous restez visible, mais les clients ne peuvent pas vous réserver.",
+      "rateHint": "Un nouveau tarif ne s'applique qu'aux nouvelles réservations. Les autres gardent leur prix.",
+      "viewPublic": "Voir mon profil public",
+      "saved": "Votre profil de professionnelle est enregistré."
+    },
+    "language": {
+      "title": "Langue",
+      "text": "Enregistrée sur votre compte : l'application s'ouvre dans cette langue sur tous vos appareils.",
+      "failed": "La langue a changé ici, mais n'a pas pu être enregistrée sur votre compte."
     }
   },
   "errors": {
@@ -243,6 +458,20 @@
     "DATE_IN_PAST": "Choisissez une date et une heure à venir.",
     "HOURS_OUT_OF_RANGE": "Entre {{min}} et {{max}} heures.",
     "HOURS_BELOW_MINIMUM_one": "Ce logement demande au moins {{count}} heure.",
-    "HOURS_BELOW_MINIMUM_other": "Ce logement demande au moins {{count}} heures."
+    "HOURS_BELOW_MINIMUM_other": "Ce logement demande au moins {{count}} heures.",
+    "EMAIL_INVALID": "Saisissez une adresse e-mail valide.",
+    "INVALID_CREDENTIALS": "E-mail ou mot de passe incorrect.",
+    "ACCOUNT_DISABLED": "Ce compte ne peut pas se connecter. Contactez le support.",
+    "PASSWORD_TOO_SHORT": "Au moins {{min}} caractères.",
+    "PASSWORD_TOO_LONG": "Au plus {{max}} caractères.",
+    "PASSWORD_TOO_COMMON": "Ce mot de passe est trop courant. Choisissez-en un autre.",
+    "EMAIL_ALREADY_IN_USE": "Un compte utilise déjà cet e-mail.",
+    "INVALID_FIELD": "Vérifiez ce champ.",
+    "TOO_LONG": "Au plus {{max}} caractères.",
+    "PHONE_INVALID": "Saisissez un numéro marocain, par ex. 06 12 34 56 78.",
+    "BAD_TYPE": "Utilisez une image JPG, PNG ou WebP.",
+    "FILE_TOO_LARGE": "L'image dépasse {{max}} Mo.",
+    "UNKNOWN_FIELD": "Ce champ ne se modifie pas ici.",
+    "RATE_OUT_OF_RANGE": "Entre {{min}} et {{max}} MAD."
   }
 }

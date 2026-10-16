@@ -1,6 +1,7 @@
 import Fastify, { type FastifyInstance } from "fastify";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { chatRoutes } from "./routes.ts";
+import { createChatRooms } from "./rooms.ts";
 
 const queries = vi.hoisted(() => ({
   findBooking: vi.fn(),
@@ -23,7 +24,7 @@ describe("chat without authentication middleware", () => {
 
   beforeEach(async () => {
     app = Fastify();
-    await app.register(chatRoutes, { prefix: "/api/v1/chat" });
+    await app.register(chatRoutes, { prefix: "/api/v1/chat", rooms: createChatRooms() });
   });
 
   afterEach(async () => { await app.close(); });
@@ -65,7 +66,7 @@ describe("chat history endpoint", () => {
     app.addHook("onRequest", async request => {
       request.setDecorator("user", authenticatedUserId ? { id: authenticatedUserId } : null);
     });
-    await app.register(chatRoutes, { prefix: "/api/v1/chat" });
+    await app.register(chatRoutes, { prefix: "/api/v1/chat", rooms: createChatRooms() });
   });
 
   afterEach(async () => { await app.close(); });

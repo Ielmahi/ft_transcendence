@@ -59,7 +59,9 @@ export function CleanerCard({ cleaner }: CleanerCardProps) {
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-2">
           <p className="text-lg font-semibold">
-            {hourlyRate} <span className="text-sm font-normal text-muted">{t("common.perHour")}</span>
+            {/* "—" while a new cleaner hasn't typed a rate yet (onboarding preview). */}
+            {hourlyRate > 0 ? hourlyRate : "—"}{" "}
+            <span className="text-sm font-normal text-muted">{t("common.perHour")}</span>
           </p>
 
           {isAvailable ? (

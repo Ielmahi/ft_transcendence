@@ -1,10 +1,17 @@
+import { fakeUserById, fakeUserFromToken, type Role } from "./auth";
 import { ApiError, type ErrorDetail } from "./errors";
-import { getProvider } from "./providers";
+import { fakeCleanerCard, fakeProviderIdOf, getProvider, type Page } from "./providers";
+import { getAccessToken } from "./token";
 
-/* The bookings API, as the screens see it. Fake for now, in the shape of the
-   blueprint contract; only these bodies change when the backend is wired. */
+/* The bookings API (Oumaima), as the screens see it. Fake for now, in the
+   shape of the blueprint contract; only these bodies change when the backend
+   is wired. */
 
 export type BookingStatus = "requested" | "accepted" | "declined" | "completed" | "cancelled";
+
+export const BOOKING_STATUSES: BookingStatus[] = ["requested", "accepted", "completed", "declined", "cancelled"];
+
+type Locale = "fr" | "ar" | "en";
 
 export type NewBooking = {
   providerId: string;
@@ -20,10 +27,13 @@ export type CreatedBooking = {
   price: number; // computed by the server: hours × the cleaner's hourly rate
 };
 
+export type Person = { id: string; fullName: string; avatarUrl: string | null };
+
 export type Booking = {
   id: string;
   status: BookingStatus;
-  provider: { id: string; fullName: string; avatarUrl?: string | null; city: string };
+  provider: Person & { city: string };
+  customer: Person;
   address: string;
   scheduledAt: string;
   hours: number;
@@ -34,12 +44,29 @@ export type Booking = {
 
 /* What the current user may do on this booking right now. The server decides
    from the status and who is asking, so the screens never copy those rules. */
-export type BookingAction = "cancel" | "complete";
+export type BookingAction = "accept" | "decline" | "complete" | "cancel";
 
 export type BookingDetail = {
   booking: Booking;
+  /* Which side the viewer is on: the page shows the other person. */
+  as: Role;
   allowedActions: BookingAction[];
 };
+
+/* One row of a dashboard: GET /bookings. counterpart is the other person:
+   the cleaner for a client, the client for a cleaner. */
+export type BookingSummary = {
+  id: string;
+  status: BookingStatus;
+  scheduledAt: string;
+  hours: number;
+  price: number;
+  counterpart: Person;
+  allowedActions: BookingAction[];
+};
+
+/* counts: how many bookings in each status, for the numbers on the tabs. */
+export type BookingList = Page<BookingSummary> & { counts: Record<BookingStatus, number> };
 
 export const MIN_HOURS = 1;
 export const MAX_HOURS = 8;
@@ -53,21 +80,40 @@ function wait(ms: number): Promise<void> {
 
 /* ---------------- fake data, removed once the API exists ---------------- */
 
-/* What the fake "database" keeps for one booking. */
-type StoredBooking = Omit<Booking, "provider"> & { providerId: string };
+/* What the fake "database" keeps for one booking: ids, the server joins
+   the people. */
+type StoredBooking = Omit<Booking, "provider" | "customer"> & { providerId: string; customerId: string };
 
-/* Kept in sessionStorage, so a booking survives a refresh (F5) and is gone
-   when the tab is closed. Three demo bookings show the other statuses:
-   open /bookings/demo-accepted, /bookings/demo-completed, /bookings/demo-declined. */
+/* Kept in localStorage, like the fake accounts: a client books, logs out,
+   the cleaner logs in in the same browser and finds the request. */
 const STORAGE_KEY = "m3allem.fakeBookings";
 
+/* Clients who exist only in the demo bookings. */
+const FAKE_CUSTOMERS: Record<string, string> = {
+  "c-sara": "Sara Mernissi",
+  "c-adil": "Adil Kabbaj",
+  "c-rim": "Rim Tahiri",
+};
+
+/* Demo bookings. The demo client (Nadia) has one of each status; the demo
+   cleaner (Fatima, cleaner "1") has two requests waiting for an answer. */
 const DEMO_BOOKINGS: StoredBooking[] = [
-  demo("demo-accepted", "accepted", "1", 3, 4),
-  demo("demo-completed", "completed", "3", -5, 6),
-  demo("demo-declined", "declined", "2", 2, 3),
+  demo("demo-accepted", "accepted", "1", "u-customer", 3, 4),
+  demo("demo-completed", "completed", "3", "u-customer", -5, 6),
+  demo("demo-declined", "declined", "2", "u-customer", 2, 3),
+  demo("demo-request-1", "requested", "1", "c-sara", 2, 3),
+  demo("demo-request-2", "requested", "1", "c-adil", 5, 5),
+  demo("demo-done-1", "completed", "1", "c-rim", -9, 4),
 ];
 
-function demo(id: string, status: BookingStatus, providerId: string, inDays: number, hours: number): StoredBooking {
+function demo(
+  id: string,
+  status: BookingStatus,
+  providerId: string,
+  customerId: string,
+  inDays: number,
+  hours: number,
+): StoredBooking {
   const day = new Date();
   day.setDate(day.getDate() + inDays);
   day.setHours(10, 0, 0, 0);
@@ -75,6 +121,7 @@ function demo(id: string, status: BookingStatus, providerId: string, inDays: num
     id,
     status,
     providerId,
+    customerId,
     address: "12 rue Ibn Battouta, appartement 4, Maârif",
     scheduledAt: day.toISOString(),
     hours,
@@ -84,11 +131,11 @@ function demo(id: string, status: BookingStatus, providerId: string, inDays: num
   };
 }
 
-/* sessionStorage can be missing or full (private mode): the fake then simply
+/* Storage can be missing or full (private mode): the fake then simply
    forgets, it never crashes the page. */
 function readSaved(): StoredBooking[] {
   try {
-    return JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "[]");
+    return JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "[]");
   } catch {
     return [];
   }
@@ -103,22 +150,65 @@ function readStore(): StoredBooking[] {
 function saveToStore(booking: StoredBooking): void {
   const next = [...readSaved().filter((b) => b.id !== booking.id), booking];
   try {
-    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch {
     /* nothing to do: the booking just won't survive a refresh */
   }
 }
 
+/* Who is asking, as the server reads it from the access token. */
+type Viewer = { userId: string; role: Role; providerId: string | null };
+
+function viewer(): Viewer {
+  const user = fakeUserFromToken(getAccessToken());
+  if (!user) throw new ApiError(401, "UNAUTHORIZED");
+  return { userId: user.id, role: user.role, providerId: user.role === "provider" ? fakeProviderIdOf(user.id) : null };
+}
+
+/* The viewer's side of this booking, or null when it isn't theirs. */
+function sideOf(booking: StoredBooking, me: Viewer): Role | null {
+  if (me.role === "customer" && booking.customerId === me.userId) return "customer";
+  if (me.role === "provider" && me.providerId !== null && booking.providerId === me.providerId) return "provider";
+  return null;
+}
+
+/* The status rules, in one place (on the real server, too):
+   - the client can cancel until the job is done;
+   - the cleaner accepts or declines a request, then completes or cancels. */
+function actionsFor(status: BookingStatus, side: Role): BookingAction[] {
+  if (side === "customer") return status === "requested" || status === "accepted" ? ["cancel"] : [];
+  if (status === "requested") return ["accept", "decline"];
+  if (status === "accepted") return ["complete", "cancel"];
+  return [];
+}
+
+function customerOf(id: string): Person {
+  const user = fakeUserById(id);
+  return { id, fullName: user?.fullName ?? FAKE_CUSTOMERS[id] ?? "Client", avatarUrl: user?.avatarUrl ?? null };
+}
+
+function person({ id, fullName, avatarUrl }: Person): Person {
+  return { id, fullName, avatarUrl };
+}
+
+function providerOf(id: string, locale: Locale): Person & { city: string } {
+  return fakeCleanerCard(id, locale) ?? { id, fullName: "—", avatarUrl: null, city: "" };
+}
+
+/* ---------------- the endpoints ---------------- */
+
 /* POST /api/v1/bookings
    201 { booking: { id, status: "requested", price } }
-   400 VALIDATION_FAILED with details[] · 404 PROVIDER_NOT_FOUND · 409 PROVIDER_UNAVAILABLE
+   400 VALIDATION_FAILED with details[] · 403 NOT_CUSTOMER · 404 PROVIDER_NOT_FOUND · 409 PROVIDER_UNAVAILABLE
 
    The fake re-checks everything, like the real server will: the browser's
    checks are a convenience, the server's are the ones that count. */
 export async function createBooking(input: NewBooking): Promise<CreatedBooking> {
+  const me = viewer();
   const provider = await getProvider(input.providerId, "en").catch(() => null);
   await wait(800);
 
+  if (me.role !== "customer") throw new ApiError(403, "NOT_CUSTOMER");
   if (!provider) throw new ApiError(404, "PROVIDER_NOT_FOUND");
   if (!provider.isAvailable) throw new ApiError(409, "PROVIDER_UNAVAILABLE");
 
@@ -151,6 +241,7 @@ export async function createBooking(input: NewBooking): Promise<CreatedBooking> 
     id: String(Date.now()),
     status: "requested",
     providerId: provider.id,
+    customerId: me.userId,
     address,
     scheduledAt: input.scheduledAt,
     hours: input.hours,
@@ -163,46 +254,83 @@ export async function createBooking(input: NewBooking): Promise<CreatedBooking> 
   return { id: stored.id, status: stored.status, price: stored.price };
 }
 
+/* GET /api/v1/bookings?as=customer|provider&status=&page=&perPage=
+   200 { data, page, perPage, total, counts } · 400 BAD_PARAMS
+   One endpoint for both dashboards; as= picks the side. */
+export async function listBookings(query: {
+  as: Role;
+  status: BookingStatus;
+  page: number;
+  perPage: number;
+}): Promise<BookingList> {
+  await wait(500);
+  const me = viewer();
+  if (query.as !== me.role) throw new ApiError(400, "BAD_PARAMS");
+
+  const mine = readStore().filter((b) => sideOf(b, me) === query.as);
+
+  const counts = Object.fromEntries(BOOKING_STATUSES.map((s) => [s, 0])) as Record<BookingStatus, number>;
+  for (const b of mine) counts[b.status] += 1;
+
+  /* What's coming: soonest first. What's over: most recent first. */
+  const upcoming = query.status === "requested" || query.status === "accepted";
+  const rows = mine
+    .filter((b) => b.status === query.status)
+    .sort((a, b) => (upcoming ? 1 : -1) * (Date.parse(a.scheduledAt) - Date.parse(b.scheduledAt)));
+
+  const start = (query.page - 1) * query.perPage;
+  const data = rows.slice(start, start + query.perPage).map((b) => ({
+    id: b.id,
+    status: b.status,
+    scheduledAt: b.scheduledAt,
+    hours: b.hours,
+    price: b.price,
+    counterpart: person(query.as === "customer" ? providerOf(b.providerId, "en") : customerOf(b.customerId)),
+    allowedActions: actionsFor(b.status, query.as),
+  }));
+
+  return { data, page: query.page, perPage: query.perPage, total: rows.length, counts };
+}
+
 /* GET /api/v1/bookings/:id
-   200 { booking, allowedActions } · 404 NOT_FOUND · 403 NOT_PARTICIPANT */
-export async function getBooking(id: string, locale: "fr" | "ar" | "en"): Promise<BookingDetail> {
+   200 { booking, as, allowedActions } · 404 NOT_FOUND
+   Someone else's booking also answers 404, not 403: a stranger can't even
+   learn that this booking id exists. */
+export async function getBooking(id: string, locale: Locale): Promise<BookingDetail> {
+  await wait(400);
+  const me = viewer();
   const stored = readStore().find((b) => b.id === id);
-  if (!stored) {
-    await wait(400);
-    throw new ApiError(404, "NOT_FOUND", "Booking not found");
-  }
+  const side = stored ? sideOf(stored, me) : null;
+  if (!stored || !side) throw new ApiError(404, "NOT_FOUND", "Booking not found");
 
-  /* The server joins the cleaner; the fake reads it from the providers fake,
-     in the current language so the city name is translated. */
-  const { providerId, ...rest } = stored;
-  const provider = await getProvider(providerId, locale);
-
-  /* The customer's side of the rules: a booking can be cancelled until the
-     job is done. */
-  const open = stored.status === "requested" || stored.status === "accepted";
-
+  const { providerId, customerId, ...rest } = stored;
   return {
-    booking: {
-      ...rest,
-      provider: {
-        id: provider.id,
-        fullName: provider.fullName,
-        avatarUrl: provider.avatarUrl,
-        city: provider.city,
-      },
-    },
-    allowedActions: open ? ["cancel"] : [],
+    booking: { ...rest, provider: providerOf(providerId, locale), customer: customerOf(customerId) },
+    as: side,
+    allowedActions: actionsFor(stored.status, side),
   };
 }
 
-/* POST /api/v1/bookings/:id/cancel
-   200 { booking: { status: "cancelled" } } · 404 NOT_FOUND · 409 INVALID_TRANSITION */
-export async function cancelBooking(id: string): Promise<void> {
+const NEXT_STATUS: Record<BookingAction, BookingStatus> = {
+  accept: "accepted",
+  decline: "declined",
+  complete: "completed",
+  cancel: "cancelled",
+};
+
+/* POST /api/v1/bookings/:id/accept | decline | complete | cancel
+   200 { booking: { status } } · 404 NOT_FOUND · 409 INVALID_TRANSITION
+   The real server updates "where status = the expected one", so two clicks
+   (or the client cancelling while the cleaner accepts) can't both win. */
+export async function runBookingAction(id: string, action: BookingAction): Promise<{ status: BookingStatus }> {
   await wait(600);
+  const me = viewer();
   const stored = readStore().find((b) => b.id === id);
-  if (!stored) throw new ApiError(404, "NOT_FOUND");
-  if (stored.status !== "requested" && stored.status !== "accepted") {
-    throw new ApiError(409, "INVALID_TRANSITION");
-  }
-  saveToStore({ ...stored, status: "cancelled" });
+  const side = stored ? sideOf(stored, me) : null;
+  if (!stored || !side) throw new ApiError(404, "NOT_FOUND");
+  if (!actionsFor(stored.status, side).includes(action)) throw new ApiError(409, "INVALID_TRANSITION");
+
+  const status = NEXT_STATUS[action];
+  saveToStore({ ...stored, status });
+  return { status };
 }
