@@ -34,13 +34,17 @@ export function AppShell() {
               {t("brand")}
             </Link>
 
+            {/* Each role sees its own links: a cleaner doesn't book, so
+                "Find a cleaner" is for guests and clients only. */}
             <nav className="hidden items-baseline gap-6 text-sm sm:flex">
-              <NavLink to="/cleaners" className={navClass}>
-                {t("nav.findCleaner")}
-              </NavLink>
+              {user?.role !== "provider" && (
+                <NavLink to="/cleaners" className={navClass}>
+                  {t("nav.findCleaner")}
+                </NavLink>
+              )}
               {user && (
                 <NavLink to="/dashboard" className={navClass}>
-                  {t("nav.myBookings")}
+                  {t(user.role === "provider" ? "nav.myJobs" : "nav.myBookings")}
                 </NavLink>
               )}
             </nav>

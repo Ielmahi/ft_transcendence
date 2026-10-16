@@ -430,3 +430,18 @@ function myProfile(userId: string): MyProviderProfile {
   if (!cleaner) throw new ApiError(403, "NOT_PROVIDER");
   return toMine(cleaner);
 }
+
+/* Fake only, for the bookings fake: which cleaner profile an account owns,
+   and a cleaner's public card without the network delay. */
+export function fakeProviderIdOf(userId: string): string | null {
+  return readOwned()[userId]?.id ?? null;
+}
+
+export function fakeCleanerCard(
+  id: string,
+  locale: Locale,
+): { id: string; fullName: string; avatarUrl: string | null; city: string } | null {
+  const cleaner = allCleaners().find((c) => c.id === id);
+  if (!cleaner) return null;
+  return { id: cleaner.id, fullName: cleaner.fullName, avatarUrl: cleaner.avatarUrl ?? null, city: cityName(cleaner.citySlug, locale) };
+}

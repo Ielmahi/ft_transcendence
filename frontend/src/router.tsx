@@ -1,10 +1,12 @@
-import { Route, Routes } from "react-router";
+import { Navigate, Route, Routes } from "react-router";
 import { RequireAuth } from "./components/auth/RequireAuth";
 import { AppShell } from "./layouts/AppShell";
 import { ScrollToTop } from "./layouts/ScrollToTop";
+import { useAuth } from "./lib/auth/AuthProvider";
 import { BookingDetail } from "./pages/BookingDetail";
 import { BookingRequest } from "./pages/BookingRequest";
 import { CleanerProfile } from "./pages/CleanerProfile";
+import { Dashboard } from "./pages/Dashboard";
 import { Landing } from "./pages/Landing";
 import { Login } from "./pages/Login";
 import { NotFound } from "./pages/NotFound";
@@ -30,7 +32,7 @@ export function AppRoutes() {
         <Route path="/register" element={<Register />} />
 
         <Route element={<AppShell />}>
-          <Route path="/" element={<Landing />} />
+          <Route path="/" element={<Home />} />
           <Route path="/cleaners" element={<Search />} />
           <Route path="/cleaners/:id" element={<CleanerProfile />} />
           <Route element={<RequireAuth role="customer" />}>
@@ -40,6 +42,7 @@ export function AppRoutes() {
             <Route path="/onboarding" element={<Onboarding />} />
           </Route>
           <Route element={<RequireAuth />}>
+            <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/bookings/:id" element={<BookingDetail />} />
             <Route path="/settings" element={<Settings />} />
           </Route>
@@ -51,4 +54,12 @@ export function AppRoutes() {
       </Routes>
     </>
   );
+}
+
+/* The landing page sells cleanings to clients. A cleaner's home is their
+   jobs, so a logged-in cleaner goes straight there. */
+function Home() {
+  const { user } = useAuth();
+  if (user?.role === "provider") return <Navigate to="/dashboard" replace />;
+  return <Landing />;
 }

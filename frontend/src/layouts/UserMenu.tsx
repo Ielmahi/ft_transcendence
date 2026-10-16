@@ -7,8 +7,8 @@ import { useToast } from "../components/ui/Toast";
 import type { User } from "../lib/api/auth";
 import { useAuth } from "../lib/auth/AuthProvider";
 
-/* The avatar in the header, opening a small panel: who you are, settings,
-   log out.
+/* The avatar in the header, opening a small panel: who you are, bookings
+   or jobs, settings, log out.
    A "disclosure" (a button that shows/hides a panel, aria-expanded), not an
    ARIA menu: a real menu promises arrow-key navigation, a disclosure doesn't. */
 export function UserMenu({ user }: { user: User }) {
@@ -70,6 +70,14 @@ export function UserMenu({ user }: { user: User }) {
             <p className="truncate text-sm text-muted">{user.email}</p>
           </div>
           <div className="my-1 border-t border-line" />
+          {/* Also here because the header links are hidden on phones. */}
+          <Link
+            to="/dashboard"
+            onClick={() => setOpen(false)}
+            className="block rounded-field px-3 py-2 text-sm hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            {t(user.role === "provider" ? "nav.myJobs" : "nav.myBookings")}
+          </Link>
           <Link
             to="/settings"
             onClick={() => setOpen(false)}
