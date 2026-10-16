@@ -6,7 +6,8 @@
     "login": "Log in",
     "signup": "Sign up",
     "logout": "Log out",
-    "account": "Your account"
+    "account": "Your account",
+    "settings": "Settings"
   },
   "auth": {
     "panel": {
@@ -301,6 +302,35 @@
       "message": "This booking doesn't exist, or it isn't yours."
     }
   },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Your photo, your details and the language of the app.",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "discard": "Discard",
+    "failed": "Couldn't save. Check your connection and try again.",
+    "photo": {
+      "title": "Photo",
+      "text": "Shown on your profile and next to your messages.",
+      "change": "Change photo",
+      "uploading": "Uploading…",
+      "hint": "JPG, PNG or WebP, up to {{max}} MB.",
+      "saved": "Photo updated."
+    },
+    "profile": {
+      "title": "Your details",
+      "fullName": "Full name",
+      "phone": "Phone (optional)",
+      "phoneHint": "A Moroccan number. Never shown on your public profile.",
+      "emailHint": "Your login email. It can't be changed here.",
+      "saved": "Your details are saved."
+    },
+    "language": {
+      "title": "Language",
+      "text": "Saved on your account: the app opens in this language on every device.",
+      "failed": "The language changed here, but couldn't be saved on your account."
+    }
+  },
   "errors": {
     "REQUIRED": "This field is required.",
     "ADDRESS_TOO_SHORT": "At least {{min}} characters.",
@@ -315,6 +345,11 @@
     "PASSWORD_TOO_LONG": "At most {{max}} characters.",
     "PASSWORD_TOO_COMMON": "This password is too common. Choose another one.",
     "EMAIL_ALREADY_IN_USE": "An account already uses this email.",
-    "INVALID_FIELD": "Check this field."
+    "INVALID_FIELD": "Check this field.",
+    "TOO_LONG": "At most {{max}} characters.",
+    "PHONE_INVALID": "Enter a Moroccan number, e.g. 06 12 34 56 78.",
+    "BAD_TYPE": "Use a JPG, PNG or WebP image.",
+    "FILE_TOO_LARGE": "The image is larger than {{max}} MB.",
+    "UNKNOWN_FIELD": "This field can't be changed here."
   }
 }

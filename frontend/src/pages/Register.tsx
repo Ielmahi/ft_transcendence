@@ -7,8 +7,9 @@ import { Icon, type IconName } from "../components/ui/Icon";
 import { Input } from "../components/ui/Input";
 import { PasswordInput } from "../components/ui/PasswordInput";
 import { useToast } from "../components/ui/Toast";
-import { PASSWORD_MAX, PASSWORD_MIN, type Role } from "../lib/api/auth";
+import { PASSWORD_MAX, PASSWORD_MIN, type Locale, type Role } from "../lib/api/auth";
 import { ApiError } from "../lib/api/errors";
+import i18n from "../i18n";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { safeNext } from "../lib/auth/safeNext";
 
@@ -29,7 +30,7 @@ function initialRole(value: string | null): Role {
 }
 
 export function Register() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const auth = useAuth();
   const toast = useToast();
   const [params] = useSearchParams();
@@ -80,8 +81,17 @@ export function Register() {
     setFormError(null);
     try {
       /* The password is sent exactly as typed: never trimmed or changed. */
-      const user = await auth.register({ role, fullName: fullName.trim(), email: email.trim(), password });
-      toast(t("auth.register.welcome", { name: user.fullName }), "success");
+      /* The language the page is in becomes the account's language. */
+      const user = await auth.register({
+        role,
+        fullName: fullName.trim(),
+        email: email.trim(),
+        password,
+        locale: i18n.language as Locale,
+      });
+      /* i18n.t, not t: login may have just switched to the account's
+         language, and t still speaks the old one. */
+      toast(i18n.t("auth.register.welcome", { name: user.fullName }), "success");
     } catch (error) {
       /* Iman's contract: INVALID_REGISTRATION with one detail per field,
          translated from its code. */

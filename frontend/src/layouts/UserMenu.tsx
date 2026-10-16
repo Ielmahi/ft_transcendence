@@ -1,13 +1,14 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Avatar } from "../components/ui/Avatar";
 import { Icon } from "../components/ui/Icon";
 import { useToast } from "../components/ui/Toast";
 import type { User } from "../lib/api/auth";
 import { useAuth } from "../lib/auth/AuthProvider";
 
-/* The avatar in the header, opening a small panel: who you are, log out.
+/* The avatar in the header, opening a small panel: who you are, settings,
+   log out.
    A "disclosure" (a button that shows/hides a panel, aria-expanded), not an
    ARIA menu: a real menu promises arrow-key navigation, a disclosure doesn't. */
 export function UserMenu({ user }: { user: User }) {
@@ -52,7 +53,7 @@ export function UserMenu({ user }: { user: User }) {
         onClick={() => setOpen((o) => !o)}
         className="flex items-center gap-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
       >
-        <Avatar name={user.fullName} size="sm" />
+        <Avatar name={user.fullName} src={user.avatarUrl} size="sm" />
         <Icon name="chevronDown" className={`h-4 w-4 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
         <span className="sr-only">{t("nav.account")}</span>
       </button>
@@ -69,6 +70,13 @@ export function UserMenu({ user }: { user: User }) {
             <p className="truncate text-sm text-muted">{user.email}</p>
           </div>
           <div className="my-1 border-t border-line" />
+          <Link
+            to="/settings"
+            onClick={() => setOpen(false)}
+            className="block rounded-field px-3 py-2 text-sm hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            {t("nav.settings")}
+          </Link>
           <button
             type="button"
             onClick={onLogout}
