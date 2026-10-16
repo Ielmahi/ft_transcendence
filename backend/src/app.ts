@@ -13,6 +13,7 @@ import { identifyChatUser, selectChatProtocol } from "./modules/chat/auth.ts";
 import { createChatRooms } from "./modules/chat/rooms.ts";
 import { authRoutes } from "./modules/auth/routes.ts";
 import { bookingRoutes } from "./modules/bookings/routes.ts";
+import { userRoutes } from "./modules/users/routes.ts";
 import { reviewRoutes } from "./modules/reviews/routes.ts";
 import { notificationRoutes } from "./modules/notifications/routes.ts";
 import { cityRoutes } from "./modules/cities/routes.ts";
@@ -78,6 +79,7 @@ export async function buildApp(): Promise<FastifyInstance> {
 
     // Modules register here:
     await api.register(authRoutes,     { prefix: "/auth" });
+    await api.register(userRoutes, { prefix: "/users" });
     await api.register(bookingRoutes,  { prefix: "/bookings", service: bookings });
     await api.register(reviewRoutes);
     await api.register(notificationRoutes, { prefix: "/notifications" });
@@ -90,3 +92,4 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   return app;
 }
+

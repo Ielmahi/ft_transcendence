@@ -5,6 +5,7 @@ export async function createAccessToken(userId: string):Promise<string>{
     if(!secret || secret ==="change_me"){
         throw new Error("JWT_ACCESS_SECRET must be configured.");
     }
+    //converts secret string into bytes so the jose library can use it to sign  JWT.
     const key = new TextEncoder().encode(secret);
 
     if(key.byteLength < 32){
