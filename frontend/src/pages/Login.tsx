@@ -30,7 +30,8 @@ export function Login() {
   const [formError, setFormError] = useState<string | null>(null);
 
   /* Already logged in (or just did): go where the user was heading. */
-  if (auth.status === "user") return <Navigate to={next} replace />;
+  /* A cleaner who never finished onboarding finishes it first. */
+  if (auth.status === "user") return <Navigate to={auth.needsOnboarding ? "/onboarding" : next} replace />;
 
   function validate(): Errors {
     const errors: Errors = {};

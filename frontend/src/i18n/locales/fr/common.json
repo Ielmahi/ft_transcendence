@@ -41,8 +41,14 @@
       "provider": "Professionnelle"
     },
     "wrongRole": {
-      "title": "Cette page est réservée aux clients",
-      "customer": "Vous utilisez un compte professionnelle. Seuls les clients peuvent réserver un ménage."
+      "customer": {
+        "title": "Cette page est réservée aux clients",
+        "message": "Vous utilisez un compte professionnelle. Seuls les clients peuvent réserver un ménage."
+      },
+      "provider": {
+        "title": "Cette page est réservée aux professionnelles",
+        "message": "Vous utilisez un compte client. Cette page sert à créer un profil de professionnelle."
+      }
     },
     "register": {
       "title": "Créer votre compte",
@@ -83,7 +89,8 @@
     "reviews_one": "{{count}} avis",
     "reviews_other": "{{count}} avis",
     "ratingOutOfFive": "{{value}} sur 5",
-    "close": "Fermer"
+    "close": "Fermer",
+    "new": "Nouveau"
   },
   "landing": {
     "subtitle": "De vrais avis, des tarifs horaires clairs, des professionnels près de chez vous. Réservez en une minute.",
@@ -302,6 +309,27 @@
       "message": "Cette réservation n'existe pas ou ne vous appartient pas."
     }
   },
+  "provider": {
+    "city": "Ville",
+    "cityPlaceholder": "Choisissez votre ville",
+    "rate": "Tarif horaire (MAD)",
+    "rateHint": "Ce que les clients paient par heure, entre {{min}} et {{max}} MAD.",
+    "bio": "À propos de vous (facultatif)",
+    "bioPlaceholder": "Ce que vous faites, votre expérience, ce que les clients apprécient…",
+    "bioHint": "{{count}}/{{max}}"
+  },
+  "onboarding": {
+    "step": "Dernière étape",
+    "title": "Créez votre profil de professionnelle",
+    "subtitle": "Les clients vous trouvent par ville et par prix. Ça prend une minute.",
+    "submit": "Publier mon profil",
+    "sending": "Publication…",
+    "later": "Vous pourrez tout modifier plus tard dans les Paramètres.",
+    "preview": "Ce que les clients verront",
+    "previewCity": "Votre ville",
+    "live": "Votre profil est en ligne. Les clients peuvent vous trouver.",
+    "failed": "Publication impossible. Vérifiez votre connexion et réessayez."
+  },
   "settings": {
     "title": "Paramètres",
     "subtitle": "Votre photo, vos informations et la langue de l'application.",
@@ -324,6 +352,18 @@
       "phoneHint": "Un numéro marocain. Jamais affiché sur votre profil public.",
       "emailHint": "L'e-mail de connexion. Il ne se modifie pas ici.",
       "saved": "Vos informations sont enregistrées."
+    },
+    "cleaner": {
+      "title": "Profil de professionnelle",
+      "text": "Ce que voient les clients quand ils cherchent.",
+      "missing": "Votre profil de professionnelle n'est pas encore créé. Les clients ne peuvent pas vous trouver avant.",
+      "setUp": "Créer mon profil",
+      "available": "Disponible pour de nouvelles réservations",
+      "availableOn": "Les clients peuvent vous réserver.",
+      "availableOff": "Vous restez visible, mais les clients ne peuvent pas vous réserver.",
+      "rateHint": "Un nouveau tarif ne s'applique qu'aux nouvelles réservations. Les autres gardent leur prix.",
+      "viewPublic": "Voir mon profil public",
+      "saved": "Votre profil de professionnelle est enregistré."
     },
     "language": {
       "title": "Langue",
@@ -350,6 +390,7 @@
     "PHONE_INVALID": "Saisissez un numéro marocain, par ex. 06 12 34 56 78.",
     "BAD_TYPE": "Utilisez une image JPG, PNG ou WebP.",
     "FILE_TOO_LARGE": "L'image dépasse {{max}} Mo.",
-    "UNKNOWN_FIELD": "Ce champ ne se modifie pas ici."
+    "UNKNOWN_FIELD": "Ce champ ne se modifie pas ici.",
+    "RATE_OUT_OF_RANGE": "Entre {{min}} et {{max}} MAD."
   }
 }

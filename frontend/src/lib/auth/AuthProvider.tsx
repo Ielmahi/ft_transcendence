@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import i18n from "../../i18n";
 import * as api from "../api/auth";
+import { getMyProvider, type MyProviderProfile } from "../api/providers";
 import { setAccessToken } from "../api/token";
 
 /* Who is logged in, for the whole app. One provider near the root holds it;
@@ -9,7 +10,10 @@ import { setAccessToken } from "../api/token";
    Three states, not two: on start we don't know yet ("loading"). Treating
    that moment as "guest" would bounce a logged-in user to /login on every F5. */
 
-type AuthState = { status: "loading" } | { status: "guest" } | { status: "user"; user: api.User };
+type AuthState =
+  | { status: "loading" }
+  | { status: "guest" }
+  | { status: "user"; user: api.User; providerProfile: MyProviderProfile | null };
 
 type AuthContextValue = {
   status: AuthState["status"];
@@ -20,6 +24,12 @@ type AuthContextValue = {
   /* After the server saved a change (Settings), puts it in the session so
      the header and every page show it at once. */
   updateUser: (changes: Partial<api.User>) => void;
+  /* A cleaner account's profile (city, rate, bio), null for clients and for
+     a cleaner who hasn't finished onboarding. */
+  providerProfile: MyProviderProfile | null;
+  setProviderProfile: (profile: MyProviderProfile) => void;
+  /* A cleaner account without a profile yet: sent to /onboarding. */
+  needsOnboarding: boolean;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -41,7 +51,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
      object after every language change, which would re-run the start-up
      effect below and switch the language back. */
   const startSession = useCallback(async (user: api.User) => {
-    setState({ status: "user", user });
+    const providerProfile = user.role === "provider" ? await loadProviderProfile() : null;
+    setState({ status: "user", user, providerProfile });
     if (user.locale !== i18n.language) await i18n.changeLanguage(user.locale);
   }, []);
 
@@ -100,6 +111,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setState((current) => (current.status === "user" ? { ...current, user: { ...current.user, ...changes } } : current));
   }, []);
 
+  const setProviderProfile = useCallback((providerProfile: MyProviderProfile) => {
+    setState((current) => (current.status === "user" ? { ...current, providerProfile } : current));
+  }, []);
+
   /* useMemo: the object only changes when the state does, so components
      reading the context don't re-render for nothing. */
   const value = useMemo<AuthContextValue>(
@@ -110,9 +125,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       register,
       logout,
       updateUser,
+      providerProfile: state.status === "user" ? state.providerProfile : null,
+      setProviderProfile,
+      needsOnboarding: state.status === "user" && state.user.role === "provider" && !state.providerProfile,
     }),
-    [state, login, register, logout, updateUser],
+    [state, login, register, logout, updateUser, setProviderProfile],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+/* Loaded before the session counts as started, so no page ever sees a
+   cleaner "without a profile" for a split second and redirects for nothing.
+   403 NOT_PROVIDER means onboarding isn't done. */
+async function loadProviderProfile(): Promise<MyProviderProfile | null> {
+  try {
+    return (await getMyProvider()).providerProfile;
+  } catch {
+    return null;
+  }
 }

@@ -1,7 +1,18 @@
 import { useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
+import {
+  ProviderFields,
+  errorsFromDetails,
+  toApi,
+  validateProvider,
+  valuesFrom,
+  type ProviderErrors,
+  type ProviderField,
+  type ProviderValues,
+} from "../components/provider/ProviderFields";
 import { Avatar } from "../components/ui/Avatar";
-import { Button } from "../components/ui/Button";
+import { Button, buttonClasses } from "../components/ui/Button";
 import { Container } from "../components/ui/Container";
 import { Icon } from "../components/ui/Icon";
 import { Input } from "../components/ui/Input";
@@ -9,6 +20,7 @@ import { useToast } from "../components/ui/Toast";
 import { LOCALES, type Locale } from "../i18n";
 import type { User } from "../lib/api/auth";
 import { ApiError } from "../lib/api/errors";
+import { updateMyProvider, type MyProviderProfile, type ProviderPatch } from "../lib/api/providers";
 import {
   AVATAR_MAX_MB,
   AVATAR_TYPES,
@@ -21,10 +33,11 @@ import {
 } from "../lib/api/users";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { useChangeLanguage } from "../lib/hooks/useChangeLanguage";
+import { useCities } from "../lib/hooks/useCities";
 
-/* /settings: edit your own account. Three independent sections, each saved
-   on its own, so a failed photo upload never loses a name being typed.
-   The cleaner part (city, rate, bio, available) comes with onboarding. */
+/* /settings: edit your own account. Independent sections, each saved on its
+   own, so a failed photo upload never loses a name being typed. Cleaner
+   accounts get one more: their public profile (city, rate, bio, available). */
 export function Settings() {
   const { t } = useTranslation();
   const { user } = useAuth();
@@ -43,6 +56,7 @@ export function Settings() {
           {/* key: if the saved user changes elsewhere, the form starts again
               from the new values instead of keeping old ones. */}
           <ProfileSection key={`${user.fullName}|${user.phone}`} user={user} />
+          {user.role === "provider" && <CleanerSection />}
           <LanguageSection />
         </div>
       </div>
@@ -274,6 +288,154 @@ function ProfileSection({ user }: { user: User }) {
               {t("settings.discard")}
             </Button>
           )}
+        </div>
+      </form>
+    </Section>
+  );
+}
+
+/* ---------------- cleaner profile ---------------- */
+
+function CleanerSection() {
+  const { t } = useTranslation();
+  const { providerProfile } = useAuth();
+
+  /* A cleaner who skipped onboarding has nothing to edit yet. */
+  if (!providerProfile) {
+    return (
+      <Section title={t("settings.cleaner.title")} text={t("settings.cleaner.missing")}>
+        <Link to="/onboarding" className={buttonClasses({ size: "sm" })}>
+          {t("settings.cleaner.setUp")}
+        </Link>
+      </Section>
+    );
+  }
+
+  /* key: after a save, the form starts again from what the server returned. */
+  return <CleanerForm key={JSON.stringify(providerProfile)} profile={providerProfile} />;
+}
+
+function CleanerForm({ profile }: { profile: MyProviderProfile }) {
+  const { t } = useTranslation();
+  const { setProviderProfile } = useAuth();
+  const toast = useToast();
+  const cities = useCities();
+
+  const [values, setValues] = useState<ProviderValues>(() => valuesFrom(profile));
+  const [available, setAvailable] = useState(profile.isAvailable);
+  const [submitted, setSubmitted] = useState(false);
+  const [serverErrors, setServerErrors] = useState<ProviderErrors>({});
+  const [formError, setFormError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  /* Only what changed is sent, like the details above. */
+  const next = toApi(values);
+  const patch: ProviderPatch = {};
+  if (next.cityId !== profile.cityId) patch.cityId = next.cityId;
+  if (next.hourlyRate !== profile.hourlyRate) patch.hourlyRate = next.hourlyRate;
+  if (next.bio !== profile.bio) patch.bio = next.bio;
+  if (available !== profile.isAvailable) patch.isAvailable = available;
+  const dirty = Object.keys(patch).length > 0;
+
+  const errors: ProviderErrors = submitted ? { ...serverErrors, ...validateProvider(values, t) } : serverErrors;
+
+  function onChange(field: ProviderField, value: string) {
+    setValues((current) => ({ ...current, [field]: value }));
+    setServerErrors((current) => ({ ...current, [field]: undefined }));
+    setFormError(null);
+  }
+
+  function discard() {
+    setValues(valuesFrom(profile));
+    setAvailable(profile.isAvailable);
+    setSubmitted(false);
+    setServerErrors({});
+    setFormError(null);
+  }
+
+  async function onSubmit(event: FormEvent) {
+    event.preventDefault();
+    setSubmitted(true);
+    if (Object.keys(validateProvider(values, t)).length > 0 || !dirty) return;
+
+    setSaving(true);
+    setFormError(null);
+    try {
+      const { providerProfile: saved } = await updateMyProvider(patch);
+      setProviderProfile(saved);
+      toast(t("settings.cleaner.saved"), "success");
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "VALIDATION_FAILED") {
+        setServerErrors(errorsFromDetails(error.details, t));
+      } else {
+        setFormError(t("settings.failed"));
+      }
+      setSaving(false);
+    }
+  }
+
+  return (
+    <Section title={t("settings.cleaner.title")} text={t("settings.cleaner.text")}>
+      <form noValidate onSubmit={onSubmit} className="space-y-5">
+        {/* A real checkbox with role="switch": screen readers say "on/off",
+            Space toggles it. The track and knob are drawn from its state. */}
+        <label className="flex cursor-pointer items-start justify-between gap-4 rounded-card border border-line p-4">
+          <span>
+            <span className="block font-medium">{t("settings.cleaner.available")}</span>
+            <span className="mt-0.5 block text-sm text-muted">
+              {available ? t("settings.cleaner.availableOn") : t("settings.cleaner.availableOff")}
+            </span>
+          </span>
+          <input
+            type="checkbox"
+            role="switch"
+            checked={available}
+            onChange={(e) => {
+              setAvailable(e.target.checked);
+              setFormError(null);
+            }}
+            className="peer sr-only"
+          />
+          <span
+            aria-hidden="true"
+            className={[
+              "relative mt-0.5 h-6 w-11 shrink-0 rounded-full bg-line transition-colors",
+              "peer-checked:bg-brand-600 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500",
+              "after:absolute after:start-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform",
+              "peer-checked:after:translate-x-5 rtl:peer-checked:after:-translate-x-5",
+            ].join(" ")}
+          />
+        </label>
+
+        <ProviderFields
+          values={values}
+          errors={errors}
+          cities={cities}
+          onChange={onChange}
+          rateHint={t("settings.cleaner.rateHint")}
+        />
+
+        {formError && (
+          <p role="alert" className="rounded-field border border-danger/30 bg-danger/5 px-4 py-3 text-sm text-danger">
+            {formError}
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center gap-3">
+          <Button type="submit" disabled={!dirty || saving}>
+            {saving ? t("settings.saving") : t("settings.save")}
+          </Button>
+          {dirty && !saving && (
+            <Button type="button" variant="ghost" onClick={discard}>
+              {t("settings.discard")}
+            </Button>
+          )}
+          <Link
+            to={`/cleaners/${profile.id}`}
+            className="ms-auto text-sm font-medium text-brand-600 hover:text-brand-700"
+          >
+            {t("settings.cleaner.viewPublic")}
+          </Link>
         </div>
       </form>
     </Section>

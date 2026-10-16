@@ -43,8 +43,8 @@ export function RequireAuth({ role }: { role?: Role }) {
       <Container className="py-20">
         <EmptyState
           icon="user"
-          title={t("auth.wrongRole.title")}
-          message={t(`auth.wrongRole.${role}`)}
+          title={t(`auth.wrongRole.${role}.title`)}
+          message={t(`auth.wrongRole.${role}.message`)}
           action={
             <Link to="/" className={buttonClasses({ variant: "secondary", size: "sm" })}>
               {t("notFound.back")}
