@@ -21,6 +21,7 @@ import { BookingService } from "./modules/bookings/service.ts";
 import { createNotificationConnections } from "./modules/notifications/connections.ts";
 import { notificationWebsocketRoutes } from "./modules/notifications/websocket.ts";
 import { selectNotificationProtocol } from "./modules/notifications/auth.ts";
+import { createPresence } from "./lib/ws/presence.ts";
 const UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
 
 export async function buildApp(): Promise<FastifyInstance> {
@@ -43,13 +44,17 @@ export async function buildApp(): Promise<FastifyInstance> {
     }
   });
 
+  const presence = createPresence();
+  app.decorate("isUserOnline", presence.isUserOnline);
+  app.addHook("onClose", async () => { presence.close(); });
+
   const notificationConnections = createNotificationConnections(error => {
     app.log.error({ err: error }, "Failed to verify notification recipient");
   });
   const bookings = new BookingService(notificationConnections.publish, error => {
     app.log.error({ err: error }, "Failed to deliver saved notification");
   });
-  await app.register(notificationWebsocketRoutes, { prefix: "/ws/notifications", connections: notificationConnections });
+  await app.register(notificationWebsocketRoutes, { prefix: "/ws/notifications", connections: notificationConnections, presence });
 
   // This authentication hook applies to chat HTTP and WebSocket routes only.
   await app.register(async (chat) => {
@@ -59,7 +64,7 @@ export async function buildApp(): Promise<FastifyInstance> {
     chat.decorateRequest("user");
     chat.addHook("onRequest", identifyChatUser);
     await chat.register(chatRoutes, { prefix: "/api/v1/chat", rooms });
-    await chat.register(chatWebsocketRoutes, { prefix: "/ws/chat", rooms });
+    await chat.register(chatWebsocketRoutes, { prefix: "/ws/chat", rooms, presence });
   });
 
   // Outside /api/v1: it must answer even when the application is broken.

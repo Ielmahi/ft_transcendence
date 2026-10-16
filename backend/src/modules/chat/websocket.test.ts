@@ -5,6 +5,7 @@ import WebSocket from "ws";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { chatWebsocketRoutes } from "./websocket.ts";
 import { createChatRooms, type ChatRooms } from "./rooms.ts";
+import { createPresence, type Presence } from "../../lib/ws/presence.ts";
 
 const queries = vi.hoisted(() => ({ findBooking: vi.fn() }));
 
@@ -18,6 +19,7 @@ describe("booking chat WebSocket access", () => {
   let expiresAt: number;
   let sockets: WebSocket[];
   let rooms: ChatRooms;
+  let presence: Presence;
   const bookingId = "11111111-1111-4111-8111-111111111111";
   const customerId = "22222222-2222-4222-8222-222222222222";
   const cleanerId = "33333333-3333-4333-8333-333333333333";
@@ -31,6 +33,7 @@ describe("booking chat WebSocket access", () => {
     expiresAt = Date.now() + 15 * 60 * 1000;
     sockets = [];
     rooms = createChatRooms();
+    presence = createPresence();
     queries.findBooking.mockResolvedValue({
       customerId, providerId: providerProfileId, provider: { userId: cleanerId }
     });
@@ -42,13 +45,14 @@ describe("booking chat WebSocket access", () => {
       request.setDecorator("user", authenticatedUserId ? { id: authenticatedUserId, expiresAt } : null);
     });
     await app.register(websocket);
-    await app.register(chatWebsocketRoutes, { prefix: "/ws/chat", rooms });
+    await app.register(chatWebsocketRoutes, { prefix: "/ws/chat", rooms, presence });
     await app.ready();
   });
 
   afterEach(async () => {
     for (const socket of sockets) socket.terminate();
     await app.close();
+    presence.close();
   });
 
   it.each([customerId, cleanerId])("allows participant %s and confirms the booking", async userId => {
