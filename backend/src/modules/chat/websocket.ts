@@ -4,10 +4,11 @@ import { checkBookingAccess } from "./service.ts";
 import type { ChatRooms } from "./rooms.ts";
 import type { ChatUser } from "./auth.ts";
 import { closeSocketOnExpiry } from "./expiry.ts";
+import type { Presence } from "../../lib/ws/presence.ts";
 
 const bookingParamsSchema = z.strictObject({ bookingId: z.uuid() });
 
-export async function chatWebsocketRoutes(app: FastifyInstance, options: { rooms: ChatRooms }) {
+export async function chatWebsocketRoutes(app: FastifyInstance, options: { rooms: ChatRooms; presence: Presence }) {
   app.get<{ Params: { bookingId: string } }>("/bookings/:bookingId", {
     websocket: true,
     // These checks run before the HTTP connection is upgraded to a WebSocket.
@@ -64,6 +65,7 @@ export async function chatWebsocketRoutes(app: FastifyInstance, options: { rooms
       options.rooms.removeConnection(bookingId, socket);
     });
     if (socket.readyState !== socket.OPEN) return;
+    options.presence.trackConnection(socket, user);
 
     // Sending still goes through the validated, booking-scoped HTTP endpoint.
     socket.on("message", () => {
