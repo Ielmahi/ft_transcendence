@@ -58,7 +58,7 @@ services:
     command: ["npm", "run", "migrate"]
     volumes:
       # Mounted, so a new migration needs no image rebuild.
-      - ./backend/prisma:/repo/backend/prisma:ro
+      - ./backend/prisma:/repo/backend/prisma:rw
     depends_on:
       postgres:
         condition: service_healthy
@@ -69,6 +69,8 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:3000"
     environment:
       NODE_ENV:           ${NODE_ENV}
       PORT:               3000
@@ -77,6 +79,8 @@ services:
       VAULT_TOKEN:        ${VAULT_TOKEN:?set it in .env - copy .env.example}
       JWT_ACCESS_SECRET:  ${JWT_ACCESS_SECRET:?set it in .env - copy .env.example}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set it in .env - copy .env.example}
+      ACCESS_TOKEN_TTL:  ${ACCESS_TOKEN_TTL:-15m}
+      REFRESH_TOKEN_TTL: ${REFRESH_TOKEN_TTL:-30d}
       RESEND_API_KEY:     ${RESEND_API_KEY}
       MAIL_FROM:          ${MAIL_FROM}
       PUBLIC_URL:         ${PUBLIC_URL}

@@ -12,6 +12,7 @@ import { chatWebsocketRoutes } from "./modules/chat/websocket.ts";
 import { identifyChatUser, selectChatProtocol } from "./modules/chat/auth.ts";
 import { authRoutes } from "./modules/auth/routes.ts";
 import { bookingRoutes } from "./modules/bookings/routes.ts";
+import { userRoutes } from "./modules/users/routes.ts";
 const UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
 
 export async function buildApp(): Promise<FastifyInstance> {
@@ -49,6 +50,7 @@ export async function buildApp(): Promise<FastifyInstance> {
     // Modules register here:
     await api.register(authRoutes,     { prefix: "/auth" });
     await api.register(bookingRoutes,  { prefix: "/bookings" });
+    await api.register(userRoutes, { prefix: "/users" });
   }, { prefix: "/api/v1" });
 
   app.setNotFoundHandler((req, reply) =>
@@ -56,3 +58,4 @@ export async function buildApp(): Promise<FastifyInstance> {
 
   return app;
 }
+
