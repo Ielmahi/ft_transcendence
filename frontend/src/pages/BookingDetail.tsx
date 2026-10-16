@@ -11,10 +11,12 @@ import { Reveal } from "../components/ui/Reveal";
 import { Skeleton } from "../components/ui/Skeleton";
 import { StatusPill } from "../components/ui/StatusPill";
 import { useToast } from "../components/ui/Toast";
+import type { Role } from "../lib/api/auth";
 import {
-  cancelBooking,
   getBooking,
+  runBookingAction,
   type Booking,
+  type BookingAction,
   type BookingDetail as Detail,
   type BookingStatus,
 } from "../lib/api/bookings";
@@ -103,9 +105,10 @@ export function BookingDetail() {
     );
   }
 
-  const { booking, allowedActions } = state.detail;
-  const name = booking.provider.fullName;
-  const justSent = arrivedFromForm(location.state) && booking.status === "requested";
+  /* The same page for both sides: each sees the other person. */
+  const { booking, as, allowedActions } = state.detail;
+  const name = as === "customer" ? booking.provider.fullName : booking.customer.fullName;
+  const justSent = as === "customer" && arrivedFromForm(location.state) && booking.status === "requested";
 
   return (
     <Container className="py-10">
@@ -129,7 +132,7 @@ export function BookingDetail() {
       <Reveal>
         <div className="flex flex-wrap items-center gap-3">
           <h1 dir="auto" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-            {t("bookingDetail.title", { name })}
+            {t(as === "customer" ? "bookingDetail.title" : "bookingDetail.titleProvider", { name })}
           </h1>
           <StatusPill status={booking.status} />
         </div>
@@ -147,7 +150,7 @@ export function BookingDetail() {
             <section className="rounded-card border border-line bg-surface p-6">
               <h2 className="text-sm font-semibold">{t("bookingDetail.progress")}</h2>
               <div className="mt-6">
-                <Progress booking={booking} />
+                <Progress booking={booking} as={as} name={name} />
               </div>
             </section>
           </Reveal>
@@ -161,8 +164,9 @@ export function BookingDetail() {
           <Reveal delay={0.1}>
             <Actions
               booking={booking}
-              canCancel={allowedActions.includes("cancel")}
-              /* Re-read the booking quietly: no skeleton flash after a cancel. */
+              as={as}
+              allowedActions={allowedActions}
+              /* Re-read the booking quietly: no skeleton flash after an action. */
               onChanged={() =>
                 getBooking(id, locale).then((detail) => setState({ status: "done", detail }))
               }
@@ -188,30 +192,40 @@ const CURRENT_STEP: Partial<Record<BookingStatus, number>> = {
   completed: 3,
 };
 
-function Progress({ booking }: { booking: Booking }) {
+function Progress({ booking, as, name }: { booking: Booking; as: Role; name: string }) {
   const { t, i18n } = useTranslation();
-  const name = booking.provider.fullName;
   const current = CURRENT_STEP[booking.status];
+  /* The steps are worded for the reader: "Request sent" for the client,
+     "Request received" for the cleaner. */
+  const steps = as === "customer" ? "bookingDetail.steps" : "bookingDetail.stepsProvider";
 
   /* Declined and cancelled leave the normal path: no timeline, just what
      happened and the way forward. */
   if (current === undefined) {
     return (
       <div className="rounded-field bg-sand p-4">
-        <p className="font-medium">{t(`bookingDetail.closed.${booking.status}`, { name })}</p>
-        <p className="mt-1 text-sm text-muted">{t("bookingDetail.closed.message")}</p>
-        <Link to="/cleaners" className={`mt-4 ${buttonClasses({ size: "sm" })}`}>
-          {t("bookingDetail.findAnother")}
-        </Link>
+        <p className="font-medium">{t(`bookingDetail.closed.${as}.${booking.status}`, { name })}</p>
+        {as === "customer" ? (
+          <>
+            <p className="mt-1 text-sm text-muted">{t("bookingDetail.closed.message")}</p>
+            <Link to="/cleaners" className={`mt-4 ${buttonClasses({ size: "sm" })}`}>
+              {t("bookingDetail.findAnother")}
+            </Link>
+          </>
+        ) : (
+          <Link to="/dashboard" className={`mt-4 ${buttonClasses({ size: "sm", variant: "secondary" })}`}>
+            {t("bookingDetail.backToJobs")}
+          </Link>
+        )}
       </div>
     );
   }
 
   const texts: Record<Step, string> = {
     sent: formatDateTime(booking.createdAt, i18n.language),
-    response: t("bookingDetail.steps.responseText", { name }),
+    response: t(`${steps}.responseText`, { name }),
     cleaning: formatDateTime(booking.scheduledAt, i18n.language),
-    pay: t("bookingDetail.steps.payText", { name }),
+    pay: t(`${steps}.payText`, { name }),
   };
 
   return (
@@ -239,7 +253,7 @@ function Progress({ booking }: { booking: Booking }) {
             <StepDot state={stepState} />
             <div className="pt-1">
               <p className={stepState === "upcoming" ? "font-medium text-muted" : "font-medium"}>
-                {t(`bookingDetail.steps.${step}`, { name })}
+                {t(`${steps}.${step}`, { name })}
                 <span className="sr-only"> — {t(`bookingDetail.stepState.${stepState}`)}</span>
               </p>
               <p className="mt-1 text-sm text-muted">{texts[step]}</p>
@@ -312,99 +326,133 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/* ---------- the cleaner and what the user can do ---------- */
+/* ---------- the other person and what the user can do ---------- */
+
+/* Actions that can't be undone ask first; accepting doesn't. */
+const NEEDS_CONFIRM: BookingAction[] = ["decline", "complete", "cancel"];
+
+/* The order buttons appear in, main action first. */
+const ACTION_ORDER: BookingAction[] = ["accept", "complete", "decline", "cancel"];
 
 function Actions({
   booking,
-  canCancel,
+  as,
+  allowedActions,
   onChanged,
 }: {
   booking: Booking;
-  canCancel: boolean;
+  as: Role;
+  allowedActions: BookingAction[];
   onChanged: () => void;
 }) {
   const { t } = useTranslation();
   const toast = useToast();
   const hintId = useId();
-  const [confirming, setConfirming] = useState(false);
-  const [cancelling, setCancelling] = useState(false);
-  const name = booking.provider.fullName;
-  const waiting = booking.status === "requested";
+  const [confirming, setConfirming] = useState<BookingAction | null>(null);
+  const [running, setRunning] = useState<BookingAction | null>(null);
 
-  async function cancel() {
-    setCancelling(true);
+  const other = as === "customer" ? booking.provider : booking.customer;
+  const name = other.fullName;
+  const open = booking.status === "requested" || booking.status === "accepted";
+  const actions = ACTION_ORDER.filter((a) => allowedActions.includes(a));
+
+  async function run(action: BookingAction) {
+    setRunning(action);
     try {
-      await cancelBooking(booking.id);
-      setConfirming(false);
-      toast(t("bookingDetail.cancel.done"), "success");
+      await runBookingAction(booking.id, action);
+      setConfirming(null);
+      toast(t(`bookingDetail.actions.${action}.done`), "success");
       onChanged();
     } catch {
-      toast(t("bookingDetail.cancel.failed"), "error");
+      toast(t("bookingDetail.actions.failed"), "error");
     } finally {
-      setCancelling(false);
+      setRunning(null);
     }
   }
 
   return (
     <div className="rounded-card border border-line bg-surface p-6 shadow-xl shadow-brand-500/5">
-      <p className="text-xs font-medium uppercase tracking-wide text-muted">{t("bookingDetail.yourCleaner")}</p>
+      <p className="text-xs font-medium uppercase tracking-wide text-muted">
+        {t(as === "customer" ? "bookingDetail.yourCleaner" : "bookingDetail.yourClient")}
+      </p>
       <div className="mt-3 flex items-center gap-3">
-        <Avatar name={name} src={booking.provider.avatarUrl} size="md" />
+        <Avatar name={name} src={other.avatarUrl} size="md" />
         <div className="min-w-0">
           <p dir="auto" className="font-semibold">
             {name}
           </p>
-          <p className="flex items-center gap-1 text-sm text-muted">
-            <Icon name="pin" className="h-4 w-4" />
-            <span dir="auto">{booking.provider.city}</span>
-          </p>
+          {as === "customer" && (
+            <p className="flex items-center gap-1 text-sm text-muted">
+              <Icon name="pin" className="h-4 w-4" />
+              <span dir="auto">{booking.provider.city}</span>
+            </p>
+          )}
         </div>
       </div>
-      <Link
-        to={`/cleaners/${booking.provider.id}`}
-        className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-700"
-      >
-        {t("common.viewProfile")}
-      </Link>
+      {as === "customer" && (
+        <Link
+          to={`/cleaners/${booking.provider.id}`}
+          className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-700"
+        >
+          {t("common.viewProfile")}
+        </Link>
+      )}
 
-      {(waiting || booking.status === "accepted") && (
+      {open && (
         <div className="mt-6 space-y-3 border-t border-line pt-6">
           {/* The chat (Boxee's WebSocket) plugs in here. Until it exists, and
               while the request waits for an answer, the button is off. */}
-          <Button fullWidth disabled aria-describedby={waiting ? hintId : undefined}>
+          <Button
+            fullWidth
+            variant={actions.length > 0 && as === "provider" ? "secondary" : "primary"}
+            disabled
+            aria-describedby={booking.status === "requested" ? hintId : undefined}
+          >
             <Icon name="chat" className="h-5 w-5" />
             {t("bookingDetail.message")}
           </Button>
-          {waiting && (
+          {booking.status === "requested" && (
             <p id={hintId} className="text-center text-xs text-muted">
-              {t("bookingDetail.messageHint", { name })}
+              {t(as === "customer" ? "bookingDetail.messageHint" : "bookingDetail.messageHintProvider", { name })}
             </p>
           )}
 
-          {canCancel && (
-            <Button variant="secondary" fullWidth onClick={() => setConfirming(true)}>
-              {t("bookingDetail.cancel.button")}
+          {actions.map((action) => (
+            <Button
+              key={action}
+              fullWidth
+              variant={action === "accept" || action === "complete" ? "primary" : "secondary"}
+              disabled={running !== null}
+              onClick={() => (NEEDS_CONFIRM.includes(action) ? setConfirming(action) : run(action))}
+            >
+              {running === action ? t("bookingDetail.actions.running") : t(`bookingDetail.actions.${action}.button`)}
             </Button>
-          )}
+          ))}
         </div>
       )}
 
       <Modal
-        open={confirming}
-        onClose={() => !cancelling && setConfirming(false)}
-        title={t("bookingDetail.cancel.title")}
+        open={confirming !== null}
+        onClose={() => running === null && setConfirming(null)}
+        title={confirming ? t(`bookingDetail.actions.${confirming}.title`) : ""}
         footer={
-          <>
-            <Button variant="secondary" onClick={() => setConfirming(false)} disabled={cancelling}>
-              {t("bookingDetail.cancel.keep")}
-            </Button>
-            <Button variant="danger" onClick={cancel} disabled={cancelling}>
-              {cancelling ? t("bookingDetail.cancel.cancelling") : t("bookingDetail.cancel.confirm")}
-            </Button>
-          </>
+          confirming && (
+            <>
+              <Button variant="secondary" onClick={() => setConfirming(null)} disabled={running !== null}>
+                {t("bookingDetail.actions.keep")}
+              </Button>
+              <Button
+                variant={confirming === "complete" ? "primary" : "danger"}
+                onClick={() => run(confirming)}
+                disabled={running !== null}
+              >
+                {running ? t("bookingDetail.actions.running") : t(`bookingDetail.actions.${confirming}.confirm`)}
+              </Button>
+            </>
+          )
         }
       >
-        {t("bookingDetail.cancel.message", { name })}
+        {confirming && t(`bookingDetail.actions.${confirming}.message`, { name })}
       </Modal>
     </div>
   );

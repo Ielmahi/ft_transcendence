@@ -7,7 +7,8 @@
     "signup": "Sign up",
     "logout": "Log out",
     "account": "Your account",
-    "settings": "Settings"
+    "settings": "Settings",
+    "myJobs": "My jobs"
   },
   "auth": {
     "panel": {
@@ -284,9 +285,15 @@
       "upcoming": "upcoming"
     },
     "closed": {
-      "declined": "{{name}} declined this request",
-      "cancelled": "You cancelled this request",
-      "message": "Nothing to pay. Try another date or another cleaner."
+      "message": "Nothing to pay. Try another date or another cleaner.",
+      "customer": {
+        "declined": "{{name}} declined this request",
+        "cancelled": "This booking was cancelled"
+      },
+      "provider": {
+        "declined": "You declined this request",
+        "cancelled": "This booking was cancelled"
+      }
     },
     "findAnother": "Find another cleaner",
     "details": "Details",
@@ -294,19 +301,93 @@
     "yourCleaner": "Your cleaner",
     "message": "Message",
     "messageHint": "The chat opens once {{name}} accepts.",
-    "cancel": {
-      "button": "Cancel request",
-      "title": "Cancel this request?",
-      "message": "{{name}} will be told. You can't undo this.",
-      "keep": "Keep it",
-      "confirm": "Yes, cancel",
-      "cancelling": "Cancelling…",
-      "done": "Request cancelled",
-      "failed": "We couldn't cancel the request. Try again."
-    },
     "notFound": {
       "title": "Booking not found",
       "message": "This booking doesn't exist, or it isn't yours."
+    },
+    "titleProvider": "Cleaning for {{name}}",
+    "stepsProvider": {
+      "sent": "Request received",
+      "response": "Your answer",
+      "responseText": "Accept or decline. Once you accept, the chat opens to agree on the details.",
+      "cleaning": "Cleaning day",
+      "pay": "Get paid",
+      "payText": "{{name}} pays you directly for the time worked."
+    },
+    "backToJobs": "Back to my jobs",
+    "yourClient": "Your client",
+    "messageHintProvider": "The chat opens once you accept.",
+    "actions": {
+      "accept": {
+        "button": "Accept",
+        "done": "Request accepted. The client is notified."
+      },
+      "decline": {
+        "button": "Decline",
+        "title": "Decline this request?",
+        "message": "{{name}} will be told. You can't undo this.",
+        "confirm": "Yes, decline",
+        "done": "Request declined"
+      },
+      "complete": {
+        "button": "Mark as done",
+        "title": "Mark this job as done?",
+        "message": "Do it once the cleaning is over. {{name}} can then leave a review.",
+        "confirm": "Yes, it's done",
+        "done": "Job marked as done"
+      },
+      "cancel": {
+        "button": "Cancel booking",
+        "title": "Cancel this booking?",
+        "message": "{{name}} will be told. You can't undo this.",
+        "confirm": "Yes, cancel",
+        "done": "Booking cancelled"
+      },
+      "keep": "Go back",
+      "running": "Please wait…",
+      "failed": "That didn't work. Refresh the page and try again."
+    }
+  },
+  "dashboard": {
+    "title": {
+      "customer": "My bookings",
+      "provider": "My jobs"
+    },
+    "subtitle": {
+      "customer": "Your cleanings, past and upcoming.",
+      "provider": "Requests from clients and the jobs you accepted."
+    },
+    "book": "Book a cleaning",
+    "onboarding": {
+      "title": "Finish your cleaner profile",
+      "message": "Clients can't find you until your city and hourly rate are set.",
+      "button": "Set up my profile"
+    },
+    "tabs": {
+      "requested": "Pending",
+      "accepted": "Upcoming",
+      "completed": "Done",
+      "declined": "Declined",
+      "cancelled": "Cancelled"
+    },
+    "empty": {
+      "requested": "Nothing pending",
+      "accepted": "Nothing upcoming",
+      "completed": "Nothing done yet",
+      "declined": "Nothing declined",
+      "cancelled": "Nothing cancelled"
+    },
+    "emptyText": {
+      "customer": "Your bookings show up here as soon as you send a request.",
+      "provider": "New requests from clients show up here."
+    },
+    "error": "We couldn't load your bookings. Check your connection and try again.",
+    "unavailable": "You're not taking new bookings: clients see you as unavailable.",
+    "changeInSettings": "Change in Settings",
+    "stats": {
+      "rating": "Rating",
+      "completed": "Jobs done",
+      "pending": "Waiting for your answer"
     }
   },
   "provider": {
