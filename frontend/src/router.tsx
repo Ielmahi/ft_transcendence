@@ -8,6 +8,7 @@ import { CleanerProfile } from "./pages/CleanerProfile";
 import { Landing } from "./pages/Landing";
 import { Login } from "./pages/Login";
 import { NotFound } from "./pages/NotFound";
+import { Onboarding } from "./pages/Onboarding";
 import { Privacy } from "./pages/Privacy";
 import { Register } from "./pages/Register";
 import { Search } from "./pages/Search";
@@ -34,6 +35,9 @@ export function AppRoutes() {
           <Route path="/cleaners/:id" element={<CleanerProfile />} />
           <Route element={<RequireAuth role="customer" />}>
             <Route path="/cleaners/:id/book" element={<BookingRequest />} />
+          </Route>
+          <Route element={<RequireAuth role="provider" />}>
+            <Route path="/onboarding" element={<Onboarding />} />
           </Route>
           <Route element={<RequireAuth />}>
             <Route path="/bookings/:id" element={<BookingDetail />} />

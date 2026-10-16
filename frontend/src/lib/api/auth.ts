@@ -162,6 +162,12 @@ function findById(id: string): User | undefined {
   return user && publicUser(user);
 }
 
+/* Fake only: an account by id, for the other fake modules (a cleaner's
+   name and photo come from their account). */
+export function fakeUserById(id: string): User | undefined {
+  return findById(id);
+}
+
 /* Fake only: who an access token belongs to, as the server reads it from
    the Authorization header. Used by the other fake modules (users.ts). */
 export function fakeUserFromToken(token: string | null): User | undefined {

@@ -46,7 +46,8 @@ export function Register() {
   const [formError, setFormError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 
-  if (auth.status === "user") return <Navigate to={next} replace />;
+  /* A new cleaner goes on to create the profile clients search for. */
+  if (auth.status === "user") return <Navigate to={auth.needsOnboarding ? "/onboarding" : next} replace />;
 
   /* The same rules as the server, checked here only to answer faster. The
      blocklist of common passwords stays on the server. */

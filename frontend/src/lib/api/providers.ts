@@ -1,4 +1,6 @@
-import { ApiError } from "./errors";
+import { fakeUserById, fakeUserFromToken } from "./auth";
+import { ApiError, type ErrorDetail } from "./errors";
+import { getAccessToken } from "./token";
 
 /* The cleaners API, as the screens see it. Today it answers from fake data
    after a short delay, so loading states are visible. When the backend routes
@@ -40,9 +42,35 @@ export type Page<T> = {
 };
 
 export type City = {
-  slug: string;
+  id: string; // what POST/PATCH send as cityId
+  slug: string; // what the search URL uses: ?city=casablanca
   name: string; // in the caller's language
 };
+
+/* My own cleaner profile, as GET /providers/me returns it: the raw values a
+   form edits (cityId, not the city's name). */
+export type MyProviderProfile = {
+  id: string;
+  cityId: string;
+  hourlyRate: number;
+  bio: string | null;
+  isAvailable: boolean;
+  ratingAvg: number;
+  reviewCount: number;
+};
+
+export type NewProviderProfile = {
+  cityId: string;
+  hourlyRate: number;
+  bio: string | null;
+};
+
+export type ProviderPatch = Partial<NewProviderProfile & { isAvailable: boolean }>;
+
+/* The rules of a cleaner profile, shared by onboarding and Settings. */
+export const RATE_MIN = 20;
+export const RATE_MAX = 500;
+export const BIO_MAX = 500;
 
 /* One cleaner's public profile: GET /providers/:id */
 export type ProviderProfile = CleanerSummary & {
@@ -71,7 +99,7 @@ const FAKE_CITIES: Record<string, Record<Locale, string>> = {
   agadir: { fr: "Agadir", ar: "أكادير", en: "Agadir" },
 };
 
-type FakeCleaner = Omit<CleanerSummary, "city"> & { citySlug: string };
+type FakeCleaner = Omit<CleanerSummary, "city"> & { citySlug: string; memberSince?: string };
 
 const FAKE_CLEANERS: FakeCleaner[] = [
   ["Fatima Zahra", "casablanca", 60, 4.9, 124, "Ménage complet, repassage et vitres. Travail soigné et ponctuel."],
@@ -109,6 +137,129 @@ const FAKE_CLEANERS: FakeCleaner[] = [
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/* A real city id is a uuid; the fake one is built from the slug. */
+function cityId(slug: string): string {
+  return `city-${slug}`;
+}
+
+function slugFromCityId(id: string): string | undefined {
+  const slug = id.replace(/^city-/, "");
+  return FAKE_CITIES[slug] ? slug : undefined;
+}
+
+/* Cleaner profiles that belong to an account: created on /onboarding,
+   edited in Settings, keyed by user id. The demo cleaner account owns
+   cleaner "1", so it can be tried without onboarding. */
+type OwnedProfile = {
+  id: string;
+  citySlug: string;
+  hourlyRate: number;
+  bio: string | null;
+  isAvailable: boolean;
+  createdAt?: string; // set for profiles made on /onboarding
+};
+
+const OWNED_KEY = "m3allem.fakeProviders";
+
+const DEMO_OWNED: Record<string, OwnedProfile> = {
+  "u-provider": {
+    id: "1",
+    citySlug: "casablanca",
+    hourlyRate: 60,
+    bio: "Ménage complet, repassage et vitres. Travail soigné et ponctuel.",
+    isAvailable: true,
+  },
+};
+
+function readOwned(): Record<string, OwnedProfile> {
+  try {
+    return { ...DEMO_OWNED, ...JSON.parse(localStorage.getItem(OWNED_KEY) ?? "{}") };
+  } catch {
+    return { ...DEMO_OWNED };
+  }
+}
+
+function saveOwned(userId: string, profile: OwnedProfile): void {
+  try {
+    const stored = JSON.parse(localStorage.getItem(OWNED_KEY) ?? "{}");
+    localStorage.setItem(OWNED_KEY, JSON.stringify({ ...stored, [userId]: profile }));
+  } catch {
+    /* storage unavailable: the profile won't survive a refresh */
+  }
+}
+
+/* Every cleaner search can find: the fake list, with the owned profiles
+   merged in (their name and photo come from the account), plus the new
+   ones. A new profile is visible right away: no approval step. */
+function allCleaners(): FakeCleaner[] {
+  const owned = Object.entries(readOwned()).map(([userId, profile]) => {
+    const user = fakeUserById(userId);
+    const base = FAKE_CLEANERS.find((c) => c.id === profile.id);
+    return {
+      id: profile.id,
+      fullName: user?.fullName ?? base?.fullName ?? "",
+      avatarUrl: user?.avatarUrl ?? null,
+      citySlug: profile.citySlug,
+      hourlyRate: profile.hourlyRate,
+      bio: profile.bio,
+      isAvailable: profile.isAvailable,
+      ratingAvg: base?.ratingAvg ?? 0,
+      reviewCount: base?.reviewCount ?? 0,
+      memberSince: profile.createdAt,
+    };
+  });
+  const ownedIds = new Set(owned.map((c) => c.id));
+  return [...FAKE_CLEANERS.filter((c) => !ownedIds.has(c.id)), ...owned];
+}
+
+function toMine(cleaner: FakeCleaner): MyProviderProfile {
+  return {
+    id: cleaner.id,
+    cityId: cityId(cleaner.citySlug),
+    hourlyRate: cleaner.hourlyRate,
+    bio: cleaner.bio ?? null,
+    isAvailable: cleaner.isAvailable,
+    ratingAvg: cleaner.ratingAvg,
+    reviewCount: cleaner.reviewCount,
+  };
+}
+
+/* The server reads the user from the access token, never from the body. */
+function currentUserId(): string {
+  const user = fakeUserFromToken(getAccessToken());
+  if (!user) throw new ApiError(401, "UNAUTHORIZED");
+  return user.id;
+}
+
+/* Same checks as the server; only the fields present are checked, so
+   PATCH can send one field alone. */
+function validateProfile(input: ProviderPatch): ErrorDetail[] {
+  const details: ErrorDetail[] = [];
+  if (input.cityId !== undefined && !slugFromCityId(input.cityId)) {
+    details.push({ field: "cityId", code: "REQUIRED", message: "Choose a city." });
+  }
+  if (
+    input.hourlyRate !== undefined &&
+    (!Number.isFinite(input.hourlyRate) || input.hourlyRate < RATE_MIN || input.hourlyRate > RATE_MAX)
+  ) {
+    details.push({
+      field: "hourlyRate",
+      code: "RATE_OUT_OF_RANGE",
+      message: `Between ${RATE_MIN} and ${RATE_MAX} MAD.`,
+      params: { min: RATE_MIN, max: RATE_MAX },
+    });
+  }
+  if (input.bio && input.bio.length > BIO_MAX) {
+    details.push({
+      field: "bio",
+      code: "TOO_LONG",
+      message: `At most ${BIO_MAX} characters.`,
+      params: { max: BIO_MAX },
+    });
+  }
+  return details;
 }
 
 const FAKE_AUTHORS = [
@@ -150,7 +301,7 @@ function cityName(slug: string, locale: Locale): string {
 /* GET /api/v1/cities */
 export async function listCities(locale: Locale): Promise<City[]> {
   await wait(150);
-  return Object.keys(FAKE_CITIES).map((slug) => ({ slug, name: cityName(slug, locale) }));
+  return Object.keys(FAKE_CITIES).map((slug) => ({ id: cityId(slug), slug, name: cityName(slug, locale) }));
 }
 
 /* GET /api/v1/providers?city=&maxRate=&minRating=&available=&sort=&page=&perPage= */
@@ -160,7 +311,7 @@ export async function searchProviders(
 ): Promise<Page<CleanerSummary>> {
   await wait(600);
 
-  const matches = FAKE_CLEANERS.filter(
+  const matches = allCleaners().filter(
     (c) =>
       (!filters.city || c.citySlug === filters.city) &&
       (filters.maxRate === undefined || c.hourlyRate <= filters.maxRate) &&
@@ -186,14 +337,16 @@ export async function searchProviders(
 /* GET /api/v1/providers/:id — answers 404 NOT_FOUND for an unknown id. */
 export async function getProvider(id: string, locale: Locale): Promise<ProviderProfile> {
   await wait(500);
-  const cleaner = FAKE_CLEANERS.find((c) => c.id === id);
+  const cleaner = allCleaners().find((c) => c.id === id);
   if (!cleaner) throw new ApiError(404, "NOT_FOUND", "Provider not found");
 
-  const { citySlug, ...rest } = cleaner;
+  /* The fake list has numeric ids and no dates, so one is made up from the
+     id; a profile made on /onboarding has its real date. */
+  const { citySlug, memberSince, ...rest } = cleaner;
   return {
     ...rest,
     city: cityName(citySlug, locale),
-    memberSince: new Date(2025, Number(id) % 12, 1).toISOString(),
+    memberSince: memberSince ?? new Date(2025, (Number(id) || 0) % 12, 1).toISOString(),
   };
 }
 
@@ -204,7 +357,7 @@ export async function listReviews(
   perPage: number,
 ): Promise<Page<Review>> {
   await wait(400);
-  const cleaner = FAKE_CLEANERS.find((c) => c.id === id);
+  const cleaner = allCleaners().find((c) => c.id === id);
   if (!cleaner) throw new ApiError(404, "NOT_FOUND", "Provider not found");
 
   const total = cleaner.reviewCount;
@@ -214,4 +367,66 @@ export async function listReviews(
     fakeReview(cleaner.id, start + i, cleaner.ratingAvg),
   );
   return { data, page, perPage, total };
+}
+
+/* POST /api/v1/providers — body { cityId, hourlyRate, bio? }
+   201 { providerProfile } · 400 VALIDATION_FAILED · 403 NOT_PROVIDER (a
+   client account) · 409 ALREADY_PROVIDER (this account already has one) */
+export async function createMyProvider(input: NewProviderProfile): Promise<{ providerProfile: MyProviderProfile }> {
+  await wait(800);
+  const userId = currentUserId();
+  if (fakeUserById(userId)?.role !== "provider") throw new ApiError(403, "NOT_PROVIDER");
+  if (readOwned()[userId]) throw new ApiError(409, "ALREADY_PROVIDER");
+
+  const details = validateProfile(input);
+  if (details.length > 0) throw new ApiError(400, "VALIDATION_FAILED", "Some fields are invalid.", details);
+
+  const profile: OwnedProfile = {
+    id: crypto.randomUUID(),
+    citySlug: slugFromCityId(input.cityId) ?? "",
+    hourlyRate: input.hourlyRate,
+    bio: input.bio?.trim() || null,
+    isAvailable: true,
+    createdAt: new Date().toISOString(),
+  };
+  saveOwned(userId, profile);
+  return { providerProfile: myProfile(userId) };
+}
+
+/* GET /api/v1/providers/me
+   200 { providerProfile, stats } · 403 NOT_PROVIDER (no cleaner profile yet) */
+export async function getMyProvider(): Promise<{ providerProfile: MyProviderProfile }> {
+  await wait(250);
+  const userId = currentUserId();
+  if (!readOwned()[userId]) throw new ApiError(403, "NOT_PROVIDER");
+  return { providerProfile: myProfile(userId) };
+}
+
+/* PATCH /api/v1/providers/me — body { cityId?, hourlyRate?, bio?, isAvailable? }
+   200 { providerProfile } · 400 VALIDATION_FAILED · 403 NOT_PROVIDER
+   A new rate only applies to new bookings: existing ones keep their price. */
+export async function updateMyProvider(patch: ProviderPatch): Promise<{ providerProfile: MyProviderProfile }> {
+  await wait(600);
+  const userId = currentUserId();
+  const current = readOwned()[userId];
+  if (!current) throw new ApiError(403, "NOT_PROVIDER");
+
+  const details = validateProfile(patch);
+  if (details.length > 0) throw new ApiError(400, "VALIDATION_FAILED", "Some fields are invalid.", details);
+
+  saveOwned(userId, {
+    ...current,
+    ...(patch.cityId !== undefined && { citySlug: slugFromCityId(patch.cityId) ?? current.citySlug }),
+    ...(patch.hourlyRate !== undefined && { hourlyRate: patch.hourlyRate }),
+    ...(patch.bio !== undefined && { bio: patch.bio?.trim() || null }),
+    ...(patch.isAvailable !== undefined && { isAvailable: patch.isAvailable }),
+  });
+  return { providerProfile: myProfile(userId) };
+}
+
+function myProfile(userId: string): MyProviderProfile {
+  const id = readOwned()[userId]?.id;
+  const cleaner = allCleaners().find((c) => c.id === id);
+  if (!cleaner) throw new ApiError(403, "NOT_PROVIDER");
+  return toMine(cleaner);
 }
