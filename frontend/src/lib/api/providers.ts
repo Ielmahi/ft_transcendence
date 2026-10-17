@@ -469,3 +469,9 @@ export function fakeCleanerCard(
   if (!cleaner) return null;
   return { id: cleaner.id, fullName: cleaner.fullName, avatarUrl: cleaner.avatarUrl ?? null, city: cityName(cleaner.citySlug, locale) };
 }
+
+/* Fake only: the account that owns a cleaner profile (to notify them).
+   null for the demo cleaners that have no account. */
+export function fakeUserIdOfProvider(providerId: string): string | null {
+  return Object.entries(readOwned()).find(([, profile]) => profile.id === providerId)?.[0] ?? null;
+}

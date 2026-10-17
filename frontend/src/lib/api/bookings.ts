@@ -1,6 +1,7 @@
 import { fakeUserById, fakeUserFromToken, type Role } from "./auth";
 import { ApiError, type ErrorDetail } from "./errors";
-import { fakeCleanerCard, fakeProviderIdOf, getProvider, type Page } from "./providers";
+import { fakeNotify } from "./notificationStore";
+import { fakeCleanerCard, fakeProviderIdOf, fakeUserIdOfProvider, getProvider, type Page } from "./providers";
 import { readReviews } from "./reviewStore";
 import { getAccessToken } from "./token";
 
@@ -283,6 +284,11 @@ export async function createBooking(input: NewBooking): Promise<CreatedBooking> 
     createdAt: new Date().toISOString(),
   };
   saveToStore(stored);
+  fakeNotify(fakeUserIdOfProvider(provider.id), "booking_requested", {
+    bookingId: stored.id,
+    customerId: me.userId,
+    actorName: customerOf(me.userId).fullName,
+  });
 
   return { id: stored.id, status: stored.status, price: stored.price };
 }
@@ -366,5 +372,20 @@ export async function runBookingAction(id: string, action: BookingTransition): P
 
   const status = NEXT_STATUS[action];
   saveToStore({ ...stored, status });
+
+  /* The other side is told: booking_accepted, booking_cancelled… */
+  const actorName =
+    side === "customer" ? customerOf(stored.customerId).fullName : providerOf(stored.providerId, "en").fullName;
+  fakeNotify(side === "customer" ? fakeUserIdOfProvider(stored.providerId) : stored.customerId, `booking_${status}`, {
+    bookingId: stored.id,
+    actorId: me.userId,
+    actorName,
+  });
   return { status };
+}
+
+/* Fake only, for the chat and reviews fakes: the account of the other
+   person on a booking. */
+export function fakeOtherParticipant(booking: StoredBooking, side: Role): string | null {
+  return side === "customer" ? fakeUserIdOfProvider(booking.providerId) : booking.customerId;
 }

@@ -4,6 +4,7 @@ import { buttonClasses } from "../components/ui/Button";
 import { Skeleton } from "../components/ui/Skeleton";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { NotificationBell } from "./NotificationBell";
 import { UserMenu } from "./UserMenu";
 
 /* The frame every page sits in: header, the current page, footer. */
@@ -69,7 +70,12 @@ export function AppShell() {
                 </Link>
               </div>
             )}
-            {user && <UserMenu user={user} />}
+            {user && (
+              <div className="flex items-center gap-2">
+                <NotificationBell />
+                <UserMenu user={user} />
+              </div>
+            )}
           </div>
         </div>
       </header>

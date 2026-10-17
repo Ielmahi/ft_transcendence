@@ -1,5 +1,6 @@
-import { fakeBookingFor, fakeCustomerOf, reviewOf, type BookingReview } from "./bookings";
+import { fakeBookingFor, fakeCustomerOf, fakeOtherParticipant, reviewOf, type BookingReview } from "./bookings";
 import { ApiError, type ErrorDetail } from "./errors";
+import { fakeNotify } from "./notificationStore";
 import { saveReview } from "./reviewStore";
 
 /* The reviews API (Oumaima). Fake for now, shaped after the blueprint and her
@@ -61,5 +62,10 @@ export async function createReview(bookingId: string, input: NewReview): Promise
     createdAt: new Date().toISOString(),
   };
   saveReview(review);
+  fakeNotify(fakeOtherParticipant(booking, "customer"), "review_received", {
+    bookingId,
+    rating: review.rating,
+    actorName: customer.fullName,
+  });
   return { review: { rating: review.rating, comment: review.comment, createdAt: review.createdAt } };
 }

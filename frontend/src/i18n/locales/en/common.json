@@ -421,6 +421,45 @@
       }
     }
   },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Bookings, messages, reviews and friends: everything that happened.",
+    "someone": "Someone",
+    "generic": "You have a new notification",
+    "unread": "Unread",
+    "bellUnread_one": "Notifications, {{count}} unread",
+    "bellUnread_other": "Notifications, {{count}} unread",
+    "markAll": "Mark all as read",
+    "allRead": "All notifications marked as read",
+    "seeAll": "See all notifications",
+    "loadMore": "Load more",
+    "error": "We couldn't load your notifications. Try again.",
+    "tabs": {
+      "all": "All",
+      "unread": "Unread"
+    },
+    "empty": {
+      "all": {
+        "title": "You're all caught up",
+        "text": "New bookings, messages, reviews and friend requests will show up here."
+      },
+      "unread": {
+        "title": "Nothing unread",
+        "text": "You've seen everything. New notifications will show up here."
+      }
+    },
+    "types": {
+      "booking_requested": "{{name}} sent you a booking request",
+      "booking_accepted": "{{name}} accepted your booking",
+      "booking_declined": "{{name}} declined your booking request",
+      "booking_cancelled": "{{name}} cancelled the booking",
+      "booking_completed": "{{name}} marked the job as done. Leave a review!",
+      "message_received": "New message from {{name}}",
+      "review_received": "{{name}} left you a {{rating}}-star review",
+      "friend_request": "{{name}} sent you a friend request",
+      "friend_accepted": "{{name}} accepted your friend request"
+    }
+  },
   "chat": {
     "title": "Messages",
     "you": "You",

@@ -421,6 +421,45 @@
       }
     }
   },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Réservations, messages, avis et amis : tout ce qui s'est passé.",
+    "someone": "Quelqu'un",
+    "generic": "Vous avez une nouvelle notification",
+    "unread": "Non lue",
+    "bellUnread_one": "Notifications, {{count}} non lue",
+    "bellUnread_other": "Notifications, {{count}} non lues",
+    "markAll": "Tout marquer comme lu",
+    "allRead": "Toutes les notifications sont lues",
+    "seeAll": "Voir toutes les notifications",
+    "loadMore": "Voir plus",
+    "error": "Impossible de charger vos notifications. Réessayez.",
+    "tabs": {
+      "all": "Toutes",
+      "unread": "Non lues"
+    },
+    "empty": {
+      "all": {
+        "title": "Vous êtes à jour",
+        "text": "Les nouvelles réservations, messages, avis et demandes d'ami apparaîtront ici."
+      },
+      "unread": {
+        "title": "Rien de non lu",
+        "text": "Vous avez tout vu. Les nouvelles notifications apparaîtront ici."
+      }
+    },
+    "types": {
+      "booking_requested": "{{name}} vous a envoyé une demande de réservation",
+      "booking_accepted": "{{name}} a accepté votre réservation",
+      "booking_declined": "{{name}} a refusé votre demande de réservation",
+      "booking_cancelled": "{{name}} a annulé la réservation",
+      "booking_completed": "{{name}} a marqué la mission comme terminée. Donnez votre avis !",
+      "message_received": "Nouveau message de {{name}}",
+      "review_received": "{{name}} vous a laissé un avis {{rating}} étoiles",
+      "friend_request": "{{name}} vous a envoyé une demande d'ami",
+      "friend_accepted": "{{name}} a accepté votre demande d'ami"
+    }
+  },
   "chat": {
     "title": "Messages",
     "you": "Vous",
