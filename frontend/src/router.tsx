@@ -12,6 +12,7 @@ import { Landing } from "./pages/Landing";
 import { LeaveReview } from "./pages/LeaveReview";
 import { Login } from "./pages/Login";
 import { NotFound } from "./pages/NotFound";
+import { Notifications } from "./pages/Notifications";
 import { Onboarding } from "./pages/Onboarding";
 import { Privacy } from "./pages/Privacy";
 import { Register } from "./pages/Register";
@@ -51,6 +52,7 @@ export function AppRoutes() {
             <Route path="/settings" element={<Settings />} />
             <Route path="/users/:id" element={<UserProfile />} />
             <Route path="/friends" element={<Friends />} />
+            <Route path="/notifications" element={<Notifications />} />
           </Route>
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />

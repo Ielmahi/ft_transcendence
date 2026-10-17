@@ -1,6 +1,7 @@
 import { fakeUserFromToken } from "./auth";
 import { ApiError } from "./errors";
 import { deleteFriendship, friendshipBetween, readFriendships, saveFriendship } from "./friendStore";
+import { fakeNotify } from "./notificationStore";
 import { getAccessToken } from "./token";
 import { fakeIsOnline, fakePerson } from "./users";
 
@@ -82,6 +83,7 @@ export async function sendFriendRequest(userId: string): Promise<{ id: string; s
   if (row) {
     const accepted = { ...row, status: "accepted" as const, acceptedAt: new Date().toISOString() };
     saveFriendship(accepted);
+    fakeNotify(row.requesterId, "friend_accepted", { userId: myId, actorName: personOf(myId).fullName });
     return { id: row.id, status: "accepted" };
   }
 
@@ -94,6 +96,7 @@ export async function sendFriendRequest(userId: string): Promise<{ id: string; s
     acceptedAt: null,
   };
   saveFriendship(created);
+  fakeNotify(userId, "friend_request", { requestId: created.id, userId: myId, actorName: personOf(myId).fullName });
   return { id: created.id, status: "pending" };
 }
 
@@ -105,6 +108,7 @@ export async function acceptFriendRequest(id: string): Promise<{ id: string; sta
   const row = readFriendships().find((r) => r.id === id && r.status === "pending" && r.addresseeId === myId);
   if (!row) throw new ApiError(404, "REQUEST_NOT_FOUND");
   saveFriendship({ ...row, status: "accepted", acceptedAt: new Date().toISOString() });
+  fakeNotify(row.requesterId, "friend_accepted", { userId: myId, actorName: personOf(myId).fullName });
   return { id, status: "accepted" };
 }
 

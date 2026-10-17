@@ -449,6 +449,49 @@
       }
     }
   },
+  "notifications": {
+    "title": "الإشعارات",
+    "subtitle": "الحجوزات والرسائل والتقييمات والأصدقاء: كل ما حدث.",
+    "someone": "شخص ما",
+    "generic": "لديك إشعار جديد",
+    "unread": "غير مقروء",
+    "bellUnread_zero": "الإشعارات، {{count}} غير مقروءة",
+    "bellUnread_one": "الإشعارات، إشعار واحد غير مقروء",
+    "bellUnread_two": "الإشعارات، إشعاران غير مقروءين",
+    "bellUnread_few": "الإشعارات، {{count}} غير مقروءة",
+    "bellUnread_many": "الإشعارات، {{count}} غير مقروء",
+    "bellUnread_other": "الإشعارات، {{count}} غير مقروء",
+    "markAll": "تحديد الكل كمقروء",
+    "allRead": "تم تحديد كل الإشعارات كمقروءة",
+    "seeAll": "عرض كل الإشعارات",
+    "loadMore": "عرض المزيد",
+    "error": "تعذّر تحميل إشعاراتك. حاول مرة أخرى.",
+    "tabs": {
+      "all": "الكل",
+      "unread": "غير المقروءة"
+    },
+    "empty": {
+      "all": {
+        "title": "لا جديد",
+        "text": "ستظهر هنا الحجوزات والرسائل والتقييمات وطلبات الصداقة الجديدة."
+      },
+      "unread": {
+        "title": "لا شيء غير مقروء",
+        "text": "لقد اطلعت على كل شيء. ستظهر الإشعارات الجديدة هنا."
+      }
+    },
+    "types": {
+      "booking_requested": "أرسل لك {{name}} طلب حجز",
+      "booking_accepted": "قبل {{name}} حجزك",
+      "booking_declined": "رفض {{name}} طلب حجزك",
+      "booking_cancelled": "ألغى {{name}} الحجز",
+      "booking_completed": "حدد {{name}} المهمة كمنتهية. أضف تقييمك!",
+      "message_received": "رسالة جديدة من {{name}}",
+      "review_received": "ترك لك {{name}} تقييماً بـ{{rating}} نجوم",
+      "friend_request": "أرسل لك {{name}} طلب صداقة",
+      "friend_accepted": "قبل {{name}} طلب صداقتك"
+    }
+  },
   "chat": {
     "title": "الرسائل",
     "you": "أنت",

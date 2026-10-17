@@ -1,4 +1,5 @@
-import { fakeBookingFor } from "./bookings";
+import { fakeBookingFor, fakeOtherParticipant } from "./bookings";
+import { fakeNotify } from "./notificationStore";
 import { fakeUserFromToken } from "./auth";
 import { ApiError } from "./errors";
 import { getAccessToken } from "./token";
@@ -129,6 +130,14 @@ export async function sendMessage(bookingId: string, text: string): Promise<{ me
     createdAt: new Date().toISOString(),
   };
   save(message);
+  const found = fakeBookingFor(bookingId);
+  const user = fakeUserFromToken(getAccessToken());
+  if (found?.side && user) {
+    fakeNotify(fakeOtherParticipant(found.booking, found.side), "message_received", {
+      bookingId,
+      actorName: user.fullName,
+    });
+  }
   fakeBroadcast(message);
   return { message };
 }

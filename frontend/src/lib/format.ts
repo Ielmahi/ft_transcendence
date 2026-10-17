@@ -55,3 +55,16 @@ export function formatDay(iso: string, language: string): string {
   }
   return formatDate(iso, language);
 }
+
+/* "5 minutes ago", "yesterday", "3 days ago": how recent a notification is.
+   Older than a week: the date itself. */
+export function formatRelative(iso: string, language: string): string {
+  const seconds = Math.round((Date.parse(iso) - Date.now()) / 1000);
+  const words = new Intl.RelativeTimeFormat(tag(language), { numeric: "auto" });
+  const abs = Math.abs(seconds);
+  if (abs < 60) return words.format(0, "second");
+  if (abs < 3600) return words.format(Math.round(seconds / 60), "minute");
+  if (abs < 86_400) return words.format(Math.round(seconds / 3600), "hour");
+  if (abs < 7 * 86_400) return words.format(Math.round(seconds / 86_400), "day");
+  return formatDate(iso, language);
+}
