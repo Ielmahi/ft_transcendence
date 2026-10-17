@@ -23,6 +23,7 @@ import { createNotificationConnections } from "./modules/notifications/connectio
 import { notificationWebsocketRoutes } from "./modules/notifications/websocket.ts";
 import { selectNotificationProtocol } from "./modules/notifications/auth.ts";
 import { createPresence } from "./lib/ws/presence.ts";
+import { friendRoutes } from "./modules/friends/routes.ts";
 const UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
 
 export async function buildApp(): Promise<FastifyInstance> {
@@ -33,39 +34,56 @@ export async function buildApp(): Promise<FastifyInstance> {
     bodyLimit: UPLOAD_MAX_BYTES + 1024 * 1024,
   });
 
-  await app.register(cookie, { secret: process.env.JWT_REFRESH_SECRET ?? "dev" });
+  await app.register(cookie, {
+    secret: process.env.JWT_REFRESH_SECRET ?? "dev",
+  });
   await app.register(multipart, { limits: { fileSize: UPLOAD_MAX_BYTES } });
   await app.register(rateLimit, { max: 300, timeWindow: "1 minute" });
   await app.register(websocket, {
     options: {
       handleProtocols: (protocols, request) => {
         const path = request.url?.split("?")[0]?.replace(/\/$/, "");
-        return path === "/ws/notifications" ? selectNotificationProtocol(protocols) : selectChatProtocol(protocols);
-      }
-    }
+        return path === "/ws/notifications"
+          ? selectNotificationProtocol(protocols)
+          : selectChatProtocol(protocols);
+      },
+    },
   });
 
   const presence = createPresence();
   app.decorate("isUserOnline", presence.isUserOnline);
-  app.addHook("onClose", async () => { presence.close(); });
+  app.addHook("onClose", async () => {
+    presence.close();
+  });
 
-  const notificationConnections = createNotificationConnections(error => {
+  const notificationConnections = createNotificationConnections((error) => {
     app.log.error({ err: error }, "Failed to verify notification recipient");
   });
-  const bookings = new BookingService(notificationConnections.publish, error => {
-    app.log.error({ err: error }, "Failed to deliver saved notification");
+  const bookings = new BookingService(
+    notificationConnections.publish,
+    (error) => {
+      app.log.error({ err: error }, "Failed to deliver saved notification");
+    },
+  );
+  await app.register(notificationWebsocketRoutes, {
+    prefix: "/ws/notifications",
+    connections: notificationConnections,
+    presence,
   });
-  await app.register(notificationWebsocketRoutes, { prefix: "/ws/notifications", connections: notificationConnections, presence });
 
   // This authentication hook applies to chat HTTP and WebSocket routes only.
   await app.register(async (chat) => {
-    const rooms = createChatRooms(error => {
+    const rooms = createChatRooms((error) => {
       chat.log.error({ err: error }, "Failed to verify chat recipients");
     });
     chat.decorateRequest("user");
     chat.addHook("onRequest", identifyChatUser);
     await chat.register(chatRoutes, { prefix: "/api/v1/chat", rooms });
-    await chat.register(chatWebsocketRoutes, { prefix: "/ws/chat", rooms, presence });
+    await chat.register(chatWebsocketRoutes, {
+      prefix: "/ws/chat",
+      rooms,
+      presence,
+    });
   });
 
   // Outside /api/v1: it must answer even when the application is broken.
@@ -74,22 +92,42 @@ export async function buildApp(): Promise<FastifyInstance> {
     return reply.code(health.status === "ok" ? 200 : 503).send(health);
   });
 
-  await app.register(async (api) => {
-    api.get("/ping", async () => ({ pong: true, ts: new Date().toISOString() }));
+  await app.register(
+    async (api) => {
+      api.get("/ping", async () => ({
+        pong: true,
+        ts: new Date().toISOString(),
+      }));
 
-    // Modules register here:
-    await api.register(authRoutes,     { prefix: "/auth" });
-    await api.register(userRoutes, { prefix: "/users" });
-    await api.register(bookingRoutes,  { prefix: "/bookings", service: bookings });
-    await api.register(reviewRoutes);
-    await api.register(notificationRoutes, { prefix: "/notifications" });
-    await api.register(cityRoutes);
-    await api.register(providerRoutes, { prefix: "/providers" });
-  }, { prefix: "/api/v1" });
+      // Modules register here:
+      await api.register(authRoutes, { prefix: "/auth" });
+      await api.register(userRoutes, { prefix: "/users" });
+      await api.register(friendRoutes, {
+        prefix: "/friends",
+        notifications: notificationConnections,
+      });
+      await api.register(bookingRoutes, {
+        prefix: "/bookings",
+        service: bookings,
+      });
+      await api.register(reviewRoutes);
+      await api.register(notificationRoutes, { prefix: "/notifications" });
+      await api.register(cityRoutes);
+      await api.register(providerRoutes, { prefix: "/providers" });
+    },
+    { prefix: "/api/v1" },
+  );
 
   app.setNotFoundHandler((req, reply) =>
-    reply.code(404).send({ error: { code: "NOT_FOUND", message: `${req.method} ${req.url} not found` } }));
+    reply
+      .code(404)
+      .send({
+        error: {
+          code: "NOT_FOUND",
+          message: `${req.method} ${req.url} not found`,
+        },
+      }),
+  );
 
   return app;
 }
-
