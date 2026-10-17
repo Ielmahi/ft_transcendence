@@ -352,6 +352,22 @@
     "leaveReview": "Donner mon avis",
     "leaveReviewHint": "Comment ça s'est passé avec {{name}} ? Ça prend une minute."
   },
+  "chat": {
+    "title": "Messages",
+    "you": "Vous",
+    "empty": {
+      "title": "Pas encore de message",
+      "text": "Dites bonjour à {{name}} et convenez des détails : accès, produits, demandes particulières."
+    },
+    "placeholder": "Écrire à {{name}}…",
+    "send": "Envoyer",
+    "readOnly": "Cette mission est terminée. La conversation reste lisible, mais elle est fermée.",
+    "closedNow": "La mission a été marquée comme terminée : la conversation est maintenant en lecture seule.",
+    "sendFailed": "Votre message n'a pas été envoyé. Réessayez.",
+    "loadFailed": "Impossible de charger les messages.",
+    "loadOlder": "Voir les messages précédents",
+    "loadingOlder": "Chargement…"
+  },
   "review": {
     "title": "Comment s'est passé le ménage avec {{name}} ?",
     "jobOn": "Ménage du {{date}}",

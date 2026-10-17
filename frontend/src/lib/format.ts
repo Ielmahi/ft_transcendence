@@ -37,3 +37,21 @@ export function formatDateTime(iso: string, language: string): string {
     minute: "2-digit",
   }).format(new Date(iso));
 }
+
+/* "10:05" — a chat message's time */
+export function formatTime(iso: string, language: string): string {
+  return new Intl.DateTimeFormat(tag(language), { hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+}
+
+/* "Today", "Yesterday" or "12 October 2026": the separators between days in
+   a conversation. Uses Intl's own words, so it's translated for free. */
+export function formatDay(iso: string, language: string): string {
+  const day = new Date(iso);
+  const startOf = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  const diff = Math.round((startOf(new Date()) - startOf(day)) / 86_400_000);
+  if (diff === 0 || diff === 1) {
+    const words = new Intl.RelativeTimeFormat(tag(language), { numeric: "auto" }).format(-diff, "day");
+    return words.charAt(0).toLocaleUpperCase(tag(language)) + words.slice(1);
+  }
+  return formatDate(iso, language);
+}

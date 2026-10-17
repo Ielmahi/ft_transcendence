@@ -352,6 +352,22 @@
     "leaveReview": "Leave a review",
     "leaveReviewHint": "How did it go with {{name}}? It takes a minute."
   },
+  "chat": {
+    "title": "Messages",
+    "you": "You",
+    "empty": {
+      "title": "No messages yet",
+      "text": "Say hello to {{name}} and agree on the details: access, products, anything special."
+    },
+    "placeholder": "Write to {{name}}…",
+    "send": "Send",
+    "readOnly": "This job is done. You can still read the conversation, but it's closed.",
+    "closedNow": "The job was marked as done: the chat is now read-only.",
+    "sendFailed": "Your message wasn't sent. Try again.",
+    "loadFailed": "Couldn't load the messages.",
+    "loadOlder": "Load earlier messages",
+    "loadingOlder": "Loading…"
+  },
   "review": {
     "title": "How was the cleaning with {{name}}?",
     "jobOn": "Cleaning on {{date}}",
