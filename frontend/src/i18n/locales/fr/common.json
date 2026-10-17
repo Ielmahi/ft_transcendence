@@ -8,7 +8,11 @@
     "logout": "Se déconnecter",
     "account": "Votre compte",
     "settings": "Paramètres",
-    "myJobs": "Mes missions"
+    "myJobs": "Mes missions",
+    "myProfile": "Mon profil",
+    "friends": "Amis",
+    "friendRequests_one": "demande en attente",
+    "friendRequests_other": "demandes en attente"
   },
   "auth": {
     "panel": {
@@ -91,7 +95,9 @@
     "reviews_other": "{{count}} avis",
     "ratingOutOfFive": "{{value}} sur 5",
     "close": "Fermer",
-    "new": "Nouveau"
+    "new": "Nouveau",
+    "online": "En ligne",
+    "offline": "Hors ligne"
   },
   "landing": {
     "subtitle": "De vrais avis, des tarifs horaires clairs, des professionnels près de chez vous. Réservez en une minute.",
@@ -346,6 +352,159 @@
       "keep": "Retour",
       "running": "Un instant…",
       "failed": "Ça n'a pas marché. Actualisez la page et réessayez."
+    },
+    "yourReview": "Votre avis",
+    "clientReview": "L'avis de {{name}}",
+    "leaveReview": "Donner mon avis",
+    "leaveReviewHint": "Comment ça s'est passé avec {{name}} ? Ça prend une minute."
+  },
+  "userProfile": {
+    "edit": "Modifier mon profil",
+    "role": {
+      "customer": "Client",
+      "provider": "Professionnelle"
+    },
+    "selfNote": "Voici votre profil public : ce que les autres voient. Votre e-mail et votre téléphone ne sont jamais affichés.",
+    "notFound": {
+      "title": "Profil introuvable",
+      "message": "Ce compte n'existe pas ou n'est plus actif."
+    }
+  },
+  "friends": {
+    "add": "Ajouter en ami",
+    "sending": "Un instant…",
+    "requestSent": "Demande envoyée",
+    "cancelRequest": "Annuler la demande",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "friends": "Amis",
+    "remove": "Retirer",
+    "removeConfirm": {
+      "title": "Retirer {{name}} de vos amis ?",
+      "message": "Vous pourrez envoyer une nouvelle demande plus tard.",
+      "confirm": "Oui, retirer"
+    },
+    "toast": {
+      "sent": "Demande d'ami envoyée à {{name}}",
+      "accepted": "{{name}} et vous êtes maintenant amis",
+      "cancelled": "Demande annulée",
+      "declined": "Demande refusée",
+      "removed": "{{name}} a été retiré·e de vos amis",
+      "changed": "Quelque chose a changé entre-temps. Voici la dernière version.",
+      "failed": "Ça n'a pas marché. Réessayez."
+    }
+  },
+  "friendsPage": {
+    "title": "Amis",
+    "subtitle": "Les personnes que vous connaissez sur M3allem.ma, et qui est en ligne.",
+    "tabs": {
+      "friends": "Amis",
+      "received": "Reçues",
+      "sent": "Envoyées"
+    },
+    "since": "Amis depuis le {{date}}",
+    "receivedOn": "Reçue le {{date}}",
+    "sentOn": "Envoyée le {{date}}",
+    "error": "Impossible de charger vos amis. Vérifiez votre connexion et réessayez.",
+    "empty": {
+      "friends": {
+        "title": "Pas encore d'amis",
+        "text": "Ajoutez des personnes depuis leur profil : une professionnelle réservée, ou un client chez qui vous avez fait le ménage."
+      },
+      "received": {
+        "title": "Aucune demande",
+        "text": "Quand quelqu'un vous envoie une demande d'ami, elle apparaît ici."
+      },
+      "sent": {
+        "title": "Rien d'envoyé",
+        "text": "Les demandes que vous envoyez attendent ici une réponse."
+      }
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Réservations, messages, avis et amis : tout ce qui s'est passé.",
+    "someone": "Quelqu'un",
+    "generic": "Vous avez une nouvelle notification",
+    "unread": "Non lue",
+    "bellUnread_one": "Notifications, {{count}} non lue",
+    "bellUnread_other": "Notifications, {{count}} non lues",
+    "markAll": "Tout marquer comme lu",
+    "allRead": "Toutes les notifications sont lues",
+    "seeAll": "Voir toutes les notifications",
+    "loadMore": "Voir plus",
+    "error": "Impossible de charger vos notifications. Réessayez.",
+    "tabs": {
+      "all": "Toutes",
+      "unread": "Non lues"
+    },
+    "empty": {
+      "all": {
+        "title": "Vous êtes à jour",
+        "text": "Les nouvelles réservations, messages, avis et demandes d'ami apparaîtront ici."
+      },
+      "unread": {
+        "title": "Rien de non lu",
+        "text": "Vous avez tout vu. Les nouvelles notifications apparaîtront ici."
+      }
+    },
+    "types": {
+      "booking_requested": "{{name}} vous a envoyé une demande de réservation",
+      "booking_accepted": "{{name}} a accepté votre réservation",
+      "booking_declined": "{{name}} a refusé votre demande de réservation",
+      "booking_cancelled": "{{name}} a annulé la réservation",
+      "booking_completed": "{{name}} a marqué la mission comme terminée. Donnez votre avis !",
+      "message_received": "Nouveau message de {{name}}",
+      "review_received": "{{name}} vous a laissé un avis {{rating}} étoiles",
+      "friend_request": "{{name}} vous a envoyé une demande d'ami",
+      "friend_accepted": "{{name}} a accepté votre demande d'ami"
+    }
+  },
+  "chat": {
+    "title": "Messages",
+    "you": "Vous",
+    "empty": {
+      "title": "Pas encore de message",
+      "text": "Dites bonjour à {{name}} et convenez des détails : accès, produits, demandes particulières."
+    },
+    "placeholder": "Écrire à {{name}}…",
+    "send": "Envoyer",
+    "readOnly": "Cette mission est terminée. La conversation reste lisible, mais elle est fermée.",
+    "closedNow": "La mission a été marquée comme terminée : la conversation est maintenant en lecture seule.",
+    "sendFailed": "Votre message n'a pas été envoyé. Réessayez.",
+    "loadFailed": "Impossible de charger les messages.",
+    "loadOlder": "Voir les messages précédents",
+    "loadingOlder": "Chargement…"
+  },
+  "review": {
+    "title": "Comment s'est passé le ménage avec {{name}} ?",
+    "jobOn": "Ménage du {{date}}",
+    "rating": "Votre note",
+    "stars_one": "{{count}} étoile",
+    "stars_other": "{{count}} étoiles",
+    "levels": {
+      "1": "Décevant",
+      "2": "Moyen",
+      "3": "Bien",
+      "4": "Très bien",
+      "5": "Excellent"
+    },
+    "comment": "Commentaire (facultatif)",
+    "commentPlaceholder": "Qu'est-ce qui s'est bien passé ? Quelque chose à améliorer ?",
+    "public": "Votre avis apparaît sur le profil de {{name}}, avec votre nom.",
+    "submit": "Publier l'avis",
+    "sending": "Publication…",
+    "cancel": "Plus tard",
+    "thanks": "Merci ! Votre avis aide {{name}} et les autres clients.",
+    "failed": "Impossible de publier votre avis. Vérifiez votre connexion et réessayez.",
+    "backToBooking": "Retour à la réservation",
+    "already": {
+      "title": "Vous avez déjà donné votre avis",
+      "message": "Un avis par réservation. Merci de l'avoir partagé !"
+    },
+    "notYet": {
+      "title": "Pas encore terminé",
+      "message": "Vous pourrez donner votre avis quand {{name}} aura marqué la mission comme terminée."
     }
   },
   "dashboard": {
@@ -472,6 +631,7 @@
     "BAD_TYPE": "Utilisez une image JPG, PNG ou WebP.",
     "FILE_TOO_LARGE": "L'image dépasse {{max}} Mo.",
     "UNKNOWN_FIELD": "Ce champ ne se modifie pas ici.",
-    "RATE_OUT_OF_RANGE": "Entre {{min}} et {{max}} MAD."
+    "RATE_OUT_OF_RANGE": "Entre {{min}} et {{max}} MAD.",
+    "RATING_REQUIRED": "Choisissez de 1 à 5 étoiles."
   }
 }

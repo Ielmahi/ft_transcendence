@@ -1,5 +1,7 @@
-import { fakeSaveProfile, fakeUserFromToken, type Locale, type User } from "./auth";
+import { fakeSaveProfile, fakeUserById, fakeUserFromToken, type Locale, type Role, type User } from "./auth";
+import { fakeDemoCustomer } from "./bookings";
 import { ApiError, type ErrorDetail } from "./errors";
+import { friendshipBetween } from "./friendStore";
 import { getAccessToken } from "./token";
 
 /* The users API (Iman): editing your own account from /settings. Fake for
@@ -133,4 +135,72 @@ async function shrink(file: File): Promise<string> {
     ?.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, SIZE, SIZE);
   bitmap.close();
   return canvas.toDataURL("image/jpeg", 0.85);
+}
+
+/* ---------------- public profiles ---------------- */
+
+/* How the viewer is linked to this person: which friend button to show.
+   pending_sent: I asked, waiting. pending_received: they asked me. */
+export type Friendship = "none" | "pending_sent" | "pending_received" | "friends";
+
+/* GET /users/:id — the public profile. Never the email or the phone. */
+export type PublicUser = {
+  id: string;
+  fullName: string;
+  avatarUrl: string | null;
+  role: Role;
+  memberSince: string;
+  isOnline: boolean;
+  friendship: Friendship;
+  /* The pending request between us, so it can be cancelled or declined
+     right from the profile. null when there is none. */
+  friendRequestId: string | null;
+};
+
+/* Fake only: anyone the fakes know, accounts or demo clients. */
+export function fakePerson(id: string): { id: string; fullName: string; avatarUrl: string | null; role: Role } | null {
+  const user = fakeUserById(id);
+  if (user) return { id, fullName: user.fullName, avatarUrl: user.avatarUrl, role: user.role };
+  const demo = fakeDemoCustomer(id);
+  return demo ? { ...demo, role: "customer" } : null;
+}
+
+/* Fake only: Boxee's presence (open WebSockets) decides who is online. Here,
+   the viewer and a few demo people. */
+const DEMO_ONLINE = new Set(["u-provider", "c-sara"]);
+
+export function fakeIsOnline(id: string): boolean {
+  return DEMO_ONLINE.has(id) || fakeUserFromToken(getAccessToken())?.id === id;
+}
+
+const DEMO_MEMBER_SINCE: Record<string, string> = {
+  "u-customer": "2025-03-14T10:00:00.000Z",
+  "u-provider": "2024-11-02T10:00:00.000Z",
+};
+
+/* GET /api/v1/users/:id
+   200 { id, fullName, avatarUrl, role, memberSince, isOnline, friendship, friendRequestId }
+   400 INVALID_USER_ID · 404 NOT_FOUND */
+export async function getUser(id: string): Promise<PublicUser> {
+  await wait(400);
+  const person = fakePerson(id);
+  if (!person) throw new ApiError(404, "NOT_FOUND", "The user was not found.");
+
+  const viewerId = fakeUserFromToken(getAccessToken())?.id ?? null;
+  let friendship: Friendship = "none";
+  let friendRequestId: string | null = null;
+  const row = viewerId && viewerId !== id ? friendshipBetween(viewerId, id) : undefined;
+  if (row?.status === "accepted") friendship = "friends";
+  else if (row) {
+    friendship = row.requesterId === viewerId ? "pending_sent" : "pending_received";
+    friendRequestId = row.id;
+  }
+
+  return {
+    ...person,
+    memberSince: DEMO_MEMBER_SINCE[id] ?? "2025-06-01T10:00:00.000Z",
+    isOnline: fakeIsOnline(id),
+    friendship,
+    friendRequestId,
+  };
 }

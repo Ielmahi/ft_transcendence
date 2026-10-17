@@ -1,6 +1,8 @@
 import { fakeUserById, fakeUserFromToken, type Role } from "./auth";
 import { ApiError, type ErrorDetail } from "./errors";
-import { fakeCleanerCard, fakeProviderIdOf, getProvider, type Page } from "./providers";
+import { fakeNotify } from "./notificationStore";
+import { fakeCleanerCard, fakeProviderIdOf, fakeUserIdOfProvider, getProvider, type Page } from "./providers";
+import { readReviews } from "./reviewStore";
 import { getAccessToken } from "./token";
 
 /* The bookings API (Oumaima), as the screens see it. Fake for now, in the
@@ -44,13 +46,20 @@ export type Booking = {
 
 /* What the current user may do on this booking right now. The server decides
    from the status and who is asking, so the screens never copy those rules. */
-export type BookingAction = "accept" | "decline" | "complete" | "cancel";
+export type BookingAction = "accept" | "decline" | "complete" | "cancel" | "review";
+
+/* The actions that change the status; "review" has its own endpoint. */
+export type BookingTransition = Exclude<BookingAction, "review">;
+
+/* The client's review of a finished job, shown to both sides. */
+export type BookingReview = { rating: number; comment: string | null; createdAt: string };
 
 export type BookingDetail = {
   booking: Booking;
   /* Which side the viewer is on: the page shows the other person. */
   as: Role;
   allowedActions: BookingAction[];
+  review: BookingReview | null;
 };
 
 /* One row of a dashboard: GET /bookings. counterpart is the other person:
@@ -173,13 +182,38 @@ function sideOf(booking: StoredBooking, me: Viewer): Role | null {
 }
 
 /* The status rules, in one place (on the real server, too):
-   - the client can cancel until the job is done;
+   - the client can cancel until the job is done, then review it once;
    - the cleaner accepts or declines a request, then completes or cancels. */
-function actionsFor(status: BookingStatus, side: Role): BookingAction[] {
-  if (side === "customer") return status === "requested" || status === "accepted" ? ["cancel"] : [];
+function actionsFor(booking: StoredBooking, side: Role): BookingAction[] {
+  const { status } = booking;
+  if (side === "customer") {
+    if (status === "requested" || status === "accepted") return ["cancel"];
+    return status === "completed" && !reviewOf(booking.id) ? ["review"] : [];
+  }
   if (status === "requested") return ["accept", "decline"];
   if (status === "accepted") return ["complete", "cancel"];
   return [];
+}
+
+export function reviewOf(bookingId: string): BookingReview | null {
+  const review = readReviews().find((r) => r.bookingId === bookingId);
+  return review ? { rating: review.rating, comment: review.comment, createdAt: review.createdAt } : null;
+}
+
+/* Fake only, for the reviews fake: a booking and who is asking. */
+export function fakeBookingFor(id: string): { booking: StoredBooking; side: Role | null } | null {
+  const booking = readStore().find((b) => b.id === id);
+  return booking ? { booking, side: sideOf(booking, viewer()) } : null;
+}
+
+export function fakeCustomerOf(id: string): Person {
+  return customerOf(id);
+}
+
+/* Fake only: the demo clients that exist only in bookings (Sara, Adil…). */
+export function fakeDemoCustomer(id: string): Person | null {
+  const name = FAKE_CUSTOMERS[id];
+  return name ? { id, fullName: name, avatarUrl: null } : null;
 }
 
 function customerOf(id: string): Person {
@@ -250,6 +284,11 @@ export async function createBooking(input: NewBooking): Promise<CreatedBooking> 
     createdAt: new Date().toISOString(),
   };
   saveToStore(stored);
+  fakeNotify(fakeUserIdOfProvider(provider.id), "booking_requested", {
+    bookingId: stored.id,
+    customerId: me.userId,
+    actorName: customerOf(me.userId).fullName,
+  });
 
   return { id: stored.id, status: stored.status, price: stored.price };
 }
@@ -286,7 +325,7 @@ export async function listBookings(query: {
     hours: b.hours,
     price: b.price,
     counterpart: person(query.as === "customer" ? providerOf(b.providerId, "en") : customerOf(b.customerId)),
-    allowedActions: actionsFor(b.status, query.as),
+    allowedActions: actionsFor(b, query.as),
   }));
 
   return { data, page: query.page, perPage: query.perPage, total: rows.length, counts };
@@ -307,11 +346,12 @@ export async function getBooking(id: string, locale: Locale): Promise<BookingDet
   return {
     booking: { ...rest, provider: providerOf(providerId, locale), customer: customerOf(customerId) },
     as: side,
-    allowedActions: actionsFor(stored.status, side),
+    allowedActions: actionsFor(stored, side),
+    review: reviewOf(stored.id),
   };
 }
 
-const NEXT_STATUS: Record<BookingAction, BookingStatus> = {
+const NEXT_STATUS: Record<BookingTransition, BookingStatus> = {
   accept: "accepted",
   decline: "declined",
   complete: "completed",
@@ -322,15 +362,30 @@ const NEXT_STATUS: Record<BookingAction, BookingStatus> = {
    200 { booking: { status } } · 404 NOT_FOUND · 409 INVALID_TRANSITION
    The real server updates "where status = the expected one", so two clicks
    (or the client cancelling while the cleaner accepts) can't both win. */
-export async function runBookingAction(id: string, action: BookingAction): Promise<{ status: BookingStatus }> {
+export async function runBookingAction(id: string, action: BookingTransition): Promise<{ status: BookingStatus }> {
   await wait(600);
   const me = viewer();
   const stored = readStore().find((b) => b.id === id);
   const side = stored ? sideOf(stored, me) : null;
   if (!stored || !side) throw new ApiError(404, "NOT_FOUND");
-  if (!actionsFor(stored.status, side).includes(action)) throw new ApiError(409, "INVALID_TRANSITION");
+  if (!actionsFor(stored, side).includes(action)) throw new ApiError(409, "INVALID_TRANSITION");
 
   const status = NEXT_STATUS[action];
   saveToStore({ ...stored, status });
+
+  /* The other side is told: booking_accepted, booking_cancelled… */
+  const actorName =
+    side === "customer" ? customerOf(stored.customerId).fullName : providerOf(stored.providerId, "en").fullName;
+  fakeNotify(side === "customer" ? fakeUserIdOfProvider(stored.providerId) : stored.customerId, `booking_${status}`, {
+    bookingId: stored.id,
+    actorId: me.userId,
+    actorName,
+  });
   return { status };
+}
+
+/* Fake only, for the chat and reviews fakes: the account of the other
+   person on a booking. */
+export function fakeOtherParticipant(booking: StoredBooking, side: Role): string | null {
+  return side === "customer" ? fakeUserIdOfProvider(booking.providerId) : booking.customerId;
 }
