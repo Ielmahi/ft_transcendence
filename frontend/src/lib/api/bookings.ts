@@ -209,6 +209,12 @@ export function fakeCustomerOf(id: string): Person {
   return customerOf(id);
 }
 
+/* Fake only: the demo clients that exist only in bookings (Sara, Adil…). */
+export function fakeDemoCustomer(id: string): Person | null {
+  const name = FAKE_CUSTOMERS[id];
+  return name ? { id, fullName: name, avatarUrl: null } : null;
+}
+
 function customerOf(id: string): Person {
   const user = fakeUserById(id);
   return { id, fullName: user?.fullName ?? FAKE_CUSTOMERS[id] ?? "Client", avatarUrl: user?.avatarUrl ?? null };

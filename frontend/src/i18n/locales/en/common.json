@@ -8,7 +8,8 @@
     "logout": "Log out",
     "account": "Your account",
     "settings": "Settings",
-    "myJobs": "My jobs"
+    "myJobs": "My jobs",
+    "myProfile": "My profile"
   },
   "auth": {
     "panel": {
@@ -91,7 +92,9 @@
     "reviews_other": "{{count}} reviews",
     "ratingOutOfFive": "{{value}} out of 5",
     "close": "Close",
-    "new": "New"
+    "new": "New",
+    "online": "Online",
+    "offline": "Offline"
   },
   "landing": {
     "subtitle": "Real reviews, clear hourly prices, cleaners near you. Book in a minute.",
@@ -351,6 +354,42 @@
     "clientReview": "{{name}}'s review",
     "leaveReview": "Leave a review",
     "leaveReviewHint": "How did it go with {{name}}? It takes a minute."
+  },
+  "userProfile": {
+    "edit": "Edit my profile",
+    "role": {
+      "customer": "Client",
+      "provider": "Cleaner"
+    },
+    "selfNote": "This is your public profile: what other people see. Your email and phone number are never shown.",
+    "notFound": {
+      "title": "Profile not found",
+      "message": "This account doesn't exist or is no longer active."
+    }
+  },
+  "friends": {
+    "add": "Add friend",
+    "sending": "Please wait…",
+    "requestSent": "Request sent",
+    "cancelRequest": "Cancel request",
+    "accept": "Accept",
+    "decline": "Decline",
+    "friends": "Friends",
+    "remove": "Remove",
+    "removeConfirm": {
+      "title": "Remove {{name}} from your friends?",
+      "message": "You can send a new request later.",
+      "confirm": "Yes, remove"
+    },
+    "toast": {
+      "sent": "Friend request sent to {{name}}",
+      "accepted": "You and {{name}} are now friends",
+      "cancelled": "Request cancelled",
+      "declined": "Request declined",
+      "removed": "{{name}} was removed from your friends",
+      "changed": "This changed in the meantime. Here's the latest.",
+      "failed": "That didn't work. Try again."
+    }
   },
   "chat": {
     "title": "Messages",

@@ -18,6 +18,7 @@ import { Search } from "./pages/Search";
 import { Settings } from "./pages/Settings";
 import { Terms } from "./pages/Terms";
 import { UiKit } from "./pages/UiKit";
+import { UserProfile } from "./pages/UserProfile";
 
 /* Address -> page. Routes nested inside AppShell share the header and footer
    (the page appears in its <Outlet />). Login and register have their own
@@ -47,6 +48,7 @@ export function AppRoutes() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/bookings/:id" element={<BookingDetail />} />
             <Route path="/settings" element={<Settings />} />
+            <Route path="/users/:id" element={<UserProfile />} />
           </Route>
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
