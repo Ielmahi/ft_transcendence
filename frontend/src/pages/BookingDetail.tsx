@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useParams } from "react-router";
+import { ChatPanel } from "../components/chat/ChatPanel";
 import { Avatar } from "../components/ui/Avatar";
 import { Button, buttonClasses } from "../components/ui/Button";
 import { Container } from "../components/ui/Container";
@@ -24,6 +25,7 @@ import {
   type BookingTransition,
 } from "../lib/api/bookings";
 import { isNotFound } from "../lib/api/errors";
+import { useAuth } from "../lib/auth/AuthProvider";
 import { formatDate, formatDateTime } from "../lib/format";
 
 type State =
@@ -43,6 +45,7 @@ export function BookingDetail() {
   const location = useLocation();
   const { t, i18n } = useTranslation();
   const locale = i18n.language as "fr" | "ar" | "en";
+  const { user } = useAuth();
 
   const [state, setState] = useState<State>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
@@ -112,6 +115,12 @@ export function BookingDetail() {
   const { booking, as, allowedActions, review } = state.detail;
   const name = as === "customer" ? booking.provider.fullName : booking.customer.fullName;
   const justSent = as === "customer" && arrivedFromForm(location.state) && booking.status === "requested";
+  /* The chat opens once the cleaner accepts, and stays readable (not
+     writable) once the job is done. */
+  const chatOpen = booking.status === "accepted" || booking.status === "completed";
+  const other = as === "customer" ? booking.provider : booking.customer;
+  /* Re-read the booking quietly: no skeleton flash after an action. */
+  const refresh = () => getBooking(id, locale).then((detail) => setState({ status: "done", detail }));
 
   return (
     <Container className="py-10">
@@ -147,7 +156,9 @@ export function BookingDetail() {
         </p>
       </Reveal>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem]">
+      {/* minmax(0, 1fr): the main column never grows wider than its share,
+          whatever text is inside. */}
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-8">
           <Reveal>
             <section className="rounded-card border border-line bg-surface p-6">
@@ -157,6 +168,19 @@ export function BookingDetail() {
               </div>
             </section>
           </Reveal>
+
+          {chatOpen && user && (
+            <Reveal delay={0.05}>
+              <ChatPanel
+                key={booking.id}
+                bookingId={booking.id}
+                meId={user.id}
+                other={other}
+                readOnly={booking.status !== "accepted"}
+                onClosed={refresh}
+              />
+            </Reveal>
+          )}
 
           {review && (
             <Reveal delay={0.05}>
@@ -175,10 +199,7 @@ export function BookingDetail() {
               booking={booking}
               as={as}
               allowedActions={allowedActions}
-              /* Re-read the booking quietly: no skeleton flash after an action. */
-              onChanged={() =>
-                getBooking(id, locale).then((detail) => setState({ status: "done", detail }))
-              }
+              onChanged={refresh}
             />
           </Reveal>
         </aside>
@@ -324,7 +345,7 @@ function ReviewCard({ review, as, name }: { review: BookingReview; as: Role; nam
         <Rating value={review.rating} />
       </div>
       {review.comment && (
-        <p dir="auto" className="mt-3 whitespace-pre-line text-sm">
+        <p dir="auto" className="mt-3 whitespace-pre-line text-sm [overflow-wrap:anywhere]">
           {review.comment}
         </p>
       )}
@@ -343,13 +364,15 @@ function BookingDetails({ booking }: { booking: Booking }) {
       <dl className="mt-4 divide-y divide-line text-sm">
         <Row label={t("booking.when")}>{formatDateTime(booking.scheduledAt, i18n.language)}</Row>
         <Row label={t("booking.address")}>
-          <span dir="auto">{booking.address}</span>
+          <span dir="auto" className="[overflow-wrap:anywhere]">
+            {booking.address}
+          </span>
         </Row>
         <Row label={t("booking.duration")}>{t("booking.hoursCount", { count: booking.hours })}</Row>
         {booking.notes && (
           <Row label={t("bookingDetail.notes")}>
             {/* Keeps the line breaks the customer typed. */}
-            <span dir="auto" className="whitespace-pre-line">
+            <span dir="auto" className="whitespace-pre-line [overflow-wrap:anywhere]">
               {booking.notes}
             </span>
           </Row>
@@ -366,7 +389,7 @@ function BookingDetails({ booking }: { booking: Booking }) {
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid gap-1 py-3 sm:grid-cols-[10rem_1fr] sm:gap-4">
+    <div className="grid gap-1 py-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
       <dt className="text-muted">{label}</dt>
       <dd>{children}</dd>
     </div>
@@ -458,13 +481,18 @@ function Actions({
 
       {open && (
         <div className="mt-6 space-y-3 border-t border-line pt-6">
-          {/* The chat (Boxee's WebSocket) plugs in here. Until it exists, and
-              while the request waits for an answer, the button is off. */}
+          {/* Takes the user to the conversation. Off while the request waits
+              for an answer: the chat opens once it's accepted. */}
           <Button
             fullWidth
             variant={actions.length > 0 && as === "provider" ? "secondary" : "primary"}
-            disabled
+            disabled={booking.status !== "accepted"}
             aria-describedby={booking.status === "requested" ? hintId : undefined}
+            onClick={() => {
+              const composer = document.getElementById("chat-composer");
+              composer?.scrollIntoView({ behavior: "smooth", block: "center" });
+              composer?.focus({ preventScroll: true });
+            }}
           >
             <Icon name="chat" className="h-5 w-5" />
             {t("bookingDetail.message")}
