@@ -9,7 +9,10 @@
     "account": "Your account",
     "settings": "Settings",
     "myJobs": "My jobs",
-    "myProfile": "My profile"
+    "myProfile": "My profile",
+    "friends": "Friends",
+    "friendRequests_one": "request waiting",
+    "friendRequests_other": "requests waiting"
   },
   "auth": {
     "panel": {
@@ -389,6 +392,33 @@
       "removed": "{{name}} was removed from your friends",
       "changed": "This changed in the meantime. Here's the latest.",
       "failed": "That didn't work. Try again."
+    }
+  },
+  "friendsPage": {
+    "title": "Friends",
+    "subtitle": "The people you know on M3allem.ma, and who is online.",
+    "tabs": {
+      "friends": "Friends",
+      "received": "Received",
+      "sent": "Sent"
+    },
+    "since": "Friends since {{date}}",
+    "receivedOn": "Asked on {{date}}",
+    "sentOn": "Sent on {{date}}",
+    "error": "We couldn't load your friends. Check your connection and try again.",
+    "empty": {
+      "friends": {
+        "title": "No friends yet",
+        "text": "Add people from their profile: a cleaner you booked, or a client you cleaned for."
+      },
+      "received": {
+        "title": "No requests",
+        "text": "When someone sends you a friend request, it shows up here."
+      },
+      "sent": {
+        "title": "Nothing sent",
+        "text": "Requests you send wait here until they're answered."
+      }
     }
   },
   "chat": {

@@ -9,7 +9,10 @@
     "account": "Votre compte",
     "settings": "Paramètres",
     "myJobs": "Mes missions",
-    "myProfile": "Mon profil"
+    "myProfile": "Mon profil",
+    "friends": "Amis",
+    "friendRequests_one": "demande en attente",
+    "friendRequests_other": "demandes en attente"
   },
   "auth": {
     "panel": {
@@ -389,6 +392,33 @@
       "removed": "{{name}} a été retiré·e de vos amis",
       "changed": "Quelque chose a changé entre-temps. Voici la dernière version.",
       "failed": "Ça n'a pas marché. Réessayez."
+    }
+  },
+  "friendsPage": {
+    "title": "Amis",
+    "subtitle": "Les personnes que vous connaissez sur M3allem.ma, et qui est en ligne.",
+    "tabs": {
+      "friends": "Amis",
+      "received": "Reçues",
+      "sent": "Envoyées"
+    },
+    "since": "Amis depuis le {{date}}",
+    "receivedOn": "Reçue le {{date}}",
+    "sentOn": "Envoyée le {{date}}",
+    "error": "Impossible de charger vos amis. Vérifiez votre connexion et réessayez.",
+    "empty": {
+      "friends": {
+        "title": "Pas encore d'amis",
+        "text": "Ajoutez des personnes depuis leur profil : une professionnelle réservée, ou un client chez qui vous avez fait le ménage."
+      },
+      "received": {
+        "title": "Aucune demande",
+        "text": "Quand quelqu'un vous envoie une demande d'ami, elle apparaît ici."
+      },
+      "sent": {
+        "title": "Rien d'envoyé",
+        "text": "Les demandes que vous envoyez attendent ici une réponse."
+      }
     }
   },
   "chat": {
