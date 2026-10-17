@@ -5,6 +5,7 @@ import { Avatar } from "../components/ui/Avatar";
 import { Icon } from "../components/ui/Icon";
 import { useToast } from "../components/ui/Toast";
 import type { User } from "../lib/api/auth";
+import { getFriendRequests } from "../lib/api/friends";
 import { useAuth } from "../lib/auth/AuthProvider";
 
 /* The avatar in the header, opening a small panel: who you are, bookings
@@ -17,8 +18,22 @@ export function UserMenu({ user }: { user: User }) {
   const navigate = useNavigate();
   const toast = useToast();
   const [open, setOpen] = useState(false);
+  /* Friend requests waiting for an answer, read each time the menu opens. */
+  const [incoming, setIncoming] = useState(0);
   const panelId = useId();
   const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    let current = true;
+    getFriendRequests().then(
+      (requests) => current && setIncoming(requests.incoming.length),
+      () => {},
+    );
+    return () => {
+      current = false;
+    };
+  }, [open]);
 
   /* Closes on a click outside or on Escape, like every menu people know. */
   useEffect(() => {
@@ -76,6 +91,19 @@ export function UserMenu({ user }: { user: User }) {
             className="block rounded-field px-3 py-2 text-sm hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
             {t("nav.myProfile")}
+          </Link>
+          <Link
+            to={incoming > 0 ? "/friends?tab=received" : "/friends"}
+            onClick={() => setOpen(false)}
+            className="flex items-center justify-between rounded-field px-3 py-2 text-sm hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            {t("nav.friends")}
+            {incoming > 0 && (
+              <span className="rounded-full bg-brand-600 px-2 py-0.5 text-xs font-medium text-white">
+                {incoming}
+                <span className="sr-only"> {t("nav.friendRequests", { count: incoming })}</span>
+              </span>
+            )}
           </Link>
           {/* Also here because the header links are hidden on phones. */}
           <Link

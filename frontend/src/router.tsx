@@ -6,6 +6,7 @@ import { useAuth } from "./lib/auth/AuthProvider";
 import { BookingDetail } from "./pages/BookingDetail";
 import { BookingRequest } from "./pages/BookingRequest";
 import { CleanerProfile } from "./pages/CleanerProfile";
+import { Friends } from "./pages/Friends";
 import { Dashboard } from "./pages/Dashboard";
 import { Landing } from "./pages/Landing";
 import { LeaveReview } from "./pages/LeaveReview";
@@ -49,6 +50,7 @@ export function AppRoutes() {
             <Route path="/bookings/:id" element={<BookingDetail />} />
             <Route path="/settings" element={<Settings />} />
             <Route path="/users/:id" element={<UserProfile />} />
+            <Route path="/friends" element={<Friends />} />
           </Route>
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
