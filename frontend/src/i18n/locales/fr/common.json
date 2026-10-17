@@ -346,6 +346,41 @@
       "keep": "Retour",
       "running": "Un instant…",
       "failed": "Ça n'a pas marché. Actualisez la page et réessayez."
+    },
+    "yourReview": "Votre avis",
+    "clientReview": "L'avis de {{name}}",
+    "leaveReview": "Donner mon avis",
+    "leaveReviewHint": "Comment ça s'est passé avec {{name}} ? Ça prend une minute."
+  },
+  "review": {
+    "title": "Comment s'est passé le ménage avec {{name}} ?",
+    "jobOn": "Ménage du {{date}}",
+    "rating": "Votre note",
+    "stars_one": "{{count}} étoile",
+    "stars_other": "{{count}} étoiles",
+    "levels": {
+      "1": "Décevant",
+      "2": "Moyen",
+      "3": "Bien",
+      "4": "Très bien",
+      "5": "Excellent"
+    },
+    "comment": "Commentaire (facultatif)",
+    "commentPlaceholder": "Qu'est-ce qui s'est bien passé ? Quelque chose à améliorer ?",
+    "public": "Votre avis apparaît sur le profil de {{name}}, avec votre nom.",
+    "submit": "Publier l'avis",
+    "sending": "Publication…",
+    "cancel": "Plus tard",
+    "thanks": "Merci ! Votre avis aide {{name}} et les autres clients.",
+    "failed": "Impossible de publier votre avis. Vérifiez votre connexion et réessayez.",
+    "backToBooking": "Retour à la réservation",
+    "already": {
+      "title": "Vous avez déjà donné votre avis",
+      "message": "Un avis par réservation. Merci de l'avoir partagé !"
+    },
+    "notYet": {
+      "title": "Pas encore terminé",
+      "message": "Vous pourrez donner votre avis quand {{name}} aura marqué la mission comme terminée."
     }
   },
   "dashboard": {
@@ -472,6 +507,7 @@
     "BAD_TYPE": "Utilisez une image JPG, PNG ou WebP.",
     "FILE_TOO_LARGE": "L'image dépasse {{max}} Mo.",
     "UNKNOWN_FIELD": "Ce champ ne se modifie pas ici.",
-    "RATE_OUT_OF_RANGE": "Entre {{min}} et {{max}} MAD."
+    "RATE_OUT_OF_RANGE": "Entre {{min}} et {{max}} MAD.",
+    "RATING_REQUIRED": "Choisissez de 1 à 5 étoiles."
   }
 }

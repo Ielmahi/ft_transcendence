@@ -1,5 +1,6 @@
 import { fakeUserById, fakeUserFromToken } from "./auth";
 import { ApiError, type ErrorDetail } from "./errors";
+import { readReviews, type StoredReview } from "./reviewStore";
 import { getAccessToken } from "./token";
 
 /* The cleaners API, as the screens see it. Today it answers from fake data
@@ -211,7 +212,24 @@ function allCleaners(): FakeCleaner[] {
     };
   });
   const ownedIds = new Set(owned.map((c) => c.id));
-  return [...FAKE_CLEANERS.filter((c) => !ownedIds.has(c.id)), ...owned];
+  return [...FAKE_CLEANERS.filter((c) => !ownedIds.has(c.id)), ...owned].map(withReviews);
+}
+
+/* Reviews clients left, newest first. */
+function reviewsOf(providerId: string): StoredReview[] {
+  return readReviews()
+    .filter((r) => r.providerId === providerId)
+    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+}
+
+/* A new review moves the average: the server does the same in the
+   transaction that saves the review (ratingAvg, reviewCount). */
+function withReviews(cleaner: FakeCleaner): FakeCleaner {
+  const added = reviewsOf(cleaner.id);
+  if (added.length === 0) return cleaner;
+  const count = cleaner.reviewCount + added.length;
+  const sum = cleaner.ratingAvg * cleaner.reviewCount + added.reduce((total, r) => total + r.rating, 0);
+  return { ...cleaner, reviewCount: count, ratingAvg: Math.round((sum / count) * 100) / 100 };
 }
 
 function toMine(cleaner: FakeCleaner): MyProviderProfile {
@@ -360,12 +378,18 @@ export async function listReviews(
   const cleaner = allCleaners().find((c) => c.id === id);
   if (!cleaner) throw new ApiError(404, "NOT_FOUND", "Provider not found");
 
+  /* Real reviews first (newest), then the made-up ones of the fake list. */
+  const added = reviewsOf(cleaner.id);
+  const made = cleaner.reviewCount - added.length;
   const total = cleaner.reviewCount;
   const start = (page - 1) * perPage;
   const count = Math.max(0, Math.min(perPage, total - start));
-  const data = Array.from({ length: count }, (_, i) =>
-    fakeReview(cleaner.id, start + i, cleaner.ratingAvg),
-  );
+  const data = Array.from({ length: count }, (_, i): Review => {
+    const index = start + i;
+    const real = added[index];
+    if (real) return { id: real.id, rating: real.rating, comment: real.comment, author: real.author, createdAt: real.createdAt };
+    return fakeReview(cleaner.id, index - added.length, made > 0 ? cleaner.ratingAvg : 0);
+  });
   return { data, page, perPage, total };
 }
 
