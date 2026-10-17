@@ -346,6 +346,41 @@
       "keep": "Go back",
       "running": "Please wait…",
       "failed": "That didn't work. Refresh the page and try again."
+    },
+    "yourReview": "Your review",
+    "clientReview": "{{name}}'s review",
+    "leaveReview": "Leave a review",
+    "leaveReviewHint": "How did it go with {{name}}? It takes a minute."
+  },
+  "review": {
+    "title": "How was the cleaning with {{name}}?",
+    "jobOn": "Cleaning on {{date}}",
+    "rating": "Your rating",
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars",
+    "levels": {
+      "1": "Poor",
+      "2": "Fair",
+      "3": "Good",
+      "4": "Very good",
+      "5": "Excellent"
+    },
+    "comment": "Comment (optional)",
+    "commentPlaceholder": "What went well? Anything {{name}} could do better?",
+    "public": "Your review appears on {{name}}'s profile, with your name.",
+    "submit": "Publish review",
+    "sending": "Publishing…",
+    "cancel": "Not now",
+    "thanks": "Thank you! Your review helps {{name}} and other clients.",
+    "failed": "Couldn't publish your review. Check your connection and try again.",
+    "backToBooking": "Back to the booking",
+    "already": {
+      "title": "You already reviewed this job",
+      "message": "One review per booking. Thanks for sharing it!"
+    },
+    "notYet": {
+      "title": "Not finished yet",
+      "message": "You can review once {{name}} marks the job as done."
     }
   },
   "dashboard": {
@@ -472,6 +507,7 @@
     "BAD_TYPE": "Use a JPG, PNG or WebP image.",
     "FILE_TOO_LARGE": "The image is larger than {{max}} MB.",
     "UNKNOWN_FIELD": "This field can't be changed here.",
-    "RATE_OUT_OF_RANGE": "Between {{min}} and {{max}} MAD."
+    "RATE_OUT_OF_RANGE": "Between {{min}} and {{max}} MAD.",
+    "RATING_REQUIRED": "Choose from 1 to 5 stars."
   }
 }

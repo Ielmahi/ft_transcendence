@@ -7,6 +7,7 @@ import { Container } from "../components/ui/Container";
 import { EmptyState } from "../components/ui/EmptyState";
 import { Icon } from "../components/ui/Icon";
 import { Modal } from "../components/ui/Modal";
+import { Rating } from "../components/ui/Rating";
 import { Reveal } from "../components/ui/Reveal";
 import { Skeleton } from "../components/ui/Skeleton";
 import { StatusPill } from "../components/ui/StatusPill";
@@ -18,7 +19,9 @@ import {
   type Booking,
   type BookingAction,
   type BookingDetail as Detail,
+  type BookingReview,
   type BookingStatus,
+  type BookingTransition,
 } from "../lib/api/bookings";
 import { isNotFound } from "../lib/api/errors";
 import { formatDate, formatDateTime } from "../lib/format";
@@ -106,7 +109,7 @@ export function BookingDetail() {
   }
 
   /* The same page for both sides: each sees the other person. */
-  const { booking, as, allowedActions } = state.detail;
+  const { booking, as, allowedActions, review } = state.detail;
   const name = as === "customer" ? booking.provider.fullName : booking.customer.fullName;
   const justSent = as === "customer" && arrivedFromForm(location.state) && booking.status === "requested";
 
@@ -150,10 +153,16 @@ export function BookingDetail() {
             <section className="rounded-card border border-line bg-surface p-6">
               <h2 className="text-sm font-semibold">{t("bookingDetail.progress")}</h2>
               <div className="mt-6">
-                <Progress booking={booking} as={as} name={name} />
+                <Progress booking={booking} as={as} name={name} reviewed={review !== null} />
               </div>
             </section>
           </Reveal>
+
+          {review && (
+            <Reveal delay={0.05}>
+              <ReviewCard review={review} as={as} name={booking.customer.fullName} />
+            </Reveal>
+          )}
 
           <Reveal delay={0.05}>
             <BookingDetails booking={booking} />
@@ -192,9 +201,23 @@ const CURRENT_STEP: Partial<Record<BookingStatus, number>> = {
   completed: 3,
 };
 
-function Progress({ booking, as, name }: { booking: Booking; as: Role; name: string }) {
+function Progress({
+  booking,
+  as,
+  name,
+  reviewed,
+}: {
+  booking: Booking;
+  as: Role;
+  name: string;
+  reviewed: boolean;
+}) {
   const { t, i18n } = useTranslation();
-  const current = CURRENT_STEP[booking.status];
+  /* A finished job is over for the cleaner, and for the client once they
+     reviewed it: every step done. Until the review, "Pay and review" is
+     still the client's current step. */
+  const finished = booking.status === "completed" && (as === "provider" || reviewed);
+  const current = finished ? STEPS.length : CURRENT_STEP[booking.status];
   /* The steps are worded for the reader: "Request sent" for the client,
      "Request received" for the cleaner. */
   const steps = as === "customer" ? "bookingDetail.steps" : "bookingDetail.stepsProvider";
@@ -285,6 +308,30 @@ function StepDot({ state }: { state: StepState }) {
   return <span className="relative h-8 w-8 shrink-0 rounded-full border-2 border-line bg-surface" />;
 }
 
+/* ---------- the client's review, once there is one ---------- */
+
+function ReviewCard({ review, as, name }: { review: BookingReview; as: Role; name: string }) {
+  const { t, i18n } = useTranslation();
+  return (
+    <section className="rounded-card border border-line bg-surface p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold">
+          {t(as === "customer" ? "bookingDetail.yourReview" : "bookingDetail.clientReview", { name })}
+        </h2>
+        <span className="text-xs text-muted">{formatDate(review.createdAt, i18n.language)}</span>
+      </div>
+      <div className="mt-3">
+        <Rating value={review.rating} />
+      </div>
+      {review.comment && (
+        <p dir="auto" className="mt-3 whitespace-pre-line text-sm">
+          {review.comment}
+        </p>
+      )}
+    </section>
+  );
+}
+
 /* ---------- what was booked ---------- */
 
 function BookingDetails({ booking }: { booking: Booking }) {
@@ -329,10 +376,10 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
 /* ---------- the other person and what the user can do ---------- */
 
 /* Actions that can't be undone ask first; accepting doesn't. */
-const NEEDS_CONFIRM: BookingAction[] = ["decline", "complete", "cancel"];
+const NEEDS_CONFIRM: BookingTransition[] = ["decline", "complete", "cancel"];
 
 /* The order buttons appear in, main action first. */
-const ACTION_ORDER: BookingAction[] = ["accept", "complete", "decline", "cancel"];
+const ACTION_ORDER: BookingTransition[] = ["accept", "complete", "decline", "cancel"];
 
 function Actions({
   booking,
@@ -348,15 +395,15 @@ function Actions({
   const { t } = useTranslation();
   const toast = useToast();
   const hintId = useId();
-  const [confirming, setConfirming] = useState<BookingAction | null>(null);
-  const [running, setRunning] = useState<BookingAction | null>(null);
+  const [confirming, setConfirming] = useState<BookingTransition | null>(null);
+  const [running, setRunning] = useState<BookingTransition | null>(null);
 
   const other = as === "customer" ? booking.provider : booking.customer;
   const name = other.fullName;
   const open = booking.status === "requested" || booking.status === "accepted";
   const actions = ACTION_ORDER.filter((a) => allowedActions.includes(a));
 
-  async function run(action: BookingAction) {
+  async function run(action: BookingTransition) {
     setRunning(action);
     try {
       await runBookingAction(booking.id, action);
@@ -396,6 +443,17 @@ function Actions({
         >
           {t("common.viewProfile")}
         </Link>
+      )}
+
+      {/* The job is done and not reviewed yet: the next thing to do. */}
+      {allowedActions.includes("review") && (
+        <div className="mt-6 space-y-2 border-t border-line pt-6">
+          <Link to={`/bookings/${booking.id}/review`} className={buttonClasses({ fullWidth: true })}>
+            <Icon name="star" className="h-5 w-5" />
+            {t("bookingDetail.leaveReview")}
+          </Link>
+          <p className="text-center text-xs text-muted">{t("bookingDetail.leaveReviewHint", { name })}</p>
+        </div>
       )}
 
       {open && (

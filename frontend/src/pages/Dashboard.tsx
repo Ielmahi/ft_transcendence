@@ -17,11 +17,12 @@ import {
   BOOKING_STATUSES,
   listBookings,
   runBookingAction,
-  type BookingAction,
   type BookingList,
   type BookingStatus,
   type BookingSummary,
+  type BookingTransition,
 } from "../lib/api/bookings";
+import { getMyProvider } from "../lib/api/providers";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { formatDateTime } from "../lib/format";
 
@@ -39,8 +40,23 @@ function parseStatus(value: string | null): BookingStatus {
 
 export function Dashboard() {
   const { t } = useTranslation();
-  const { user, providerProfile, needsOnboarding } = useAuth();
+  const { user, providerProfile, needsOnboarding, setProviderProfile } = useAuth();
   const [params, setParams] = useSearchParams();
+  const role = user?.role;
+
+  /* A cleaner's rating changes when clients review: read it fresh each time
+     the dashboard opens, not only at login. */
+  useEffect(() => {
+    if (role !== "provider") return;
+    let current = true;
+    getMyProvider().then(
+      ({ providerProfile: fresh }) => current && setProviderProfile(fresh),
+      () => {},
+    );
+    return () => {
+      current = false;
+    };
+  }, [role, setProviderProfile]);
 
   /* RequireAuth only lets a logged-in user reach this page. */
   if (!user) return null;
@@ -144,7 +160,7 @@ function BookingTabs({
 
   /* Accept answers at once; decline asks first, since it's final. After
      either, the list is read again quietly: the row moves to its new tab. */
-  async function run(booking: BookingSummary, action: BookingAction) {
+  async function run(booking: BookingSummary, action: BookingTransition) {
     setRunning(booking.id);
     try {
       await runBookingAction(booking.id, action);
@@ -297,6 +313,14 @@ function BookingRow({
             {t("bookingDetail.actions.decline.button")}
           </Button>
         </div>
+      ) : booking.allowedActions.includes("review") ? (
+        <Link
+          to={`/bookings/${booking.id}/review`}
+          className={buttonClasses({ size: "sm", variant: "secondary", className: "relative z-10" })}
+        >
+          <Icon name="star" className="h-4 w-4 text-star" />
+          {t("bookingDetail.leaveReview")}
+        </Link>
       ) : (
         <Icon name="arrow" className="h-5 w-5 text-muted rtl:rotate-180" />
       )}
