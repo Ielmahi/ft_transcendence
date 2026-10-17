@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useLocation, useParams } from "react-router";
 import { ChatPanel } from "../components/chat/ChatPanel";
@@ -426,7 +426,13 @@ function Actions({
   const open = booking.status === "requested" || booking.status === "accepted";
   const actions = ACTION_ORDER.filter((a) => allowedActions.includes(a));
 
+  /* Blocks a second click at once (disabled only applies at the next
+     render, so a fast double click would send the action twice). */
+  const inFlight = useRef(false);
+
   async function run(action: BookingTransition) {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setRunning(action);
     try {
       await runBookingAction(booking.id, action);
@@ -436,6 +442,7 @@ function Actions({
     } catch {
       toast(t("bookingDetail.actions.failed"), "error");
     } finally {
+      inFlight.current = false;
       setRunning(null);
     }
   }
@@ -459,14 +466,14 @@ function Actions({
           )}
         </div>
       </div>
-      {as === "customer" && (
-        <Link
-          to={`/cleaners/${booking.provider.id}`}
-          className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-700"
-        >
-          {t("common.viewProfile")}
-        </Link>
-      )}
+      {/* The client sees the cleaner's public page; the cleaner sees the
+          client's user profile. */}
+      <Link
+        to={as === "customer" ? `/cleaners/${booking.provider.id}` : `/users/${booking.customer.id}`}
+        className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-700"
+      >
+        {t("common.viewProfile")}
+      </Link>
 
       {/* The job is done and not reviewed yet: the next thing to do. */}
       {allowedActions.includes("review") && (

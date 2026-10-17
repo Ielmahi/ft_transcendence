@@ -8,7 +8,8 @@
     "logout": "تسجيل الخروج",
     "account": "حسابك",
     "settings": "الإعدادات",
-    "myJobs": "مهامي"
+    "myJobs": "مهامي",
+    "myProfile": "ملفي"
   },
   "auth": {
     "panel": {
@@ -95,7 +96,9 @@
     "reviews_other": "{{count}} تقييم",
     "ratingOutOfFive": "{{value}} من 5",
     "close": "إغلاق",
-    "new": "جديد"
+    "new": "جديد",
+    "online": "متصل",
+    "offline": "غير متصل"
   },
   "landing": {
     "subtitle": "تقييمات حقيقية، أسعار واضحة بالساعة، ومحترفون بالقرب منك. احجز في دقيقة.",
@@ -375,6 +378,42 @@
     "clientReview": "تقييم {{name}}",
     "leaveReview": "أضف تقييمك",
     "leaveReviewHint": "كيف كانت التجربة مع {{name}}؟ يستغرق ذلك دقيقة."
+  },
+  "userProfile": {
+    "edit": "تعديل ملفي",
+    "role": {
+      "customer": "زبون",
+      "provider": "عاملة نظافة"
+    },
+    "selfNote": "هذا ملفك العام: ما يراه الآخرون. لا يظهر بريدك الإلكتروني ولا رقم هاتفك أبداً.",
+    "notFound": {
+      "title": "الملف غير موجود",
+      "message": "هذا الحساب غير موجود أو لم يعد نشطاً."
+    }
+  },
+  "friends": {
+    "add": "إضافة صديق",
+    "sending": "لحظة…",
+    "requestSent": "تم إرسال الطلب",
+    "cancelRequest": "إلغاء الطلب",
+    "accept": "قبول",
+    "decline": "رفض",
+    "friends": "أصدقاء",
+    "remove": "إزالة",
+    "removeConfirm": {
+      "title": "إزالة {{name}} من أصدقائك؟",
+      "message": "يمكنك إرسال طلب جديد لاحقاً.",
+      "confirm": "نعم، أزل"
+    },
+    "toast": {
+      "sent": "تم إرسال طلب صداقة إلى {{name}}",
+      "accepted": "أنت و{{name}} أصدقاء الآن",
+      "cancelled": "تم إلغاء الطلب",
+      "declined": "تم رفض الطلب",
+      "removed": "تمت إزالة {{name}} من أصدقائك",
+      "changed": "تغيّر شيء في الأثناء. هذه آخر نسخة.",
+      "failed": "لم ينجح ذلك. حاول مرة أخرى."
+    }
   },
   "chat": {
     "title": "الرسائل",

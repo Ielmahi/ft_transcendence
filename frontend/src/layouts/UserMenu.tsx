@@ -70,6 +70,13 @@ export function UserMenu({ user }: { user: User }) {
             <p className="truncate text-sm text-muted">{user.email}</p>
           </div>
           <div className="my-1 border-t border-line" />
+          <Link
+            to={`/users/${user.id}`}
+            onClick={() => setOpen(false)}
+            className="block rounded-field px-3 py-2 text-sm hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            {t("nav.myProfile")}
+          </Link>
           {/* Also here because the header links are hidden on phones. */}
           <Link
             to="/dashboard"

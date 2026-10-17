@@ -8,7 +8,8 @@
     "logout": "Se déconnecter",
     "account": "Votre compte",
     "settings": "Paramètres",
-    "myJobs": "Mes missions"
+    "myJobs": "Mes missions",
+    "myProfile": "Mon profil"
   },
   "auth": {
     "panel": {
@@ -91,7 +92,9 @@
     "reviews_other": "{{count}} avis",
     "ratingOutOfFive": "{{value}} sur 5",
     "close": "Fermer",
-    "new": "Nouveau"
+    "new": "Nouveau",
+    "online": "En ligne",
+    "offline": "Hors ligne"
   },
   "landing": {
     "subtitle": "De vrais avis, des tarifs horaires clairs, des professionnels près de chez vous. Réservez en une minute.",
@@ -351,6 +354,42 @@
     "clientReview": "L'avis de {{name}}",
     "leaveReview": "Donner mon avis",
     "leaveReviewHint": "Comment ça s'est passé avec {{name}} ? Ça prend une minute."
+  },
+  "userProfile": {
+    "edit": "Modifier mon profil",
+    "role": {
+      "customer": "Client",
+      "provider": "Professionnelle"
+    },
+    "selfNote": "Voici votre profil public : ce que les autres voient. Votre e-mail et votre téléphone ne sont jamais affichés.",
+    "notFound": {
+      "title": "Profil introuvable",
+      "message": "Ce compte n'existe pas ou n'est plus actif."
+    }
+  },
+  "friends": {
+    "add": "Ajouter en ami",
+    "sending": "Un instant…",
+    "requestSent": "Demande envoyée",
+    "cancelRequest": "Annuler la demande",
+    "accept": "Accepter",
+    "decline": "Refuser",
+    "friends": "Amis",
+    "remove": "Retirer",
+    "removeConfirm": {
+      "title": "Retirer {{name}} de vos amis ?",
+      "message": "Vous pourrez envoyer une nouvelle demande plus tard.",
+      "confirm": "Oui, retirer"
+    },
+    "toast": {
+      "sent": "Demande d'ami envoyée à {{name}}",
+      "accepted": "{{name}} et vous êtes maintenant amis",
+      "cancelled": "Demande annulée",
+      "declined": "Demande refusée",
+      "removed": "{{name}} a été retiré·e de vos amis",
+      "changed": "Quelque chose a changé entre-temps. Voici la dernière version.",
+      "failed": "Ça n'a pas marché. Réessayez."
+    }
   },
   "chat": {
     "title": "Messages",

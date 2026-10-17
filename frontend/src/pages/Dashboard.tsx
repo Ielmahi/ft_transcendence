@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
 import { Avatar } from "../components/ui/Avatar";
@@ -158,9 +158,15 @@ function BookingTabs({
 
   useEffect(() => load(false), [load, attempt]);
 
+  /* Blocks a second click at once (disabled only applies at the next
+     render, so a fast double click would send the action twice). */
+  const inFlight = useRef(false);
+
   /* Accept answers at once; decline asks first, since it's final. After
      either, the list is read again quietly: the row moves to its new tab. */
   async function run(booking: BookingSummary, action: BookingTransition) {
+    if (inFlight.current) return;
+    inFlight.current = true;
     setRunning(booking.id);
     try {
       await runBookingAction(booking.id, action);
@@ -171,6 +177,7 @@ function BookingTabs({
       toast(t("bookingDetail.actions.failed"), "error");
       load(true);
     } finally {
+      inFlight.current = false;
       setRunning(null);
     }
   }

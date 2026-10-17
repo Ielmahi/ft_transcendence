@@ -110,9 +110,14 @@ export function ChatPanel({ bookingId, meId, other, readOnly, onClosed }: ChatPa
     }
   }
 
+  /* Two quick Enters must not send the message twice: the ref blocks the
+     second at once, before the next render. */
+  const inFlight = useRef(false);
+
   const send = useCallback(async () => {
     const body = text.trim();
-    if (!body || sending) return;
+    if (!body || inFlight.current) return;
+    inFlight.current = true;
     setSending(true);
     try {
       const { message } = await sendMessage(bookingId, body);
@@ -128,9 +133,10 @@ export function ChatPanel({ bookingId, meId, other, readOnly, onClosed }: ChatPa
         toast(t("chat.sendFailed"), "error");
       }
     } finally {
+      inFlight.current = false;
       setSending(false);
     }
-  }, [bookingId, onClosed, sending, t, text, toast]);
+  }, [bookingId, onClosed, t, text, toast]);
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
