@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Locale } from "../../generated/prisma/index.js";
 
 export const searchProvidersQuerySchema = z.object({
   cityId: z.string().uuid().optional(),
@@ -23,4 +24,29 @@ export const providerIdParamSchema = z.object({
 });
 
 export type ProviderIdParam = z.infer<typeof providerIdParamSchema>;
+
+//** IMANE's */
+
+export const createProviderBodySchema=z.strictObject({
+  cityId:z.uuid(),
+  hourlyRate: z.number()
+  .min(20)
+  .max(500)
+  .multipleOf(0.01, {
+    message: "Hourly rate must have at most two decimal places.",
+  }),
+  bio:z.string().trim().max(500).nullable().optional(),
+});
+export type createProviderBody=z.infer<typeof createProviderBodySchema>;
+
+export const updateProviderBodySchema=createProviderBodySchema
+  .partial()
+  .extend({
+    isAvailable:z.boolean().optional(),
+  });
+
+export type UpdateProviderBody=z.infer<typeof updateProviderBodySchema>;
+export const providerLocaleQuerySchema = z.strictObject({
+  locale: z.enum([Locale.fr, Locale.ar, Locale.en]).default(Locale.fr),
+});
 
