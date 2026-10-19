@@ -15,7 +15,11 @@ vi.mock("../../lib/db.ts", () => ({
   db: {
     user: { findUnique: queries.findUser, findMany: queries.findUsers },
     booking: { findUnique: queries.findBooking },
-    message: { create: queries.createMessage }
+    message: { create: queries.createMessage },
+    $transaction: async (work: (tx: unknown) => unknown) => work({
+      $queryRaw: async () => [],
+      booking: { findUnique: queries.findBooking }, message: { create: queries.createMessage }
+    })
   }
 }));
 
@@ -73,7 +77,7 @@ describe("saved message broadcasting through the real app", () => {
     );
     queries.findBooking.mockImplementation(async ({ where }) => {
       if (where.id.toLowerCase() === bookingId) {
-        return { customerId, provider: { userId: cleanerId } };
+        return { customerId, status: "accepted", provider: { userId: cleanerId } };
       }
       if (where.id.toLowerCase() === otherBookingId) {
         return { customerId: outsiderId, provider: { userId: cleanerId } };

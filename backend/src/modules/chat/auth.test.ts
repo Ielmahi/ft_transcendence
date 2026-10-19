@@ -18,7 +18,11 @@ vi.mock("../../lib/db.ts", () => ({
     user: { findUnique: queries.findUser },
     booking: { findUnique: queries.findBooking },
     message: { findMany: queries.findMessages, create: queries.createMessage },
-    refreshToken: { create: queries.createRefreshToken }
+    refreshToken: { create: queries.createRefreshToken },
+    $transaction: async (work: (tx: unknown) => unknown) => work({
+      $queryRaw: async () => [],
+      booking: { findUnique: queries.findBooking }, message: { create: queries.createMessage }
+    })
   }
 }));
 
@@ -67,7 +71,7 @@ describe("chat authentication through the real app and token verifier", () => {
       id: where.id ?? customerId, email: "customer@example.invalid",
       fullName: "Chat customer", role: "customer", status: "active", passwordHash
     }));
-    queries.findBooking.mockResolvedValue({ customerId, provider: { userId: cleanerId } });
+    queries.findBooking.mockResolvedValue({ customerId, status: "accepted", provider: { userId: cleanerId } });
     queries.findMessages.mockResolvedValue([]);
     queries.createMessage.mockImplementation(async ({ data }) => ({ id: "saved-message", ...data }));
     app = await buildApp();

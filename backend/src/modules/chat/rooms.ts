@@ -54,13 +54,21 @@ export function createChatRooms(onLookupError: (error: unknown) => void = () => 
   }
 
   async function broadcastMessage(message: Message) {
-    const payload = JSON.stringify({
+    await broadcastEvent(message.bookingId, {
       type: "chat.message",
       bookingId: message.bookingId,
       message
     });
+  }
 
-    const roomId = message.bookingId.toLowerCase();
+  async function broadcastRead(bookingId: string, userId: string, readAt: Date) {
+    await broadcastEvent(bookingId, { type: "chat.read", bookingId, userId, readAt });
+  }
+
+  async function broadcastEvent(bookingId: string, event: object) {
+    const payload = JSON.stringify(event);
+
+    const roomId = bookingId.toLowerCase();
     const connections = rooms.get(roomId);
     if (connections === undefined) return;
 
@@ -68,13 +76,13 @@ export function createChatRooms(onLookupError: (error: unknown) => void = () => 
       // Connections can disconnect or expire while the account query runs.
       if (rooms.get(roomId)?.get(socket) !== user) return false;
       if (socket.readyState !== socket.OPEN) {
-        removeConnection(message.bookingId, socket);
+        removeConnection(bookingId, socket);
         return false;
       }
 
       // A busy event loop may delay the expiry timer; check again before delivery.
       if (!Number.isFinite(user.expiresAt) || user.expiresAt <= Date.now()) {
-        removeConnection(message.bookingId, socket);
+        removeConnection(bookingId, socket);
         socket.close(1008, "Access token expired");
         return false;
       }
@@ -96,7 +104,7 @@ export function createChatRooms(onLookupError: (error: unknown) => void = () => 
       // The message is already saved. Stop delivery without undoing that success.
       for (const [socket, user] of recipients) {
         if (!canReceive(socket, user)) continue;
-        removeConnection(message.bookingId, socket);
+        removeConnection(bookingId, socket);
         socket.close(1011, "Unable to verify chat access");
       }
       return;
@@ -113,18 +121,18 @@ export function createChatRooms(onLookupError: (error: unknown) => void = () => 
       try {
         socket.send(payload, error => {
           if (error) {
-            removeConnection(message.bookingId, socket);
+            removeConnection(bookingId, socket);
             socket.terminate();
           }
         });
       } catch {
-        removeConnection(message.bookingId, socket);
+        removeConnection(bookingId, socket);
         socket.terminate();
       }
     }
   }
 
-  return { addConnection, removeConnection, getConnections, broadcastMessage };
+  return { addConnection, removeConnection, getConnections, broadcastMessage, broadcastRead };
 }
 
 export type ChatRooms = ReturnType<typeof createChatRooms>;

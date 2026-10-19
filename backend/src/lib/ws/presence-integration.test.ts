@@ -5,10 +5,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "../../app.ts";
 import { createAccessToken } from "../auth/tokens.ts";
 
-const queries = vi.hoisted(() => ({ findUser: vi.fn(), findBooking: vi.fn(), findNotifications: vi.fn() }));
+const queries = vi.hoisted(() => ({ findUser: vi.fn(), findBooking: vi.fn(), findNotifications: vi.fn(), countUnread: vi.fn() }));
 vi.mock("../db.ts", () => ({ db: {
   user: { findUnique: queries.findUser }, booking: { findUnique: queries.findBooking },
-  notification: { findMany: queries.findNotifications }
+  notification: { findMany: queries.findNotifications, count: queries.countUnread }
 } }));
 
 const userId = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
@@ -28,6 +28,7 @@ describe("presence through authenticated chat and notification sockets", () => {
     queries.findUser.mockImplementation(async ({ where }) => ({ id: where.id, status: "active" }));
     queries.findBooking.mockResolvedValue({ customerId: userId, provider: { userId: otherId } });
     queries.findNotifications.mockResolvedValue([]);
+    queries.countUnread.mockResolvedValue(0);
     sockets = [];
     app = await buildApp();
     await app.register(async plugin => {

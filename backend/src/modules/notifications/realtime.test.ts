@@ -8,11 +8,11 @@ import { createAccessToken } from "../../lib/auth/tokens.ts";
 import { BookingService } from "../bookings/service.ts";
 
 const queries = vi.hoisted(() => ({
-  findUser: vi.fn(), findBooking: vi.fn(), findProvider: vi.fn(), createBooking: vi.fn(),
+  findUser: vi.fn(), findActors: vi.fn(), findBooking: vi.fn(), findProvider: vi.fn(), createBooking: vi.fn(),
   updateBooking: vi.fn(), createNotification: vi.fn(), transaction: vi.fn()
 }));
 vi.mock("../../lib/db.ts", () => ({
-  db: { user: { findUnique: queries.findUser }, booking: { findUnique: queries.findBooking }, $transaction: queries.transaction }
+  db: { user: { findUnique: queries.findUser, findMany: queries.findActors }, booking: { findUnique: queries.findBooking }, $transaction: queries.transaction }
 }));
 
 const customerId = "11111111-1111-4111-8111-111111111111";
@@ -68,6 +68,7 @@ describe("notification realtime through the real app and sockets", () => {
     vi.stubEnv("LOG_LEVEL", "silent");
     sockets = [];
     queries.findUser.mockImplementation(async ({ where }) => ({ id: where.id, status: "active" }));
+    queries.findActors.mockImplementation(async ({ where }) => where.id.in.map((id: string) => ({ id, fullName: "Test actor" })));
     queries.findBooking.mockResolvedValue(booking);
     queries.findProvider.mockResolvedValue({ id: providerId, userId: cleanerId, isAvailable: true, hourlyRate: 60 });
     queries.createBooking.mockResolvedValue(booking);
@@ -107,7 +108,7 @@ describe("notification realtime through the real app and sockets", () => {
     for (const client of [first, second, customer, outsider]) await flush(client.socket);
     const event = { type: "notification.created", notification: {
       ...saved, createdAt: saved.createdAt.toISOString(), userId: cleanerId,
-      type: "booking_requested", payload: { bookingId, customerId }
+      type: "booking_requested", payload: { bookingId, customerId, actorName: "Test actor" }
     } };
     expect(first.events).toEqual([event]);
     expect(second.events).toEqual([event]);
@@ -130,7 +131,7 @@ describe("notification realtime through the real app and sockets", () => {
     await flush(client.socket);
     expect(client.events).toEqual([{ type: "notification.created", notification: {
       ...saved, createdAt: saved.createdAt.toISOString(), userId: recipient,
-      type: `booking_${status}`, payload: { bookingId, actorId: actor }
+      type: `booking_${status}`, payload: { bookingId, actorId: actor, actorName: "Test actor" }
     } }]);
   });
 

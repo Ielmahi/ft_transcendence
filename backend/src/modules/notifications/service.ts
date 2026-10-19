@@ -1,11 +1,13 @@
 import { db } from "../../lib/db.ts";
 import type { Prisma } from "../../generated/prisma/client.js";
+import { withActorNames } from "./actors.ts";
 
 const uuidFormat = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface NotificationListOptions {
   limit?: number;
   cursor?: string;
+  unread?: boolean;
 }
 
 export class NotificationListError extends Error {
@@ -56,7 +58,7 @@ export async function getNotifications(
   }
 
   const query: Prisma.NotificationFindManyArgs = {
-    where: { userId },
+    where: { userId, ...(options.unread ? { readAt: null } : {}) },
     // The ID gives a stable order when notifications share a timestamp.
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     take: limit + 1 // One extra row tells us whether another page exists.
@@ -67,8 +69,11 @@ export async function getNotifications(
     query.skip = 1; // Do not repeat the cursor notification.
   }
 
-  const rows = await db.notification.findMany(query);
-  const notifications = rows.slice(0, limit);
+  const [rows, unreadTotal] = await Promise.all([
+    db.notification.findMany(query),
+    db.notification.count({ where: { userId, readAt: null } })
+  ]);
+  const notifications = await withActorNames(rows.slice(0, limit));
   const hasMore = rows.length > limit;
 
   let nextCursor: string | null = null;
@@ -79,7 +84,7 @@ export async function getNotifications(
   }
 
   // Unlike chat messages, a notification list stays newest first.
-  return { notifications, nextCursor };
+  return { notifications, nextCursor, unreadTotal };
 }
 
 export class NotificationReadError extends Error {
@@ -118,5 +123,15 @@ export async function markNotificationAsRead(userId: string, notificationId: str
     }
 
     return notification;
+  });
+}
+
+export async function markAllNotificationsAsRead(userId: string) {
+  if (typeof userId !== "string" || !uuidFormat.test(userId)) {
+    throw new NotificationReadError("INVALID_USER_ID", "A valid user ID is required");
+  }
+  // Already-read rows keep their original timestamp.
+  return db.notification.updateMany({
+    where: { userId, readAt: null }, data: { readAt: new Date() }
   });
 }

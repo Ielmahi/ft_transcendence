@@ -23,7 +23,7 @@ export async function checkBookingAccess(bookingId: string, userId: string) {
 }
 
 export class SendMessageError extends Error {
-  readonly code: "CHAT_ACCESS_DENIED" | "INVALID_MESSAGE";
+  readonly code: "CHAT_ACCESS_DENIED" | "INVALID_MESSAGE" | "CHAT_CLOSED";
 
   constructor(code: SendMessageError["code"], message: string) {
     super(message);
@@ -37,23 +37,85 @@ export async function sendMessage(
   userId: string,
   text: string
 ) {
-  if (typeof text !== "string" || text.trim() === "") {
-    throw new SendMessageError("INVALID_MESSAGE", "Message text is required");
+  if (typeof text !== "string" || text.trim() === "" || text.trim().length > 2000) {
+    throw new SendMessageError("INVALID_MESSAGE", "Message text must contain 1 to 2000 characters");
   }
 
-  const hasAccess = await checkBookingAccess(bookingId, userId);
+  return db.$transaction(async tx => {
+    // Hold this booking's row until the message commits. A simultaneous
+    // completion/cancellation must not slip between the status check and save.
+    await tx.$queryRaw`SELECT id FROM bookings WHERE id = ${bookingId}::uuid FOR UPDATE`;
+    const booking = await tx.booking.findUnique({
+      where: { id: bookingId }, include: { provider: { select: { userId: true } } }
+    });
+    if (!booking || (booking.customerId !== userId && booking.provider.userId !== userId)) {
+      throw new SendMessageError("CHAT_ACCESS_DENIED", "You cannot send messages to this booking");
+    }
+    if (booking.status !== "accepted") {
+      throw new SendMessageError("CHAT_CLOSED", "Messages can only be sent on accepted bookings");
+    }
 
-  if (!hasAccess) {
-    throw new SendMessageError("CHAT_ACCESS_DENIED", "You cannot send messages to this booking");
+    return tx.message.create({
+      data: { bookingId, senderId: userId, body: text.trim() }
+    });
+  });
+}
+
+export class ChatReadError extends Error {
+  readonly code: "CHAT_ACCESS_DENIED" | "INVALID_USER_ID";
+
+  constructor(code: ChatReadError["code"], message: string) {
+    super(message);
+    this.name = "ChatReadError";
+    this.code = code;
   }
+}
 
-  return await db.message.create({
-    data: {
-      bookingId: bookingId,
-      senderId: userId,
-      body: text.trim()
+export async function getConversations(userId: string) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)) {
+    throw new ChatReadError("INVALID_USER_ID", "A valid user ID is required");
+  }
+  const bookings = await db.booking.findMany({
+    where: {
+      OR: [{ customerId: userId }, { provider: { userId } }],
+      // Accepted bookings can start a conversation. Keep existing history
+      // visible even if the booking was later completed or cancelled.
+      AND: [{ OR: [{ status: "accepted" }, { messages: { some: {} } }] }]
+    },
+    select: {
+      id: true, status: true, createdAt: true, customerId: true,
+      customer: { select: { id: true, fullName: true, avatarPath: true } },
+      provider: { select: { user: { select: { id: true, fullName: true, avatarPath: true } } } },
+      messages: { orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 1 },
+      _count: { select: { messages: { where: { senderId: { not: userId }, readAt: null } } } }
     }
   });
+  bookings.sort((a, b) => {
+    const lastA = a.messages[0]?.createdAt ?? a.createdAt;
+    const lastB = b.messages[0]?.createdAt ?? b.createdAt;
+    return lastB.getTime() - lastA.getTime() || b.id.localeCompare(a.id);
+  });
+  return { conversations: bookings.map(booking => {
+    const other = booking.customerId === userId ? booking.provider.user : booking.customer;
+    return {
+      bookingId: booking.id, status: booking.status,
+      otherUser: { id: other.id, fullName: other.fullName, avatarUrl: other.avatarPath },
+      unreadCount: booking._count.messages,
+      lastMessage: booking.messages[0] ?? null
+    };
+  }) };
+}
+
+export async function markConversationAsRead(bookingId: string, userId: string) {
+  if (!await checkBookingAccess(bookingId, userId)) {
+    throw new ChatReadError("CHAT_ACCESS_DENIED", "You cannot read messages from this booking");
+  }
+  const readAt = new Date();
+  const result = await db.message.updateMany({
+    where: { bookingId, senderId: { not: userId }, readAt: null, createdAt: { lte: readAt } },
+    data: { readAt }
+  });
+  return { updatedCount: result.count, readAt };
 }
 
 export interface MessageHistoryOptions {

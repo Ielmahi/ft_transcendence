@@ -11,7 +11,11 @@ const queries = vi.hoisted(() => ({
 vi.mock("../../lib/db.ts", () => ({
   db: {
     booking: { findUnique: queries.findBooking },
-    message: { create: queries.createMessage }
+    message: { create: queries.createMessage },
+    $transaction: async (work: (tx: unknown) => unknown) => work({
+      $queryRaw: async () => [],
+      booking: { findUnique: queries.findBooking }, message: { create: queries.createMessage }
+    })
   }
 }));
 
@@ -34,7 +38,7 @@ describe("send chat message endpoint", () => {
     vi.resetAllMocks();
     authenticatedUserId = customerId;
     queries.findBooking.mockResolvedValue({
-      customerId, providerId: providerProfileId, provider: { userId: cleanerId }
+      customerId, status: "accepted", providerId: providerProfileId, provider: { userId: cleanerId }
     });
     queries.createMessage.mockImplementation(async ({ data }) => ({ ...message, ...data }));
 
@@ -48,6 +52,23 @@ describe("send chat message endpoint", () => {
   });
 
   afterEach(async () => { await app.close(); });
+
+  it.each(["requested", "declined", "cancelled", "completed"])("does not send on a %s booking", async status => {
+    queries.findBooking.mockResolvedValue({ customerId, status, provider: { userId: cleanerId } });
+    const response = await app.inject({ method: "POST", url, payload: { text: "Hello!" } });
+    expect(response.statusCode).toBe(409);
+    expect(response.json().error.code).toBe("CHAT_CLOSED");
+    expect(queries.createMessage).not.toHaveBeenCalled();
+  });
+
+  it("accepts 2000 trimmed characters and rejects 2001 before querying the DB", async () => {
+    expect((await app.inject({ method: "POST", url, payload: { text: ` ${"a".repeat(2000)} ` } })).statusCode).toBe(201);
+    queries.findBooking.mockClear();
+    queries.createMessage.mockClear();
+    expect((await app.inject({ method: "POST", url, payload: { text: "a".repeat(2001) } })).statusCode).toBe(400);
+    expect(queries.findBooking).not.toHaveBeenCalled();
+    expect(queries.createMessage).not.toHaveBeenCalled();
+  });
 
   it.each([customerId, cleanerId])("saves a trimmed message for participant %s", async userId => {
     authenticatedUserId = userId;

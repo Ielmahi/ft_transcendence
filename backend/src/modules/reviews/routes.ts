@@ -1,6 +1,7 @@
 import { z } from "zod"
 import type { FastifyPluginAsync } from "fastify";
-import { reviewService, ReviewError } from "./service.ts";
+import { reviewService as defaultReviewService, ReviewError, type ReviewService } from "./service.ts";
+import { authenticatedUser } from "../../lib/auth/authenticate.ts";
 
 
 const createReviewSchema = z.object({
@@ -13,19 +14,14 @@ const getReviewQuerySchema = z.object({
     limit: z.coerce.number().int().min(1).max(50).default(10),
 });
 
-export const reviewRoutes: FastifyPluginAsync = async (app) => {
+export const reviewRoutes: FastifyPluginAsync<{ service?: ReviewService }> = async (app, options) => {
+    const reviewService = options.service ?? defaultReviewService;
     app.post<{ Params: { id: string } }>(
         "/bookings/:id/review",
         async (req, reply) => {
-            // Temporary fallback until JWT / session auth is ready:
-            // Accepts authenticated req.user if present, or fallback to x-user-id header
-            const userId = (req as any).user?.id || (req.headers["x-user-id"] as string);
-
-            if (!userId) {
-                return reply.status(401).send({
-                    error: "Unauthorized: Missing user authentication or 'x-user-id' header",
-                });
-            }
+            const user = await authenticatedUser(req, reply);
+            if (!user) return;
+            const userId = user.id;
 
             const bodyResult = createReviewSchema.safeParse(req.body);
             if (!bodyResult.success) {
