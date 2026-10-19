@@ -51,7 +51,8 @@ model User {
   id           String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   role         Role       @default(customer)
   email        String     @unique @db.Citext
-  passwordHash String     @map("password_hash")
+  passwordHash String? @map("password_hash")
+  googleSub    String? @unique @map("google_sub")
   fullName     String     @map("full_name")
   phone        String?
   avatarPath   String?    @map("avatar_path")
