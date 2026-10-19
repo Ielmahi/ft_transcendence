@@ -1,10 +1,9 @@
 import type { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
-import { BookingService } from "./service.ts";
 import { CreateBookingSchema, UpdateBookingStatusSchema,ListBookingsQuerySchema,
     type CreateBookingInput, type UpdateBookingStatusInput, type ListBookingsQuery,
     BookingParamsSchema,
  } from "./schema.ts";
-import { bookingService } from "./service.ts";
+import { bookingService as defaultBookingService, type BookingService } from "./service.ts";
 
  interface BookingParams {
     id: string;
@@ -27,7 +26,8 @@ import { bookingService } from "./service.ts";
   }
 }
 
-export async function bookingRoutes(app: FastifyInstance) {
+export async function bookingRoutes(app: FastifyInstance, options: { service?: BookingService } = {}) {
+      const bookingService = options.service ?? defaultBookingService;
       const authHook =
       typeof app.authenticate === "function"
          ? app.authenticate

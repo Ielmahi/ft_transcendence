@@ -1,19 +1,26 @@
 import type { FastifyInstance } from "fastify";
 //Unlike import type, this imports code that will actually run.
 import { z } from "zod";
-import { Role,Prisma,UserStatus } from "../../generated/prisma/index.js";
-import {readFileSync} from "node:fs";//Node’s built-in filesystem module
-import {db} from "../../lib/db.ts";
-import { hashPassword ,verifyPassword} from "../../lib/auth/password.ts";
-import { createAccessToken,createRefreshToken ,hashRefreshToken,verifyAccessToken} from "../../lib/auth/tokens.ts";
-import { decodeJwt ,errors} from "jose";
+import { Role, Prisma, UserStatus } from "../../generated/prisma/index.js";
+import { readFileSync } from "node:fs"; //Node’s built-in filesystem module
+import { db } from "../../lib/db.ts";
+import { hashPassword, verifyPassword } from "../../lib/auth/password.ts";
+import {
+  createAccessToken,
+  createRefreshToken,
+  hashRefreshToken,
+  verifyAccessToken,
+  verifyRefreshToken,
+} from "../../lib/auth/tokens.ts";
+import { decodeJwt, errors } from "jose";
 
-
-const blocklistText=readFileSync(
-    new URL("./common-passwords.txt",import.meta.url),
-    "utf8",
-)
-const blockedPasswords=new Set(blocklistText.split(/\r?\n/).filter((line)=>line.length>0),);
+const blocklistText = readFileSync(
+  new URL("./common-passwords.txt", import.meta.url),
+  "utf8",
+);
+const blockedPasswords = new Set(
+  blocklistText.split(/\r?\n/).filter((line) => line.length > 0),
+);
 
 //registerBodySchema is a Zod object-schema instance. Its TypeScript type is a form of ZodObject
 //z.strictObject(...) is a function that returns a validator object
@@ -28,299 +35,476 @@ const registerBodySchema = z.strictObject({
 });
 
 const loginBodySchema = z.strictObject({
-    email:z.email(),
-    password:z.string().min(1).max(128),
+  email: z.email(),
+  password: z.string().min(1).max(128),
 });
 
 export async function authRoutes(app: FastifyInstance) {
   app.get("/ping", async () => {
     return { message: "Auth routes are working!" };
   });
-  app.get("/me",async(request,reply)=>{
-    const authorization = request.headers.authorization;
-    const match = /^Bearer +(\S+)$/i.exec(authorization ?? "");
-    const token = match?.[1];
 
-    if(!token){
-        return reply
-         .header("WWW-Authenticate","Bearer")
-         .code(401)
-         .send({
-            error:{
-                code: "UNAUTHORIZED",
-                message: "A Bearer access token is required.",
-            },
-         });
-    }
-    let userId:string;
-    try{
-        userId = await verifyAccessToken(token);
-    }catch(error){
-        if(error instanceof errors.JOSEError){
-            return reply
-                .header("WWW-Authenticate","Bearer")
-                .code(401)
-                .send({
-                    error:{
-                        code:"UNAUTHORIZED",
-                        message:"The access token is invalid or expired.",
-                    },
-                });
-        }
-        throw error;
-    }
-    const user = await db.user.findUnique({
-        where:{
-            id:userId,
-        },
-        select:{
-            id:true,
-            fullName:true,
-            email:true,
-            role:true,
-            status:true,
-        },
-    });
-    if(!user){
-        return reply
-            .header("WWW-Authenticate","Bearer")
-            .code(401)
-            .send({
-                error:{
-                    code:"UNAUTHORIZED",
-                    message:"The user account no longer exists.",
-                },
-            });
-    }
-    if(user.status !== UserStatus.active){
-        return reply.code(403).send({
-            error:{
-                code:"ACCOUNT_DISABLED",
-                message:"This account cannot access this ressource.",
-            },
-        });
-    }
-    return reply.code(200).send({
-        user:{
-            id:user.id,
-            fullName:user.fullName,
-            email:user.email,
-            role:user.role,
-        },
-    });
-  });
+  // ** /REGISTER. **
 
   app.post("/register", async (request, reply) => {
     const result = registerBodySchema.safeParse(request.body);
 
     if (!result.success) {
-        const details=result.error.issues.map((issue)=>{
-            const field = issue.path[0] ?? null;
-            let code = field===null?"INVALID_BODY" : "INVALID_FIELD";
+      const details = result.error.issues.map((issue) => {
+        let field;
 
-            if(field === "password"){
-                if(issue.code === "too_small"){
-                    code="PASSWORD_TOO_SHORT";
-                }
-                else if(issue.code === "too_big"){
-                    code = "PASSWORD_TOO_LONG";
-                }
-            }else if(field === "email" && issue.code === "invalid_format"){
-                code="EMAIL_INVALID";
-            }
-            return {
-                field:field,
-                code:code,
-                message:issue.message,
-            };
-        });
+        if (issue.path[0] !== undefined && issue.path[0] !== null) {
+          field = issue.path[0];
+        } else {
+          field = null;
+        }
+
+        let code;
+
+        if (field === null) {
+          code = "INVALID_BODY";
+        } else {
+          code = "INVALID_FIELD";
+        }
+
+        if (field === "password") {
+          if (issue.code === "too_small") {
+            code = "PASSWORD_TOO_SHORT";
+          } else if (issue.code === "too_big") {
+            code = "PASSWORD_TOO_LONG";
+          }
+        } else if (field === "email" && issue.code === "invalid_format") {
+          code = "EMAIL_INVALID";
+        }
+        return {
+          field: field,
+          code: code,
+          message: issue.message,
+        };
+      });
 
       return reply.code(400).send({
         error: {
           code: "INVALID_REGISTRATION",
           message: "Registration details are invalid.",
-          details:details,
+          details: details,
         },
       });
     }
-   
 
-    if(blockedPasswords.has(result.data.password)){
-        return reply.code(400).send({
-            error:{
-                code:"INVALID_REGISTRATION",
-                message:"Registration details are invalid.",
-                details:[
-                    {
-                        field:"password",
-                        code:"PASSWORD_TOO_COMMON",
-                        message:"This password is too common. Choose another password.",
-                    },
-                ],
+    if (blockedPasswords.has(result.data.password)) {
+      return reply.code(400).send({
+        error: {
+          code: "INVALID_REGISTRATION",
+          message: "Registration details are invalid.",
+          details: [
+            {
+              field: "password",
+              code: "PASSWORD_TOO_COMMON",
+              message: "This password is too common. Choose another password.",
             },
-        });
+          ],
+        },
+      });
     }
 
-     const existingUser = await db.user.findUnique({
-        where:{
-            email:result.data.email,
-        },
-        select:{
-            id:true,
-        },
+    const existingUser = await db.user.findUnique({
+      where: {
+        email: result.data.email,
+      },
+      select: {
+        id: true,
+      },
     });
-    if(existingUser){
-        return reply.code(409).send({
-            error:{
-                code:"INVALID_REGISTRATION",
-                message:"Registration details are invalid.",
-                details:[
-                    {
-                        field:"email",
-                        code:"EMAIL_ALREADY_IN_USE",
-                        message:"An account with this email already exists.",
-                    },
-                ],
+    if (existingUser) {
+      return reply.code(409).send({
+        error: {
+          code: "INVALID_REGISTRATION",
+          message: "Registration details are invalid.",
+          details: [
+            {
+              field: "email",
+              code: "EMAIL_ALREADY_IN_USE",
+              message: "An account with this email already exists.",
             },
-        });
+          ],
+        },
+      });
     }
     const passwordHash = await hashPassword(result.data.password);
-    try{
-
-        const user=await db.user.create({
-            data:{
-                fullName: result.data.fullName,
-                email: result.data.email,
-                role: result.data.role,
-                passwordHash:passwordHash,
-            },
-            select:{
-                id:true,
-                fullName:true,
-                email:true,
-                role:true,
-            },
+    try {
+      const user = await db.user.create({
+        data: {
+          fullName: result.data.fullName,
+          email: result.data.email,
+          role: result.data.role,
+          passwordHash: passwordHash,
+        },
+        select: {
+          id: true,
+          fullName: true,
+          email: true,
+          role: true,
+        },
+      });
+      return reply.code(201).send({
+        user: user, //javascript object containing the fiels i. selected in db.user.create()
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === "P2002" &&
+        Array.isArray(error.meta?.target) &&
+        error.meta.target.includes("email")
+      ) {
+        return reply.code(409).send({
+          error: {
+            code: "INVALID_REGISTRATION",
+            message: "Registration details are invalid.",
+            details: [
+              {
+                field: "email",
+                code: "EMAIL_ALREADY_IN_USE",
+                message: "An account with this email already exists.",
+              },
+            ],
+          },
         });
-        return reply.code(201).send({
-            user:user,//javascript object containing the fiels i. selected in db.user.create()
-        });
-    }catch(error){
-        if(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002" && Array.isArray(error.meta?.target) && error.meta.target.includes("email")){
-            return reply.code(409).send({
-                error:{
-                    code:"INVALID_REGISTRATION",
-                    message:"Registration details are invalid.",
-                    details:[
-                        {
-                            field:"email",
-                            code:"EMAIL_ALREADY_IN_USE",
-                            message:"An account with this email already exists.",
-                        },
-                    ],
-                },
-            });
-        }
-        throw error;
+      }
+      throw error;
     }
-
   });
-
-
 
   //.  LOGIN
 
-  app.post("/login",async(request,reply)=>{
+  app.post("/login", async (request, reply) => {
     const result = loginBodySchema.safeParse(request.body);
-    if(!result.success){
-        const details = result.error.issues.map((issue)=>{
-            const field = issue.path[0] ?? null;
+    if (!result.success) {
+      const details = result.error.issues.map((issue) => {
+        const field = issue.path[0] ?? null;
 
-            return{
-                field:field,
-                code: field === null ? "INVALID_BODY" : "INVALID_FIELD",
-                message:issue.message,
-            };
-        });
-        return reply.code(400).send({
-            error:{
-                code:"INVALID_LOGIN_INPUT",
-                message:"Check your email and password fields.",
-                details:details,
-            },
-        });
+        return {
+          field: field,
+          code: field === null ? "INVALID_BODY" : "INVALID_FIELD",
+          message: issue.message,
+        };
+      });
+      return reply.code(400).send({
+        error: {
+          code: "INVALID_LOGIN_INPUT",
+          message: "Check your email and password fields.",
+          details: details,
+        },
+      });
     }
     const user = await db.user.findUnique({
-        where:{
-            email:result.data.email,
-        },
-        select:{
-            id:true,
-            email:true,
-            fullName:true,
-            role:true,
-            passwordHash:true,
-            status:true,
-        },
+      where: {
+        email: result.data.email,
+      },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        role: true,
+        passwordHash: true,
+        status: true,
+      },
     });
-    if(!user){
-        return reply.code(401).send({
-            error:{
-                code:"INVALID_CREDENTIALS",
-                message:"Email or password is incorrect.",
-            },
-        });
+    if (!user) {
+      return reply.code(401).send({
+        error: {
+          code: "INVALID_CREDENTIALS",
+          message: "Email or password is incorrect.",
+        },
+      });
     }
-    const passwordMatches = await verifyPassword(user.passwordHash,result.data.password);
-    if(!passwordMatches){
-        return reply.code(401).send({
-            error:{
-                code:"INVALID_CREDENTIALS",
-                message:"Email or password is incorrect.",
-            },
-        });
+    const passwordMatches = await verifyPassword(
+      user.passwordHash,
+      result.data.password,
+    );
+    if (!passwordMatches) {
+      return reply.code(401).send({
+        error: {
+          code: "INVALID_CREDENTIALS",
+          message: "Email or password is incorrect.",
+        },
+      });
     }
-    if(user.status !== UserStatus.active){
-        return reply.code(403).send({
-            error:{
-                code:"ACCOUNT_DISABLED",
-                message:"This account cannot log in.",
-            },
-        });
+    if (user.status !== UserStatus.active) {
+      return reply.code(403).send({
+        error: {
+          code: "ACCOUNT_DISABLED",
+          message: "This account cannot log in.",
+        },
+      });
     }
     const accessToken = await createAccessToken(user.id);
     const refreshToken = await createRefreshToken(user.id);
     const tokenHash = hashRefreshToken(refreshToken);
     const refreshPayload = decodeJwt(refreshToken);
 
-    if(typeof refreshPayload.exp !== "number"){
-        throw new Error("Generated refresh token is missing its expiration.");
+    if (typeof refreshPayload.exp !== "number") {
+      throw new Error("Generated refresh token is missing its expiration.");
     }
     const expiresAt = new Date(refreshPayload.exp * 1000);
 
     await db.refreshToken.create({
-        data:{
-            userId:user.id,
-            tokenHash:tokenHash,
-            expiresAt:expiresAt,
-        },
+      data: {
+        userId: user.id,
+        tokenHash: tokenHash,
+        expiresAt: expiresAt,
+      },
     });
 
-    reply.setCookie("refreshToken",refreshToken,{
-        httpOnly:true,
-        secure:process.env.NODE_ENV !== "development",
-        sameSite:"lax",
-        path:"/api/v1/auth",
-        expires:expiresAt,
+    reply.setCookie("refreshToken", refreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV !== "development",
+      sameSite: "lax",
+      path: "/api/v1/auth",
+      expires: expiresAt,
     });
     return reply.code(200).send({
-        accessToken:accessToken,
-        user:{
-            id:user.id,
-            fullName:user.fullName,
-            email:user.email,
-            role:user.role,
-        },
+      accessToken: accessToken,
+      user: {
+        id: user.id,
+        fullName: user.fullName,
+        email: user.email,
+        role: user.role,
+      },
     });
-    
+  });
+
+  // ** /ME. **
+  app.get("/me", async (request, reply) => {
+    const authorization = request.headers.authorization;
+    const match = /^Bearer +(\S+)$/i.exec(authorization ?? "");
+    const token = match?.[1];
+
+    if (!token) {
+      return reply
+        .header("WWW-Authenticate", "Bearer")
+        .code(401)
+        .send({
+          error: {
+            code: "UNAUTHORIZED",
+            message: "A Bearer access token is required.",
+          },
+        });
+    }
+    let userId: string;
+    try {
+      userId = await verifyAccessToken(token);
+    } catch (error) {
+      if (error instanceof errors.JOSEError) {
+        return reply
+          .header("WWW-Authenticate", "Bearer")
+          .code(401)
+          .send({
+            error: {
+              code: "UNAUTHORIZED",
+              message: "The access token is invalid or expired.",
+            },
+          });
+      }
+      throw error;
+    }
+    const user = await db.user.findUnique({
+      where: {
+        id: userId,
+      },
+      select: {
+        id: true,
+        fullName: true,
+        email: true,
+        role: true,
+        status: true,
+      },
+    });
+    if (!user) {
+      return reply
+        .header("WWW-Authenticate", "Bearer")
+        .code(401)
+        .send({
+          error: {
+            code: "UNAUTHORIZED",
+            message: "The user account no longer exists.",
+          },
+        });
+    }
+    if (user.status !== UserStatus.active) {
+      return reply.code(403).send({
+        error: {
+          code: "ACCOUNT_DISABLED",
+          message: "This account cannot access this ressource.",
+        },
+      });
+    }
+    return reply.code(200).send({
+      user: {
+        id: user.id,
+        fullName: user.fullName,
+        email: user.email,
+        role: user.role,
+      },
+    });
+  });
+
+  // **   /refresh      **
+
+  app.post("/refresh", async (request, reply) => {
+    const token = request.cookies.refreshToken;
+
+    if (!token) {
+      return reply.code(401).send({
+        error: {
+          code: "UNAUTHORIZED",
+          message: "A refresh token is required.",
+        },
+      });
+    }
+    let userId: string;
+    try {
+      userId = await verifyRefreshToken(token);
+    } catch (error) {
+      if (error instanceof errors.JOSEError) {
+        return reply.code(401).send({
+          error: {
+            code: "UNAUTHORIZED",
+            message: "The refresh token is invalid or expired.",
+          },
+        });
+      }
+      throw error;
+    }
+    const tokenHash = hashRefreshToken(token);
+    const storedToken = await db.refreshToken.findUnique({
+      where: {
+        tokenHash: tokenHash,
+      },
+      select: {
+        id: true,
+        userId: true,
+        expiresAt: true,
+        revokedAt: true,
+      },
+    });
+    if (
+      !storedToken ||
+      storedToken.userId !== userId ||
+      storedToken.revokedAt !== null ||
+      storedToken.expiresAt <= new Date()
+    ) {
+      return reply.code(401).send({
+        error: {
+          code: "UNAUTHORIZED",
+          message: "The refresh token is no longer valid.",
+        },
+      });
+    }
+    const user = await db.user.findUnique({
+      where: {
+        id: userId,
+      },
+      select: {
+        id: true,
+
+        status: true,
+      },
+    });
+    if (!user) {
+      return reply.code(401).send({
+        error: {
+          code: "UNAUTHORIZED",
+          message: "The user account no longer exists.",
+        },
+      });
+    }
+    if (user.status !== UserStatus.active) {
+      return reply.code(403).send({
+        error: {
+          code: "ACCOUNT_DISABLED",
+          message: "This account cannot refresh its session.",
+        },
+      });
+    }
+    const accessToken = await createAccessToken(user.id);
+    const newRefreshToken = await createRefreshToken(user.id);
+
+    const newTokenHash = hashRefreshToken(newRefreshToken);
+    const refreshPayload = decodeJwt(newRefreshToken);
+
+    if (typeof refreshPayload.exp !== "number") {
+      throw new Error("Generated refresh token is missing its expiration.");
+    }
+    const expiresAt = new Date(refreshPayload.exp * 1000);
+
+    const rotated = await db.$transaction(async (tx) => {
+      const now = new Date();
+      const revoked = await tx.refreshToken.updateMany({
+        where: {
+          id: storedToken.id,
+          revokedAt: null,
+          expiresAt: { gt: now },
+        },
+        data: {
+          revokedAt: now,
+        },
+      });
+      if (revoked.count !== 1) {
+        return false;
+      }
+      await tx.refreshToken.create({
+        data: {
+          userId: user.id,
+          tokenHash: newTokenHash,
+          expiresAt: expiresAt,
+        },
+      });
+      return true;
+    });
+    if (!rotated) {
+      return reply.code(401).send({
+        error: {
+          code: "UNAUTHORIZED",
+          message: "The refresh token is no longer valid.",
+        },
+      });
+    }
+    reply.setCookie("refreshToken", newRefreshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV !== "development",
+      sameSite: "lax",
+      path: "/api/v1/auth",
+      expires: expiresAt,
+    });
+    return reply.code(200).send({
+      accessToken: accessToken,
+    });
+  });
+
+  // ** /logout **
+
+  app.post("/logout", async (request, reply) => {
+    const token = request.cookies.refreshToken;
+
+    if (token) {
+      const tokenHash = hashRefreshToken(token);
+      await db.refreshToken.updateMany({
+        where: {
+          tokenHash: tokenHash,
+          revokedAt: null,
+        },
+        data: {
+          revokedAt: new Date(),
+        },
+      });
+    }
+    reply.clearCookie("refreshToken", {
+      httpOnly: true,
+      secure: process.env.NODE_ENV !== "development",
+      sameSite: "lax",
+      path: "/api/v1/auth",
+    });
+    return reply.code(204).send();
   });
 }

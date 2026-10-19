@@ -1,7 +1,11 @@
 import { useTranslation } from "react-i18next";
-import { Link, NavLink, Outlet } from "react-router";
-import { Avatar } from "../components/ui/Avatar";
-import { LOCALES, type Locale } from "../i18n";
+import { Link, NavLink, Outlet, useLocation } from "react-router";
+import { buttonClasses } from "../components/ui/Button";
+import { Skeleton } from "../components/ui/Skeleton";
+import { useAuth } from "../lib/auth/AuthProvider";
+import { LanguageSwitcher } from "./LanguageSwitcher";
+import { NotificationBell } from "./NotificationBell";
+import { UserMenu } from "./UserMenu";
 
 /* The frame every page sits in: header, the current page, footer. */
 
@@ -15,7 +19,9 @@ function navClass({ isActive }: { isActive: boolean }): string {
 }
 
 export function AppShell() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const { status, user } = useAuth();
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -29,37 +35,47 @@ export function AppShell() {
               {t("brand")}
             </Link>
 
+            {/* Each role sees its own links: a cleaner doesn't book, so
+                "Find a cleaner" is for guests and clients only. */}
             <nav className="hidden items-baseline gap-6 text-sm sm:flex">
-              <NavLink to="/cleaners" className={navClass}>
-                {t("nav.findCleaner")}
-              </NavLink>
-              <NavLink to="/dashboard" className={navClass}>
-                {t("nav.myBookings")}
-              </NavLink>
+              {user?.role !== "provider" && (
+                <NavLink to="/cleaners" className={navClass}>
+                  {t("nav.findCleaner")}
+                </NavLink>
+              )}
+              {user && (
+                <NavLink to="/dashboard" className={navClass}>
+                  {t(user.role === "provider" ? "nav.myJobs" : "nav.myBookings")}
+                </NavLink>
+              )}
             </nav>
           </div>
 
           <div className="ms-auto flex items-center gap-4">
-            <div className="flex items-center gap-2 text-sm">
-              {LOCALES.map((locale) => (
-                <button
-                  key={locale}
-                  type="button"
-                  lang={locale}
-                  aria-current={i18n.language === locale ? "true" : undefined}
-                  onClick={() => i18n.changeLanguage(locale as Locale)}
-                  className={
-                    i18n.language === locale
-                      ? "font-medium text-ink underline underline-offset-4"
-                      : "text-muted hover:text-ink"
-                  }
-                >
-                  {locale.toUpperCase()}
-                </button>
-              ))}
-            </div>
+            <LanguageSwitcher />
 
-            <Avatar name="Ilias El Mahi" size="sm" />
+            {/* While the session is being checked, a placeholder of the
+                avatar's size: no "Log in" flashing for a logged-in user. */}
+            {status === "loading" && <Skeleton className="h-8 w-8 rounded-full" />}
+            {status === "guest" && (
+              <div className="flex items-center gap-2">
+                <Link
+                  to={`/login?next=${encodeURIComponent(pathname)}`}
+                  className="hidden px-2 text-sm font-medium text-ink hover:text-brand-600 sm:inline"
+                >
+                  {t("nav.login")}
+                </Link>
+                <Link to="/register" className={buttonClasses({ size: "sm" })}>
+                  {t("nav.signup")}
+                </Link>
+              </div>
+            )}
+            {user && (
+              <div className="flex items-center gap-2">
+                <NotificationBell />
+                <UserMenu user={user} />
+              </div>
+            )}
           </div>
         </div>
       </header>

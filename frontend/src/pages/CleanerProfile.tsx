@@ -11,6 +11,7 @@ import { Rating } from "../components/ui/Rating";
 import { Reveal } from "../components/ui/Reveal";
 import { Skeleton } from "../components/ui/Skeleton";
 import { isNotFound } from "../lib/api/errors";
+import { useAuth } from "../lib/auth/AuthProvider";
 import {
   getProvider,
   listReviews,
@@ -36,6 +37,7 @@ type ReviewsState =
 export function CleanerProfile() {
   const { id = "" } = useParams();
   const { t, i18n } = useTranslation();
+  const { user } = useAuth();
   const locale = i18n.language as "fr" | "ar" | "en";
 
   const [profile, setProfile] = useState<ProfileState>({ status: "loading" });
@@ -173,7 +175,13 @@ export function CleanerProfile() {
               </p>
               <p className="mt-2 text-sm text-muted">{t("profile.priceNote")}</p>
 
-              {cleaner.isAvailable ? (
+              {/* Only clients book: the server refuses POST /bookings from a
+                  cleaner account, so the button isn't offered at all. */}
+              {user?.role === "provider" ? (
+                <p className="mt-6 rounded-field bg-sand px-4 py-3 text-sm text-muted">
+                  {t("profile.providerCantBook")}
+                </p>
+              ) : cleaner.isAvailable ? (
                 <Link
                   to={`/cleaners/${cleaner.id}/book`}
                   className={buttonClasses({ size: "lg", fullWidth: true, className: "mt-6" })}

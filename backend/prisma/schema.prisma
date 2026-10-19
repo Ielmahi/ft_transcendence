@@ -31,6 +31,10 @@ enum UserStatus {
   active
   banned
 }
+enum FriendshipStatus {
+  pending
+  accepted
+}
 
 // requested -> accepted -> completed
 // requested -> declined
@@ -62,8 +66,25 @@ model User {
   messages        Message[]
   reviews         Review[]
   notifications   Notification[]
-
+sentFriendships     Friendship[] @relation("FriendshipRequester")
+receivedFriendships Friendship[] @relation("FriendshipAddressee")
   @@map("users")
+}
+
+model Friendship {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  requesterId String           @map("requester_id") @db.Uuid
+  addresseeId String           @map("addressee_id") @db.Uuid
+  status      FriendshipStatus @default(pending)
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz
+  acceptedAt  DateTime?        @map("accepted_at") @db.Timestamptz
+
+  requester User @relation("FriendshipRequester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee User @relation("FriendshipAddressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  @@unique([requesterId, addresseeId])
+  @@index([addresseeId])
+  @@map("friendships")
 }
 
 model RefreshToken {

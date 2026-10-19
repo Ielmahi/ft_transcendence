@@ -2,7 +2,82 @@
   "brand": "M3allem.ma",
   "nav": {
     "findCleaner": "Find a cleaner",
-    "myBookings": "My bookings"
+    "myBookings": "My bookings",
+    "login": "Log in",
+    "signup": "Sign up",
+    "logout": "Log out",
+    "account": "Your account",
+    "settings": "Settings",
+    "myJobs": "My jobs",
+    "myProfile": "My profile",
+    "friends": "Friends",
+    "friendRequests_one": "request waiting",
+    "friendRequests_other": "requests waiting"
+  },
+  "auth": {
+    "panel": {
+      "title": "Your home, spotless.",
+      "subtitle": "Book a trusted cleaner in two minutes, anywhere in Morocco.",
+      "point1": "Cleaners rated by real clients",
+      "point2": "You pay after the job, directly",
+      "point3": "In Arabic, French and English",
+      "quote": "Fatima arrived on time and left the apartment spotless. I book her every month now.",
+      "quoteAuthor": "Nadia, Casablanca"
+    },
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Log in to book and follow your cleanings.",
+      "submit": "Log in",
+      "sending": "Logging in…",
+      "noAccount": "No account yet?",
+      "signup": "Sign up",
+      "welcome": "Welcome back, {{name}}"
+    },
+    "email": "Email",
+    "emailPlaceholder": "you@example.com",
+    "password": "Password",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "loggedOut": "You're logged out.",
+    "failed": "We couldn't reach the server. Check your connection and try again.",
+    "demo": {
+      "title": "Demo accounts (fake data)",
+      "customer": "Client",
+      "provider": "Cleaner"
+    },
+    "wrongRole": {
+      "customer": {
+        "title": "This page is for clients",
+        "message": "You're using a cleaner account. Only clients can book a cleaning."
+      },
+      "provider": {
+        "title": "This page is for cleaners",
+        "message": "You're using a client account. This page sets up a cleaner profile."
+      }
+    },
+    "register": {
+      "title": "Create your account",
+      "subtitle": "Free, and it takes a minute.",
+      "roleLegend": "I want to…",
+      "roles": {
+        "customer": {
+          "title": "Book a cleaner",
+          "text": "For my home"
+        },
+        "provider": {
+          "title": "Work as a cleaner",
+          "text": "Get bookings near me"
+        }
+      },
+      "fullName": "Full name",
+      "passwordRule": "At least {{min}} characters",
+      "submit": "Create account",
+      "sending": "Creating your account…",
+      "consent": "By creating an account, you accept the <terms>Terms</terms> and the <privacy>Privacy policy</privacy>.",
+      "hasAccount": "Already have an account?",
+      "login": "Log in",
+      "welcome": "Welcome to M3allem.ma, {{name}}!"
+    }
   },
   "footer": {
     "rights": "© {{year}} M3allem.ma",
@@ -19,7 +94,10 @@
     "reviews_one": "{{count}} review",
     "reviews_other": "{{count}} reviews",
     "ratingOutOfFive": "{{value}} out of 5",
-    "close": "Close"
+    "close": "Close",
+    "new": "New",
+    "online": "Online",
+    "offline": "Offline"
   },
   "landing": {
     "subtitle": "Real reviews, clear hourly prices, cleaners near you. Book in a minute.",
@@ -129,7 +207,7 @@
     "reviews_one": "{{count}} review",
     "reviews_other": "{{count}} reviews",
     "noReviews": "No reviews yet. Be the first to book and leave one.",
-    "priceNote": "Price = hours × hourly rate, fixed when you book.",
+    "priceNote": "Estimated price = hours × hourly rate. You pay for the time actually worked.",
     "book": "Book this cleaner",
     "perks": {
       "noFee": "No booking fee",
@@ -139,6 +217,421 @@
     "notFound": {
       "title": "Cleaner not found",
       "message": "This profile doesn't exist or is no longer available."
+    },
+    "providerCantBook": "You're using a cleaner account. Only client accounts can book."
+  },
+  "booking": {
+    "title": "Book your cleaning",
+    "backToProfile": "Back to the profile",
+    "address": "Address",
+    "addressPlaceholder": "Street, number, apartment, district",
+    "date": "Date",
+    "time": "Start time",
+    "hours": "Duration",
+    "lessHours": "One hour less",
+    "moreHours": "One hour more",
+    "hoursCount_one": "{{count}} hour",
+    "hoursCount_other": "{{count}} hours",
+    "notes": "Notes (optional)",
+    "notesPlaceholder": "Door code, pets, anything the cleaner should know",
+    "notesHint_one": "{{count}} character left",
+    "notesHint_other": "{{count}} characters left",
+    "send": "Send request",
+    "sending": "Sending…",
+    "sendFailed": "We couldn't send your request. Check your connection and try again.",
+    "when": "When",
+    "rate": "Rate",
+    "total": "Total",
+    "priceNote": "You pay the cleaner directly after the job, for the time actually worked — never less than the minimum for your home.",
+    "unavailable": {
+      "title": "This cleaner isn't taking bookings",
+      "message": "They are unavailable right now. Pick another cleaner."
+    },
+    "yourHome": "Your home",
+    "home": "Home",
+    "homeSize": "Size",
+    "homeSizes": {
+      "studio": "Studio",
+      "rooms2": "2 rooms",
+      "rooms3": "3 rooms",
+      "rooms4": "4 rooms",
+      "house": "House or villa"
+    },
+    "cleaningType": "Type of cleaning",
+    "cleaningTypes": {
+      "regular": "Regular cleaning",
+      "deep": "Deep cleaning"
+    },
+    "duration": "Estimated duration",
+    "estimatedTotal": "Estimated total",
+    "longerNote": "If the job takes longer, agree on it with the cleaner in the chat.",
+    "minimumHint_one": "Minimum for this home: {{count}} hour.",
+    "minimumHint_other": "Minimum for this home: {{count}} hours.",
+    "backToMinimum": "Back to minimum"
+  },
+  "bookingDetail": {
+    "title": "Cleaning with {{name}}",
+    "reference": "Booking no. {{id}} · sent on {{date}}",
+    "sent": {
+      "title": "Request sent to {{name}}",
+      "message": "{{name}} will accept or decline it soon. You'll be notified."
+    },
+    "progress": "Progress",
+    "steps": {
+      "sent": "Request sent",
+      "response": "{{name}} answers",
+      "responseText": "{{name}} accepts or declines. Once accepted, the chat opens so you can agree on the details.",
+      "cleaning": "Cleaning day",
+      "pay": "Pay and review",
+      "payText": "Pay {{name}} directly for the time worked, then leave a review."
+    },
+    "stepState": {
+      "done": "done",
+      "current": "current step",
+      "upcoming": "upcoming"
+    },
+    "closed": {
+      "message": "Nothing to pay. Try another date or another cleaner.",
+      "customer": {
+        "declined": "{{name}} declined this request",
+        "cancelled": "This booking was cancelled"
+      },
+      "provider": {
+        "declined": "You declined this request",
+        "cancelled": "This booking was cancelled"
+      }
+    },
+    "findAnother": "Find another cleaner",
+    "details": "Details",
+    "notes": "Notes",
+    "yourCleaner": "Your cleaner",
+    "message": "Message",
+    "messageHint": "The chat opens once {{name}} accepts.",
+    "notFound": {
+      "title": "Booking not found",
+      "message": "This booking doesn't exist, or it isn't yours."
+    },
+    "titleProvider": "Cleaning for {{name}}",
+    "stepsProvider": {
+      "sent": "Request received",
+      "response": "Your answer",
+      "responseText": "Accept or decline. Once you accept, the chat opens to agree on the details.",
+      "cleaning": "Cleaning day",
+      "pay": "Get paid",
+      "payText": "{{name}} pays you directly for the time worked."
+    },
+    "backToJobs": "Back to my jobs",
+    "yourClient": "Your client",
+    "messageHintProvider": "The chat opens once you accept.",
+    "actions": {
+      "accept": {
+        "button": "Accept",
+        "done": "Request accepted. The client is notified."
+      },
+      "decline": {
+        "button": "Decline",
+        "title": "Decline this request?",
+        "message": "{{name}} will be told. You can't undo this.",
+        "confirm": "Yes, decline",
+        "done": "Request declined"
+      },
+      "complete": {
+        "button": "Mark as done",
+        "title": "Mark this job as done?",
+        "message": "Do it once the cleaning is over. {{name}} can then leave a review.",
+        "confirm": "Yes, it's done",
+        "done": "Job marked as done"
+      },
+      "cancel": {
+        "button": "Cancel booking",
+        "title": "Cancel this booking?",
+        "message": "{{name}} will be told. You can't undo this.",
+        "confirm": "Yes, cancel",
+        "done": "Booking cancelled"
+      },
+      "keep": "Go back",
+      "running": "Please wait…",
+      "failed": "That didn't work. Refresh the page and try again."
+    },
+    "yourReview": "Your review",
+    "clientReview": "{{name}}'s review",
+    "leaveReview": "Leave a review",
+    "leaveReviewHint": "How did it go with {{name}}? It takes a minute."
+  },
+  "userProfile": {
+    "edit": "Edit my profile",
+    "role": {
+      "customer": "Client",
+      "provider": "Cleaner"
+    },
+    "selfNote": "This is your public profile: what other people see. Your email and phone number are never shown.",
+    "notFound": {
+      "title": "Profile not found",
+      "message": "This account doesn't exist or is no longer active."
     }
+  },
+  "friends": {
+    "add": "Add friend",
+    "sending": "Please wait…",
+    "requestSent": "Request sent",
+    "cancelRequest": "Cancel request",
+    "accept": "Accept",
+    "decline": "Decline",
+    "friends": "Friends",
+    "remove": "Remove",
+    "removeConfirm": {
+      "title": "Remove {{name}} from your friends?",
+      "message": "You can send a new request later.",
+      "confirm": "Yes, remove"
+    },
+    "toast": {
+      "sent": "Friend request sent to {{name}}",
+      "accepted": "You and {{name}} are now friends",
+      "cancelled": "Request cancelled",
+      "declined": "Request declined",
+      "removed": "{{name}} was removed from your friends",
+      "changed": "This changed in the meantime. Here's the latest.",
+      "failed": "That didn't work. Try again."
+    }
+  },
+  "friendsPage": {
+    "title": "Friends",
+    "subtitle": "The people you know on M3allem.ma, and who is online.",
+    "tabs": {
+      "friends": "Friends",
+      "received": "Received",
+      "sent": "Sent"
+    },
+    "since": "Friends since {{date}}",
+    "receivedOn": "Asked on {{date}}",
+    "sentOn": "Sent on {{date}}",
+    "error": "We couldn't load your friends. Check your connection and try again.",
+    "empty": {
+      "friends": {
+        "title": "No friends yet",
+        "text": "Add people from their profile: a cleaner you booked, or a client you cleaned for."
+      },
+      "received": {
+        "title": "No requests",
+        "text": "When someone sends you a friend request, it shows up here."
+      },
+      "sent": {
+        "title": "Nothing sent",
+        "text": "Requests you send wait here until they're answered."
+      }
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Bookings, messages, reviews and friends: everything that happened.",
+    "someone": "Someone",
+    "generic": "You have a new notification",
+    "unread": "Unread",
+    "bellUnread_one": "Notifications, {{count}} unread",
+    "bellUnread_other": "Notifications, {{count}} unread",
+    "markAll": "Mark all as read",
+    "allRead": "All notifications marked as read",
+    "seeAll": "See all notifications",
+    "loadMore": "Load more",
+    "error": "We couldn't load your notifications. Try again.",
+    "tabs": {
+      "all": "All",
+      "unread": "Unread"
+    },
+    "empty": {
+      "all": {
+        "title": "You're all caught up",
+        "text": "New bookings, messages, reviews and friend requests will show up here."
+      },
+      "unread": {
+        "title": "Nothing unread",
+        "text": "You've seen everything. New notifications will show up here."
+      }
+    },
+    "types": {
+      "booking_requested": "{{name}} sent you a booking request",
+      "booking_accepted": "{{name}} accepted your booking",
+      "booking_declined": "{{name}} declined your booking request",
+      "booking_cancelled": "{{name}} cancelled the booking",
+      "booking_completed": "{{name}} marked the job as done. Leave a review!",
+      "message_received": "New message from {{name}}",
+      "review_received": "{{name}} left you a {{rating}}-star review",
+      "friend_request": "{{name}} sent you a friend request",
+      "friend_accepted": "{{name}} accepted your friend request"
+    }
+  },
+  "chat": {
+    "title": "Messages",
+    "you": "You",
+    "empty": {
+      "title": "No messages yet",
+      "text": "Say hello to {{name}} and agree on the details: access, products, anything special."
+    },
+    "placeholder": "Write to {{name}}…",
+    "send": "Send",
+    "readOnly": "This job is done. You can still read the conversation, but it's closed.",
+    "closedNow": "The job was marked as done: the chat is now read-only.",
+    "sendFailed": "Your message wasn't sent. Try again.",
+    "loadFailed": "Couldn't load the messages.",
+    "loadOlder": "Load earlier messages",
+    "loadingOlder": "Loading…"
+  },
+  "review": {
+    "title": "How was the cleaning with {{name}}?",
+    "jobOn": "Cleaning on {{date}}",
+    "rating": "Your rating",
+    "stars_one": "{{count}} star",
+    "stars_other": "{{count}} stars",
+    "levels": {
+      "1": "Poor",
+      "2": "Fair",
+      "3": "Good",
+      "4": "Very good",
+      "5": "Excellent"
+    },
+    "comment": "Comment (optional)",
+    "commentPlaceholder": "What went well? Anything {{name}} could do better?",
+    "public": "Your review appears on {{name}}'s profile, with your name.",
+    "submit": "Publish review",
+    "sending": "Publishing…",
+    "cancel": "Not now",
+    "thanks": "Thank you! Your review helps {{name}} and other clients.",
+    "failed": "Couldn't publish your review. Check your connection and try again.",
+    "backToBooking": "Back to the booking",
+    "already": {
+      "title": "You already reviewed this job",
+      "message": "One review per booking. Thanks for sharing it!"
+    },
+    "notYet": {
+      "title": "Not finished yet",
+      "message": "You can review once {{name}} marks the job as done."
+    }
+  },
+  "dashboard": {
+    "title": {
+      "customer": "My bookings",
+      "provider": "My jobs"
+    },
+    "subtitle": {
+      "customer": "Your cleanings, past and upcoming.",
+      "provider": "Requests from clients and the jobs you accepted."
+    },
+    "book": "Book a cleaning",
+    "onboarding": {
+      "title": "Finish your cleaner profile",
+      "message": "Clients can't find you until your city and hourly rate are set.",
+      "button": "Set up my profile"
+    },
+    "tabs": {
+      "requested": "Pending",
+      "accepted": "Upcoming",
+      "completed": "Done",
+      "declined": "Declined",
+      "cancelled": "Cancelled"
+    },
+    "empty": {
+      "requested": "Nothing pending",
+      "accepted": "Nothing upcoming",
+      "completed": "Nothing done yet",
+      "declined": "Nothing declined",
+      "cancelled": "Nothing cancelled"
+    },
+    "emptyText": {
+      "customer": "Your bookings show up here as soon as you send a request.",
+      "provider": "New requests from clients show up here."
+    },
+    "error": "We couldn't load your bookings. Check your connection and try again.",
+    "unavailable": "You're not taking new bookings: clients see you as unavailable.",
+    "changeInSettings": "Change in Settings",
+    "stats": {
+      "rating": "Rating",
+      "completed": "Jobs done",
+      "pending": "Waiting for your answer"
+    }
+  },
+  "provider": {
+    "city": "City",
+    "cityPlaceholder": "Choose your city",
+    "rate": "Hourly rate (MAD)",
+    "rateHint": "What clients pay per hour, between {{min}} and {{max}} MAD.",
+    "bio": "About you (optional)",
+    "bioPlaceholder": "What you do, your experience, what clients like about your work…",
+    "bioHint": "{{count}}/{{max}}"
+  },
+  "onboarding": {
+    "step": "Last step",
+    "title": "Set up your cleaner profile",
+    "subtitle": "Clients find you by city and price. It takes a minute.",
+    "submit": "Publish my profile",
+    "sending": "Publishing…",
+    "later": "You can change all of this later in Settings.",
+    "preview": "How clients will see you",
+    "previewCity": "Your city",
+    "live": "Your profile is live. Clients can find you now.",
+    "failed": "Couldn't publish your profile. Check your connection and try again."
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Your photo, your details and the language of the app.",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "discard": "Discard",
+    "failed": "Couldn't save. Check your connection and try again.",
+    "photo": {
+      "title": "Photo",
+      "text": "Shown on your profile and next to your messages.",
+      "change": "Change photo",
+      "uploading": "Uploading…",
+      "hint": "JPG, PNG or WebP, up to {{max}} MB.",
+      "saved": "Photo updated."
+    },
+    "profile": {
+      "title": "Your details",
+      "fullName": "Full name",
+      "phone": "Phone (optional)",
+      "phoneHint": "A Moroccan number. Never shown on your public profile.",
+      "emailHint": "Your login email. It can't be changed here.",
+      "saved": "Your details are saved."
+    },
+    "cleaner": {
+      "title": "Cleaner profile",
+      "text": "What clients see when they search.",
+      "missing": "You haven't set up your cleaner profile yet. Clients can't find you until you do.",
+      "setUp": "Set up my profile",
+      "available": "Available for new bookings",
+      "availableOn": "Clients can book you.",
+      "availableOff": "You stay visible, but clients can't book you.",
+      "rateHint": "Only new bookings use a new rate. Existing ones keep their price.",
+      "viewPublic": "See my public profile",
+      "saved": "Your cleaner profile is saved."
+    },
+    "language": {
+      "title": "Language",
+      "text": "Saved on your account: the app opens in this language on every device.",
+      "failed": "The language changed here, but couldn't be saved on your account."
+    }
+  },
+  "errors": {
+    "REQUIRED": "This field is required.",
+    "ADDRESS_TOO_SHORT": "At least {{min}} characters.",
+    "DATE_IN_PAST": "Pick a date and time in the future.",
+    "HOURS_OUT_OF_RANGE": "Between {{min}} and {{max}} hours.",
+    "HOURS_BELOW_MINIMUM_one": "This home needs at least {{count}} hour.",
+    "HOURS_BELOW_MINIMUM_other": "This home needs at least {{count}} hours.",
+    "EMAIL_INVALID": "Enter a valid email address.",
+    "INVALID_CREDENTIALS": "Email or password is incorrect.",
+    "ACCOUNT_DISABLED": "This account can't log in. Contact support.",
+    "PASSWORD_TOO_SHORT": "At least {{min}} characters.",
+    "PASSWORD_TOO_LONG": "At most {{max}} characters.",
+    "PASSWORD_TOO_COMMON": "This password is too common. Choose another one.",
+    "EMAIL_ALREADY_IN_USE": "An account already uses this email.",
+    "INVALID_FIELD": "Check this field.",
+    "TOO_LONG": "At most {{max}} characters.",
+    "PHONE_INVALID": "Enter a Moroccan number, e.g. 06 12 34 56 78.",
+    "BAD_TYPE": "Use a JPG, PNG or WebP image.",
+    "FILE_TOO_LARGE": "The image is larger than {{max}} MB.",
+    "UNKNOWN_FIELD": "This field can't be changed here.",
+    "RATE_OUT_OF_RANGE": "Between {{min}} and {{max}} MAD.",
+    "RATING_REQUIRED": "Choose from 1 to 5 stars."
   }
 }

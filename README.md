@@ -178,8 +178,8 @@ See `CONTRIBUTING.md`.
 |---|---|---|
 | Full frontend: design system, every screen, i18n, integration | Ilias | `@Ielmahi` |
 | Database schema, auth, users, providers | Iman | `@iman-iqor` |
-| Bookings, reviews, search, notifications | Oumaima | `@Ouuuumyy` |
-| Chat, realtime | Boxee | `@ossamatouayri` |
+| Bookings, reviews, search | Oumaima | `@Ouuuumyy` |
+| Chat, realtime, notifications | Boxee | `@ossamatouayri` |
 | Docker, nginx, CI, demo | Chaka | `@ismailchaka1` |
 
 Ownership is by convention: anyone can open a PR anywhere, the owner is just
