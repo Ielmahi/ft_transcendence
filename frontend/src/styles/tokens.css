@@ -14,13 +14,14 @@
   --color-ink:       #0b0b0f;
   --color-muted:     #6b7280;
 
-  /* --- brand: green. 500 is the bright accent for glows and highlights;
-         600 is dark enough for white text on buttons (WCAG AA contrast). --- */
-  --color-brand-50:  #e8faf2;
-  --color-brand-100: #c6f1dd;
-  --color-brand-500: #16c784;
-  --color-brand-600: #0b8457;
-  --color-brand-700: #086a46;
+  /* --- brand: turquoise blue, the colour of water and clean things. 500 is
+         the bright accent for glows and highlights; 600 is dark enough for
+         white text on buttons (5.7:1, WCAG AA). --- */
+  --color-brand-50:  #e6f6fb;
+  --color-brand-100: #bfe9f5;
+  --color-brand-500: #17b3d6;
+  --color-brand-600: #0b6e99;
+  --color-brand-700: #085a80;
 
   /* --- clay: kept as the name of the warm accent, now amber, used for
          "waiting" states such as a requested booking. --- */
