@@ -1,30 +1,24 @@
-# ---- stage 1: build the SPA. Thrown away. ----
+# ---- stage 1: build the frontend ----
 FROM node:22-alpine AS build
 WORKDIR /repo
 
 COPY package.json package-lock.json* ./
 COPY frontend/package.json frontend/
 COPY backend/package.json  backend/
-# --omit=optional strips Rollup's platform binary and breaks the build.
 RUN npm install --workspaces --include-workspace-root
 
 COPY frontend/ frontend/
 RUN npm run build --workspace=@m3allem/frontend
 
-# ---- stage 2: nginx with ModSecurity and CRS compiled in ----
-# Engine settings come from environment variables; see docker-compose.yml.
-FROM owasp/modsecurity-crs:4.25-nginx-alpine-lts
+# ---- stage 2: nginx serves the build and proxies the API ----
+FROM nginx:1.27-alpine
 
-# Replaces the image's own config. envsubst only substitutes names present in
-# the environment, so nginx variables survive.
-COPY infra/nginx/default.conf /etc/nginx/templates/conf.d/default.conf.template
+# Self-signed cert for local HTTPS (the refresh cookie is Secure).
+RUN apk add --no-cache openssl \
+ && mkdir -p /etc/nginx/certs \
+ && openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
+      -keyout /etc/nginx/certs/privkey.pem -out /etc/nginx/certs/fullchain.pem \
+      -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
 
-# CRS loads rules/*.conf alphabetically; RESPONSE-999 lands last.
-COPY infra/modsecurity/exclusions.conf \
-     /etc/modsecurity.d/owasp-crs/rules/RESPONSE-999-EXCLUSION-RULES-AFTER-CRS.conf
-
+COPY infra/nginx/default.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /repo/frontend/dist /usr/share/nginx/html
-
-USER root
-RUN mkdir -p /var/www/uploads && chown -R nginx:nginx /var/www/uploads
-USER nginx
