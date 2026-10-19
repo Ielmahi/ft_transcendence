@@ -5,24 +5,103 @@ on:
   push:
     branches: [main]
 
+# A new push to the same branch cancels the run still going for the old one.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Read-only token: CI never needs to write to the repo.
+permissions:
+  contents: read
+
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+
+      # npm ci fails if package-lock.json is out of sync with package.json.
       - run: npm ci
+      - name: package-lock.json is committed up to date
+        run: git diff --exit-code package-lock.json
+
       - run: npm run typecheck
       - run: npm run test
       - run: npm run build
 
-  # The point of this job: main must always start on a clean clone.
+      - name: Security audit (fails on critical)
+        run: npm audit --omit=dev --audit-level=critical
+      - name: Security audit (high, report only)
+        run: npm audit --omit=dev --audit-level=high || echo "::warning::npm audit found high severity issues"
+
+  # main must always start on a clean clone, and actually work once started.
   compose:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: check
     steps:
       - uses: actions/checkout@v4
-      - run: cp .env.example .env
-      - run: docker compose build
+
+      - name: Create .env with random secrets
+        run: |
+          cp .env.example .env
+          sed -i "s|^JWT_ACCESS_SECRET=.*|JWT_ACCESS_SECRET=$(openssl rand -hex 32)|" .env
+          sed -i "s|^JWT_REFRESH_SECRET=.*|JWT_REFRESH_SECRET=$(openssl rand -hex 32)|" .env
+
+      - name: Compose file is valid
+        run: docker compose config --quiet
+
+      - name: Start the stack
+        run: docker compose up -d --build
+
+      - name: Wait for /health through nginx
+        run: |
+          for i in $(seq 1 60); do
+            curl -skf https://localhost/health && exit 0
+            sleep 2
+          done
+          echo "stack did not become healthy"; exit 1
+
+      - name: Smoke test
+        run: |
+          set -e
+          U=https://localhost/api/v1
+          E="ci-$(date +%s)@test.com"
+          P='Ci-Smoke-Test-9x!'
+
+          echo "--- http redirects to https"
+          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/)" = 301
+
+          echo "--- frontend is served"
+          curl -skf https://localhost/ | grep -qi '<div id="root"'
+
+          echo "--- ping"
+          curl -skf $U/ping | grep -q '"pong":true'
+
+          echo "--- register"
+          curl -skf -X POST $U/auth/register -H 'content-type: application/json' \
+            -d "{\"email\":\"$E\",\"password\":\"$P\",\"role\":\"customer\",\"fullName\":\"CI\"}"
+
+          echo "--- login"
+          T=$(curl -skf -X POST $U/auth/login -H 'content-type: application/json' \
+            -d "{\"email\":\"$E\",\"password\":\"$P\"}" | sed -n 's/.*"accessToken":"\([^"]*\)".*/\1/p')
+          test -n "$T"
+
+          echo "--- me"
+          curl -skf $U/auth/me -H "authorization: Bearer $T" | grep -q "$E"
+
+          echo "--- postgres is not reachable from outside localhost"
+          docker compose port postgres 5432 | grep -q '^127.0.0.1:'
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color
+
+      - name: Tear down
+        if: always()
+        run: docker compose down -v
