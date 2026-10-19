@@ -7,7 +7,6 @@ import { Button } from "../components/ui/Button";
 import { Container } from "../components/ui/Container";
 import { EmptyState } from "../components/ui/EmptyState";
 import { Pagination } from "../components/ui/Pagination";
-import { Reveal } from "../components/ui/Reveal";
 import { Select } from "../components/ui/Select";
 import {
   searchProviders,
@@ -93,10 +92,8 @@ export function Search() {
 
   return (
     <Container className="py-12">
-      <Reveal>
-        <h1 className="font-display text-4xl font-semibold tracking-tight">{t("search.title")}</h1>
-        <p className="mt-2 text-muted">{t("search.subtitle")}</p>
-      </Reveal>
+      <h1 className="font-display text-4xl font-semibold tracking-tight">{t("search.title")}</h1>
+      <p className="mt-2 text-muted">{t("search.subtitle")}</p>
 
       <div className="mt-10 grid gap-8 lg:grid-cols-[16rem_1fr]">
         {/* ---------- filters ---------- */}
@@ -217,11 +214,11 @@ export function Search() {
 
           {state.status === "done" && state.result.total > 0 && (
             <>
+              {/* Results appear at once, without a scroll animation: someone
+                  comparing cleaners scrolls fast and must never see blank cards. */}
               <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                {state.result.data.map((cleaner, index) => (
-                  <Reveal key={cleaner.id} delay={index * 0.05}>
-                    <CleanerCard cleaner={cleaner} />
-                  </Reveal>
+                {state.result.data.map((cleaner) => (
+                  <CleanerCard key={cleaner.id} cleaner={cleaner} />
                 ))}
               </div>
 

@@ -106,26 +106,23 @@ export function Landing() {
 
         <FloatingChips />
 
+        {/* No entrance animation up here: the first thing a visitor sees is on
+            screen at once, not fading in. Sections further down still reveal
+            as they scroll into view. */}
         <Container className="relative flex flex-col items-center py-24 text-center sm:py-32">
-          <Reveal>
-            <span className="inline-flex items-center gap-2 rounded-full border border-brand-100 bg-surface/70 px-4 py-1.5 text-sm text-brand-700 backdrop-blur">
-              <span className="h-2 w-2 rounded-full bg-brand-500" />
-              {t("landing.badge")}
-            </span>
-          </Reveal>
+          <span className="inline-flex items-center gap-2 rounded-full border border-brand-100 bg-surface/70 px-4 py-1.5 text-sm text-brand-700 backdrop-blur">
+            <span className="h-2 w-2 rounded-full bg-brand-500" />
+            {t("landing.badge")}
+          </span>
 
-          <Reveal delay={0.08}>
-            <h1 className="mt-8 max-w-4xl font-display text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
-              {t("landing.titleBefore")}{" "}
-              <RotatingWord words={cities} className="text-brand-600" />
-            </h1>
-          </Reveal>
+          <h1 className="mt-8 max-w-4xl font-display text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+            {t("landing.titleBefore")}{" "}
+            <RotatingWord words={cities} className="text-brand-600" />
+          </h1>
 
-          <Reveal delay={0.16}>
-            <p className="mt-6 max-w-xl text-lg text-muted">{t("landing.subtitle")}</p>
-          </Reveal>
+          <p className="mt-6 max-w-xl text-lg text-muted">{t("landing.subtitle")}</p>
 
-          <Reveal delay={0.24} className="w-full max-w-xl">
+          <div className="w-full max-w-xl">
             <form
               onSubmit={onSearch}
               className="mt-10 flex flex-col gap-2 rounded-card border border-line bg-surface p-2 shadow-xl shadow-brand-500/5 sm:flex-row"
@@ -150,31 +147,29 @@ export function Landing() {
                 <Icon name="arrow" className="h-4 w-4" />
               </Button>
             </form>
-          </Reveal>
+          </div>
 
-          <Reveal delay={0.32}>
-            <ul className="mt-12 flex flex-wrap justify-center gap-x-10 gap-y-4">
-              <li className="flex items-baseline gap-2">
-                <span className="text-3xl font-semibold tracking-tight">
-                  <CountUp to={SAMPLE_STATS.cleaners} />+
-                </span>
-                <span className="text-muted">{t("landing.stats.cleaners")}</span>
-              </li>
-              <li className="flex items-baseline gap-2">
-                <span className="text-3xl font-semibold tracking-tight">
-                  <CountUp to={SAMPLE_STATS.cities} />
-                </span>
-                <span className="text-muted">{t("landing.stats.cities")}</span>
-              </li>
-              <li className="flex items-baseline gap-2">
-                <span className="text-3xl font-semibold tracking-tight">
-                  <CountUp to={SAMPLE_STATS.rating} decimals={1} />
-                </span>
-                <Icon name="star" className="h-5 w-5 self-center text-star" />
-                <span className="text-muted">{t("landing.stats.rating")}</span>
-              </li>
-            </ul>
-          </Reveal>
+          <ul className="mt-12 flex flex-wrap justify-center gap-x-10 gap-y-4">
+            <li className="flex items-baseline gap-2">
+              <span className="text-3xl font-semibold tracking-tight">
+                <CountUp to={SAMPLE_STATS.cleaners} />+
+              </span>
+              <span className="text-muted">{t("landing.stats.cleaners")}</span>
+            </li>
+            <li className="flex items-baseline gap-2">
+              <span className="text-3xl font-semibold tracking-tight">
+                <CountUp to={SAMPLE_STATS.cities} />
+              </span>
+              <span className="text-muted">{t("landing.stats.cities")}</span>
+            </li>
+            <li className="flex items-baseline gap-2">
+              <span className="text-3xl font-semibold tracking-tight">
+                <CountUp to={SAMPLE_STATS.rating} decimals={1} />
+              </span>
+              <Icon name="star" className="h-5 w-5 self-center text-star" />
+              <span className="text-muted">{t("landing.stats.rating")}</span>
+            </li>
+          </ul>
         </Container>
       </Spotlight>
 
