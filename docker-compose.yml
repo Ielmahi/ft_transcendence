@@ -1,15 +1,8 @@
-# M3allem.ma - the whole product, one command.
+# M3allem.ma - minimal stack: postgres + backend + nginx.
 #
-#   npm run up            everything, through nginx -> https://localhost
-#   npm run db            postgres + vault only, for native dev
+#   docker compose up -d --build     -> https://localhost
 #
-# This file lives at the repo root on purpose. Compose reads .env from the
-# directory it is run in, so keeping it in infra/ meant `docker compose up`
-# from there silently loaded nothing and started a broken stack.
-#
-# Startup order is enforced with healthchecks, not depends_on alone.
-# depends_on waits for a container to START. It does not wait for Postgres
-# to be ready to accept a query - that difference is a whole afternoon.
+# .env is optional; the defaults below are for local dev only.
 
 name: m3allem
 
@@ -18,87 +11,44 @@ services:
     image: postgres:16-alpine
     restart: unless-stopped
     environment:
-      POSTGRES_USER:     ${POSTGRES_USER:?set it in .env - copy .env.example}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set it in .env - copy .env.example}
-      POSTGRES_DB:       ${POSTGRES_DB:?set it in .env - copy .env.example}
+      POSTGRES_USER:     ${POSTGRES_USER:-m3allem}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+      POSTGRES_DB:       ${POSTGRES_DB:-m3allem}
     volumes:
       - db_data:/var/lib/postgresql/data
     ports:
-      - "5432:5432"          # exposed for psql and GUI clients in development
+      - "127.0.0.1:5432:5432"   # localhost only, for psql / GUI clients
     healthcheck:
-      test: ["CMD-SHELL", "psql -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\" -c 'select 1' >/dev/null 2>&1"]
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 3s
       timeout: 3s
       retries: 20
-
-  vault:
-    image: hashicorp/vault:1.17
-    restart: unless-stopped
-    cap_add: [IPC_LOCK]
-    environment:
-      VAULT_DEV_ROOT_TOKEN_ID: ${VAULT_TOKEN:?set it in .env - copy .env.example}
-      VAULT_DEV_LISTEN_ADDRESS: 0.0.0.0:8200
-    command: server -dev
-    ports:
-      - "8200:8200"
-    healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8200/v1/sys/health"]
-      interval: 3s
-      timeout: 3s
-      retries: 20
-
-  # Runs once, applies the schema, exits. Everything else waits for it.
-  migrations:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
-    environment:
-      DATABASE_URL: ${DATABASE_URL:?set it in .env - copy .env.example}
-    working_dir: /repo
-    command: ["npm", "run", "migrate"]
-    volumes:
-      # Mounted, so a new migration needs no image rebuild.
-      - ./backend/prisma:/repo/backend/prisma:rw
-    depends_on:
-      postgres:
-        condition: service_healthy
-    restart: "no"
 
   backend:
     build:
       context: .
       dockerfile: backend/Dockerfile
     restart: unless-stopped
-    ports:
-      - "127.0.0.1:3000:3000"
+    # Apply migrations, then start the API.
+    command: sh -c "cd /repo && npx prisma migrate deploy --schema backend/prisma/schema.prisma && cd backend && npm run start"
     environment:
-      NODE_ENV:           ${NODE_ENV}
+      NODE_ENV:           ${NODE_ENV:-development}
       PORT:               3000
-      DATABASE_URL:       ${DATABASE_URL:?set it in .env - copy .env.example}
-      VAULT_ADDR:         ${VAULT_ADDR}
-      VAULT_TOKEN:        ${VAULT_TOKEN:?set it in .env - copy .env.example}
-      JWT_ACCESS_SECRET:  ${JWT_ACCESS_SECRET:?set it in .env - copy .env.example}
-      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?set it in .env - copy .env.example}
-      ACCESS_TOKEN_TTL:  ${ACCESS_TOKEN_TTL:-15m}
-      REFRESH_TOKEN_TTL: ${REFRESH_TOKEN_TTL:-30d}
-      RESEND_API_KEY:     ${RESEND_API_KEY}
-      MAIL_FROM:          ${MAIL_FROM}
-      PUBLIC_URL:         ${PUBLIC_URL}
+      DATABASE_URL:       postgres://${POSTGRES_USER:-m3allem}:${POSTGRES_PASSWORD:-change_me}@postgres:5432/${POSTGRES_DB:-m3allem}
+      JWT_ACCESS_SECRET:  ${JWT_ACCESS_SECRET:-dev_access_secret_change_me_32bytes_min}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev_refresh_secret_change_me_32bytes_min}
+      ACCESS_TOKEN_TTL:   ${ACCESS_TOKEN_TTL:-15m}
+      REFRESH_TOKEN_TTL:  ${REFRESH_TOKEN_TTL:-30d}
+      RESEND_API_KEY:     ${RESEND_API_KEY:-}
+      MAIL_FROM:          ${MAIL_FROM:-no-reply@example.com}
+      PUBLIC_URL:         ${PUBLIC_URL:-https://localhost}
+    ports:
+      - "127.0.0.1:3000:3000"   # direct API access for Postman / vite dev
     volumes:
       - uploads_data:/repo/backend/uploads
     depends_on:
       postgres:
         condition: service_healthy
-      vault:
-        condition: service_healthy
-      migrations:
-        condition: service_completed_successfully
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
-      interval: 5s
-      timeout: 5s
-      retries: 12
-      start_period: 10s
 
   nginx:
     build:
@@ -108,32 +58,10 @@ services:
     ports:
       - "80:80"
       - "443:443"
-    environment:
-      # DetectionOnly: rules evaluate and log, nothing is blocked. Switch to On
-      # once exclusions have been built from real traffic.
-      MODSEC_RULE_ENGINE:      DetectionOnly
-      # Higher paranoia levels false-positive heavily on natural language.
-      PARANOIA:                1
-      ANOMALY_INBOUND:         5
-      ANOMALY_OUTBOUND:        4
-      # Audit to stdout as JSON; read with `docker compose logs nginx`.
-      MODSEC_AUDIT_LOG:        /dev/stdout
-      MODSEC_AUDIT_LOG_FORMAT: JSON
-      MODSEC_AUDIT_ENGINE:     RelevantOnly
-      MODSEC_REQ_BODY_LIMIT:   6291456
-      SERVER_TOKENS:           "off"
     volumes:
-      - ./infra/certs:/etc/nginx/certs:ro
       - uploads_data:/var/www/uploads:ro
-    healthcheck:
-      test: ["CMD-SHELL", "wget -q --no-check-certificate -O /dev/null https://127.0.0.1/healthz"]
-      interval: 10s
-      timeout: 5s
-      retries: 6
-      start_period: 10s
     depends_on:
-      backend:
-        condition: service_healthy
+      - backend
 
 volumes:
   db_data:
