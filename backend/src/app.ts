@@ -24,6 +24,7 @@ import { notificationWebsocketRoutes } from "./modules/notifications/websocket.t
 import { selectNotificationProtocol } from "./modules/notifications/auth.ts";
 import { createPresence } from "./lib/ws/presence.ts";
 import { friendRoutes } from "./modules/friends/routes.ts";
+import {adminRoutes} from "./modules/admin/routes.ts"
 const UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
 
 export async function buildApp(): Promise<FastifyInstance> {
@@ -114,6 +115,7 @@ export async function buildApp(): Promise<FastifyInstance> {
       await api.register(notificationRoutes, { prefix: "/notifications" });
       await api.register(cityRoutes);
       await api.register(providerRoutes, { prefix: "/providers" });
+      await api.register(adminRoutes,{prefix:"/admin"});
     },
     { prefix: "/api/v1" },
   );
