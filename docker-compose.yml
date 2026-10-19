@@ -42,6 +42,9 @@ services:
       RESEND_API_KEY:     ${RESEND_API_KEY:-}
       MAIL_FROM:          ${MAIL_FROM:-no-reply@example.com}
       PUBLIC_URL:         ${PUBLIC_URL:-https://localhost}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:3000/api/v1/auth/google/callback}
     ports:
       - "127.0.0.1:3000:3000"   # direct API access for Postman / vite dev
     volumes:
