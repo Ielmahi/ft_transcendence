@@ -8,33 +8,54 @@ only if the core is finished before the deadline.
 ## Run it
 
 Run everything from the repo root — `docker-compose.yml` lives there, and
-Compose reads `.env` from the directory you run it in. Running it from a
-subfolder loads nothing and starts a broken stack.
+Compose reads `.env` from the directory you run it in.
 
 ```bash
-docker compose up -d --build
+cp .env.example .env      # then put real JWT secrets in it (see below)
+docker compose up -d --build        # or: make / npm run up
 ```
 
-That's it, open https://localhost. No `.env`, certs or `npm install` needed:
-compose has dev defaults (override any of them with a `.env`, see
-`.env.example`), the `certs` service generates a self-signed TLS cert, and
-dependencies install inside the images. The first build needs a network;
-after that `docker compose up -d` works offline.
+Open https://localhost. The browser warns about the self-signed certificate
+on first visit — that's expected, click through.
+
+The stack is three containers:
+
+| Service | What it does |
+|---|---|
+| `postgres` | The database. Data lives in the `db_data` volume. |
+| `backend` | Applies pending migrations, then starts the API on port 3000. |
+| `nginx` | Serves the built frontend, proxies `/api`, `/ws` and `/health` to the backend, redirects HTTP to HTTPS. |
+
+The JWT secrets must be at least 32 bytes and not `change_me`, or login fails
+with a 500. Generate them with:
+
+```bash
+openssl rand -hex 32
+```
 
 `docker compose down` stops it, `docker compose logs -f` follows the output.
+`docker compose down -v` also wipes the database.
 
-The browser will warn about the self-signed certificate on first visit. Expected.
+### Calling the API
+
+| From | URL |
+|---|---|
+| Browser | `https://localhost/api/v1/...` |
+| Postman / curl | `http://localhost:3000/api/v1/...` (or `https://localhost`, with SSL verification off) |
+| psql / GUI client | `localhost:5432` |
+
+Ports 3000 and 5432 are bound to `127.0.0.1` only — reachable from your
+machine, not from the network.
 
 Day to day you probably want:
 
 ```bash
-npm run db                # postgres + vault only
+npm run db                # postgres only
 npm run dev               # backend + frontend natively, fast reload
 ```
 
-**Both modes matter.** `npm run dev` is where you live. `npm run up` is what gets
-evaluated — run it before every push, or you find out on demo day that the WAF
-blocks WebSockets.
+Run the full stack with `npm run up` before every push — that's what gets
+evaluated.
 
 ## Requirements
 
@@ -55,8 +76,7 @@ systemctl --user start docker                     # rootless, or: sudo systemctl
 brew install --cask docker
 ```
 
-Open it once and let it finish starting. `npm run preflight` reports what is
-missing on either platform.
+Open it once and let it finish starting.
 
 ## Stack
 
@@ -73,7 +93,6 @@ missing on either platform.
 | Authentication | JWT · argon2 |
 | Testing | Vitest |
 | Infrastructure | Docker Compose · nginx · TLS |
-| Security | ModSecurity WAF · Vault |
 | Email | Resend |
 
 Every choice is recorded on the Stack page of the specification, with its owner
@@ -89,37 +108,18 @@ npm run prisma:generate                      # regenerates the typed client
 npm run studio                               # browse the data
 ```
 
-`npm run up` applies pending migrations before the backend starts; a failure
-stops the stack rather than leaving a half-migrated schema. Never edit a
+The backend applies pending migrations before it starts; a failure
+stops it rather than leaving a half-migrated schema. Never edit a
 migration that has already run — add a new one.
 
 Prisma commands run from the repository root, where npm workspaces hoist the
 client package.
 
-## WAF
-
-ModSecurity + OWASP CRS run in front of everything, in **detection mode** —
-every rule evaluates and logs, nothing is blocked. That is deliberate: CRS knows
-nothing about this app, so enabling it blind would 403 real users.
-
-```bash
-sh infra/scripts/waf-report.sh          # what would have been blocked, last week
-sh infra/scripts/waf-report.sh 24h      # or a shorter window
-```
-
-Read it weekly. Real attacks are fine — leave them. A false positive gets a
-**scoped** exclusion in `infra/modsecurity/exclusions.conf`, justified by the
-log line. Near the end, set `MODSEC_RULE_ENGINE=On` in the compose file and walk
-the whole product.
-
-`/ws` is exempt (rule 1000) — CRS blocks the WebSocket handshake by default, and
-detection mode would not have warned you.
-
 ## Backups
 
 ```bash
-sh infra/scripts/backup.sh                     # -> backups/m3allem-<stamp>.sql.gz
-sh infra/scripts/restore.sh backups/<file>     # destructive, asks first
+docker compose exec -T postgres pg_dump -U m3allem m3allem | gzip > backup.sql.gz
+gunzip -c backup.sql.gz | docker compose exec -T postgres psql -U m3allem -d m3allem
 ```
 
 ## Layout
@@ -144,7 +144,7 @@ frontend/
     i18n/locales/        fr · ar · en
     styles/              tokens and globals
 infra/
-  nginx/ modsecurity/ scripts/
+  nginx/                 Dockerfile (builds the frontend) + nginx config
 ```
 
 One folder per backend feature, so people rarely edit the same file. Frontend components are grouped by the domain
@@ -180,7 +180,7 @@ See `CONTRIBUTING.md`.
 | Database schema, auth, users, providers | Iman | `@iman-iqor` |
 | Bookings, reviews, search, notifications | Oumaima | `@Ouuuumyy` |
 | Chat, realtime | Boxee | `@ossamatouayri` |
-| Docker, nginx, WAF, Vault, CI, demo | Chaka | `@ismailchaka1` |
+| Docker, nginx, CI, demo | Chaka | `@ismailchaka1` |
 
 Ownership is by convention: anyone can open a PR anywhere, the owner is just
 the person to ask.
