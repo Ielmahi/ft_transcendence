@@ -1,7 +1,7 @@
 {
   "brand": "M3allem.ma",
   "nav": {
-    "findCleaner": "Trouver une femme de ménage",
+    "findCleaner": "Trouver un pro du ménage",
     "myBookings": "Mes réservations",
     "login": "Se connecter",
     "signup": "S'inscrire",
@@ -17,8 +17,8 @@
   "auth": {
     "panel": {
       "title": "Votre maison, impeccable.",
-      "subtitle": "Réservez une professionnelle de confiance en deux minutes, partout au Maroc.",
-      "point1": "Des professionnelles notées par de vrais clients",
+      "subtitle": "Réservez un professionnel de confiance en deux minutes, partout au Maroc.",
+      "point1": "Des professionnels notés par de vrais clients",
       "point2": "Vous payez après la mission, directement",
       "point3": "En arabe, en français et en anglais",
       "quote": "Fatima est arrivée à l'heure et a laissé l'appartement impeccable. Je la réserve chaque mois maintenant.",
@@ -43,16 +43,16 @@
     "demo": {
       "title": "Comptes de démo (fausses données)",
       "customer": "Client",
-      "provider": "Professionnelle"
+      "provider": "Professionnel"
     },
     "wrongRole": {
       "customer": {
         "title": "Cette page est réservée aux clients",
-        "message": "Vous utilisez un compte professionnelle. Seuls les clients peuvent réserver un ménage."
+        "message": "Vous utilisez un compte professionnel. Seuls les clients peuvent réserver un ménage."
       },
       "provider": {
-        "title": "Cette page est réservée aux professionnelles",
-        "message": "Vous utilisez un compte client. Cette page sert à créer un profil de professionnelle."
+        "title": "Cette page est réservée aux professionnels",
+        "message": "Vous utilisez un compte client. Cette page sert à créer un profil professionnel."
       }
     },
     "register": {
@@ -65,7 +65,7 @@
           "text": "Pour mon logement"
         },
         "provider": {
-          "title": "Travailler comme professionnelle",
+          "title": "Travailler comme professionnel",
           "text": "Recevoir des réservations près de chez moi"
         }
       },
@@ -87,7 +87,7 @@
   },
   "common": {
     "perHour": "MAD/h",
-    "seeAll": "Voir toutes les femmes de ménage",
+    "seeAll": "Voir tous les professionnels",
     "viewProfile": "Voir le profil",
     "unavailable": "Indisponible",
     "city": "Ville",
@@ -101,8 +101,9 @@
   },
   "landing": {
     "subtitle": "De vrais avis, des tarifs horaires clairs, des professionnels près de chez vous. Réservez en une minute.",
-    "search": "Trouver une femme de ménage",
-    "featured": "Femmes de ménage à {{city}}",
+    "search": "Trouver un pro du ménage",
+    "featured": "Pros du ménage à {{city}}",
+    "featuredEmpty": "Pas encore de professionnel disponible à {{city}}. Voyez les autres villes.",
     "howItWorks": "Comment ça marche",
     "steps": {
       "city": {
@@ -110,7 +111,7 @@
         "text": "Dites-nous où vous avez besoin d'aide."
       },
       "pick": {
-        "title": "Choisissez une professionnelle",
+        "title": "Choisissez un professionnel",
         "text": "Comparez les tarifs, les notes et les avis."
       },
       "book": {
@@ -123,28 +124,17 @@
       }
     },
     "badge": "Le ménage à domicile, partout au Maroc",
-    "titleBefore": "Réservez une femme de ménage de confiance à",
+    "titleBefore": "Réservez un pro du ménage de confiance à",
     "cities": [
       "Casablanca",
       "Rabat",
       "Marrakech",
       "Tanger"
     ],
-    "stats": {
-      "cleaners": "professionnels",
-      "cities": "villes",
-      "rating": "note moyenne"
-    },
     "cta": {
       "title": "Votre maison, impeccable cette semaine.",
-      "text": "Choisissez une professionnelle, réservez vos heures, c'est fait.",
-      "button": "Trouver une femme de ménage"
-    },
-    "chips": {
-      "accepted": "Réservation acceptée",
-      "schedule": "Demain · 10:00 · 3 h",
-      "messageFrom": "Fatima Z.",
-      "message": "J'arrive dans 10 minutes"
+      "text": "Choisissez un professionnel, réservez vos heures, c'est fait.",
+      "button": "Trouver un pro du ménage"
     }
   },
   "status": {
@@ -166,10 +156,10 @@
     "page": "Page {{page}}"
   },
   "search": {
-    "title": "Trouver une femme de ménage",
+    "title": "Trouver un pro du ménage",
     "subtitle": "Comparez les tarifs, les notes et les avis, puis réservez en une minute.",
-    "count_one": "{{count}} professionnelle",
-    "count_other": "{{count}} professionnelles",
+    "count_one": "{{count}} professionnel",
+    "count_other": "{{count}} professionnels",
     "loading": "Chargement…",
     "filters": {
       "city": "Ville",
@@ -200,7 +190,7 @@
     }
   },
   "profile": {
-    "backToSearch": "Toutes les professionnelles",
+    "backToSearch": "Tous les professionnels",
     "available": "Disponible",
     "memberSince": "Membre depuis {{date}}",
     "about": "À propos",
@@ -218,7 +208,7 @@
       "title": "Profil introuvable",
       "message": "Ce profil n'existe pas ou n'est plus disponible."
     },
-    "providerCantBook": "Vous utilisez un compte professionnelle. Seuls les comptes clients peuvent réserver."
+    "providerCantBook": "Vous utilisez un compte professionnel. Seuls les comptes clients peuvent réserver."
   },
   "booking": {
     "title": "Réserver votre ménage",
@@ -233,7 +223,7 @@
     "hoursCount_one": "{{count}} heure",
     "hoursCount_other": "{{count}} heures",
     "notes": "Remarques (facultatif)",
-    "notesPlaceholder": "Code de la porte, animaux, ce que la professionnelle doit savoir",
+    "notesPlaceholder": "Code de la porte, animaux, ce que le professionnel doit savoir",
     "notesHint_one": "{{count}} caractère restant",
     "notesHint_other": "{{count}} caractères restants",
     "send": "Envoyer la demande",
@@ -242,10 +232,10 @@
     "when": "Quand",
     "rate": "Tarif",
     "total": "Total",
-    "priceNote": "Vous payez la professionnelle directement après la mission, pour le temps réellement travaillé — jamais moins que le minimum de votre logement.",
+    "priceNote": "Vous payez le professionnel directement après la mission, pour le temps réellement travaillé — jamais moins que le minimum de votre logement.",
     "unavailable": {
-      "title": "Cette professionnelle ne prend pas de réservations",
-      "message": "Elle est indisponible pour le moment. Choisissez-en une autre."
+      "title": "Ce professionnel ne prend pas de réservations",
+      "message": "Indisponible pour le moment. Choisissez-en un autre."
     },
     "yourHome": "Votre logement",
     "home": "Logement",
@@ -264,7 +254,7 @@
     },
     "duration": "Durée estimée",
     "estimatedTotal": "Total estimé",
-    "longerNote": "Si la mission prend plus de temps, mettez-vous d'accord avec la professionnelle dans la messagerie.",
+    "longerNote": "Si la mission prend plus de temps, mettez-vous d'accord avec le professionnel dans la messagerie.",
     "minimumHint_one": "Minimum pour ce logement : {{count}} heure.",
     "minimumHint_other": "Minimum pour ce logement : {{count}} heures.",
     "backToMinimum": "Revenir au minimum"
@@ -291,7 +281,7 @@
       "upcoming": "à venir"
     },
     "closed": {
-      "message": "Rien à payer. Essayez une autre date ou une autre professionnelle.",
+      "message": "Rien à payer. Essayez une autre date ou un autre professionnel.",
       "customer": {
         "declined": "{{name}} a refusé cette demande",
         "cancelled": "Cette réservation a été annulée"
@@ -301,10 +291,10 @@
         "cancelled": "Cette réservation a été annulée"
       }
     },
-    "findAnother": "Trouver une autre professionnelle",
+    "findAnother": "Trouver un autre professionnel",
     "details": "Détails",
     "notes": "Remarques",
-    "yourCleaner": "Votre professionnelle",
+    "yourCleaner": "Votre professionnel",
     "message": "Envoyer un message",
     "messageHint": "La messagerie s'ouvre dès que {{name}} accepte.",
     "notFound": {
@@ -362,7 +352,7 @@
     "edit": "Modifier mon profil",
     "role": {
       "customer": "Client",
-      "provider": "Professionnelle"
+      "provider": "Professionnel"
     },
     "selfNote": "Voici votre profil public : ce que les autres voient. Votre e-mail et votre téléphone ne sont jamais affichés.",
     "notFound": {
@@ -409,7 +399,7 @@
     "empty": {
       "friends": {
         "title": "Pas encore d'amis",
-        "text": "Ajoutez des personnes depuis leur profil : une professionnelle réservée, ou un client chez qui vous avez fait le ménage."
+        "text": "Ajoutez des personnes depuis leur profil : un professionnel réservé, ou un client chez qui vous avez fait le ménage."
       },
       "received": {
         "title": "Aucune demande",
@@ -518,7 +508,7 @@
     },
     "book": "Réserver un ménage",
     "onboarding": {
-      "title": "Terminez votre profil de professionnelle",
+      "title": "Terminez votre profil professionnel",
       "message": "Les clients ne peuvent pas vous trouver tant que votre ville et votre tarif ne sont pas renseignés.",
       "button": "Créer mon profil"
     },
@@ -560,7 +550,7 @@
   },
   "onboarding": {
     "step": "Dernière étape",
-    "title": "Créez votre profil de professionnelle",
+    "title": "Créez votre profil professionnel",
     "subtitle": "Les clients vous trouvent par ville et par prix. Ça prend une minute.",
     "submit": "Publier mon profil",
     "sending": "Publication…",
@@ -594,16 +584,16 @@
       "saved": "Vos informations sont enregistrées."
     },
     "cleaner": {
-      "title": "Profil de professionnelle",
+      "title": "Profil professionnel",
       "text": "Ce que voient les clients quand ils cherchent.",
-      "missing": "Votre profil de professionnelle n'est pas encore créé. Les clients ne peuvent pas vous trouver avant.",
+      "missing": "Votre profil professionnel n'est pas encore créé. Les clients ne peuvent pas vous trouver avant.",
       "setUp": "Créer mon profil",
       "available": "Disponible pour de nouvelles réservations",
       "availableOn": "Les clients peuvent vous réserver.",
       "availableOff": "Vous restez visible, mais les clients ne peuvent pas vous réserver.",
       "rateHint": "Un nouveau tarif ne s'applique qu'aux nouvelles réservations. Les autres gardent leur prix.",
       "viewPublic": "Voir mon profil public",
-      "saved": "Votre profil de professionnelle est enregistré."
+      "saved": "Votre profil professionnel est enregistré."
     },
     "language": {
       "title": "Langue",
