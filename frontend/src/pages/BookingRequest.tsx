@@ -373,7 +373,7 @@ function BookingForm({ provider }: { provider: ProviderProfile }) {
         {/* ---------- the summary, following the scroll ---------- */}
         <aside className="h-fit lg:sticky lg:top-24">
           <Reveal delay={0.1}>
-            <div className="rounded-card border border-line bg-surface p-6 shadow-xl shadow-brand-500/5">
+            <div className="rounded-card border border-line bg-surface p-6">
               <div className="flex items-center gap-3">
                 <Avatar name={provider.fullName} src={provider.avatarUrl} size="md" />
                 <div className="min-w-0">

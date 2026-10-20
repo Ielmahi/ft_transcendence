@@ -83,7 +83,10 @@
     "rights": "© {{year}} M3allem.ma",
     "privacy": "Confidentialité",
     "terms": "Conditions",
-    "designSystem": "Design system"
+    "designSystem": "Design system",
+    "tagline": "Réservez un pro du ménage de confiance, partout au Maroc.",
+    "becomePro": "Devenir professionnel",
+    "legal": "Informations"
   },
   "common": {
     "perHour": "MAD/h",

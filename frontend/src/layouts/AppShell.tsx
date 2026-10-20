@@ -86,13 +86,34 @@ export function AppShell() {
         <Outlet />
       </main>
 
+      {/* Brand and what the site does, the main links, then the legal ones:
+          Privacy and Terms must be reachable from every page (subject). */}
       <footer className="border-t border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-muted sm:flex-row sm:items-center">
-          {/* © + year + brand is an LTR unit: without dir the symbol moves. */}
-          <p dir="ltr" className="rtl:text-end">
-            {t("footer.rights", { year: new Date().getFullYear() })}
-          </p>
-          <nav className="flex gap-4 sm:ms-auto">
+        <div className="mx-auto grid max-w-6xl gap-8 px-4 py-10 text-sm sm:grid-cols-[1fr_auto_auto] sm:gap-16">
+          <div className="max-w-xs space-y-2">
+            <p className="font-display text-lg font-semibold tracking-tight text-ink">{t("brand")}</p>
+            <p className="text-muted">{t("footer.tagline")}</p>
+          </div>
+
+          <nav aria-label={t("brand")} className="flex flex-col gap-2 text-muted">
+            {user?.role !== "provider" && (
+              <Link to="/cleaners" className="hover:text-ink">
+                {t("nav.findCleaner")}
+              </Link>
+            )}
+            {status === "guest" && (
+              <Link to="/register" className="hover:text-ink">
+                {t("footer.becomePro")}
+              </Link>
+            )}
+            {user && (
+              <Link to="/dashboard" className="hover:text-ink">
+                {t(user.role === "provider" ? "nav.myJobs" : "nav.myBookings")}
+              </Link>
+            )}
+          </nav>
+
+          <nav aria-label={t("footer.legal")} className="flex flex-col gap-2 text-muted">
             <Link to="/privacy" className="hover:text-ink">
               {t("footer.privacy")}
             </Link>
@@ -102,6 +123,13 @@ export function AppShell() {
             {/* /ui is a developer page: the route stays, the link does not, so
                 visitors never land on it. */}
           </nav>
+        </div>
+
+        <div className="border-t border-line">
+          {/* © + year + brand is an LTR unit: without dir the symbol moves. */}
+          <p dir="ltr" className="mx-auto max-w-6xl px-4 py-4 text-xs text-muted rtl:text-end">
+            {t("footer.rights", { year: new Date().getFullYear() })}
+          </p>
         </div>
       </footer>
     </div>

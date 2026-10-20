@@ -13,42 +13,37 @@ type CleanerCardProps = {
   cleaner: CleanerSummary;
 };
 
-/* The identity is the avatar, not a cover photo: it looks complete whether the
-   cleaner uploaded a picture or not. */
+/* A flat card: avatar, name and city on one line, then rating, bio and
+   price. No cover image: it looks complete whether the cleaner uploaded a
+   picture or not. */
 export function CleanerCard({ cleaner }: CleanerCardProps) {
   const { t } = useTranslation();
   const { id, fullName, avatarUrl, city, hourlyRate, ratingAvg, reviewCount, bio, isAvailable } =
     cleaner;
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-card border border-line bg-surface transition duration-300 hover:-translate-y-1 hover:border-brand-100 hover:shadow-xl hover:shadow-brand-500/10">
-      <div className="relative h-20 bg-gradient-to-br from-brand-500 via-brand-500/60 to-brand-100">
-        {!isAvailable && (
-          <span className="absolute end-3 top-3 rounded-full bg-surface/90 px-2.5 py-0.5 text-xs font-medium text-muted">
-            {t("common.unavailable")}
-          </span>
-        )}
-      </div>
-
-      <div className="flex flex-1 flex-col gap-3 px-5 pb-5">
-        <div className="-mt-10 flex items-end justify-between gap-3">
-          {/* The ring separates the avatar from the green band behind it. */}
-          <span className="rounded-full ring-4 ring-surface">
-            <Avatar name={fullName} src={avatarUrl} size="lg" />
-          </span>
-          <span className="shrink-0">
-            <Rating value={ratingAvg} count={reviewCount} size="sm" />
-          </span>
+    <article className="group flex h-full flex-col rounded-card border border-line bg-surface transition-colors hover:border-brand-600/40">
+      <div className="flex flex-1 flex-col gap-3 p-5">
+        <div className="flex items-start gap-3">
+          <Avatar name={fullName} src={avatarUrl} size="md" />
+          <div className="min-w-0 flex-1">
+            <h3 dir="auto" className="text-lg font-semibold leading-snug tracking-tight">
+              {fullName}
+            </h3>
+            <p className="flex items-center gap-1 text-sm text-muted">
+              <Icon name="pin" className="h-4 w-4" />
+              <span dir="auto">{city}</span>
+            </p>
+          </div>
         </div>
 
-        <div>
-          <h3 dir="auto" className="text-lg font-semibold tracking-tight">
-            {fullName}
-          </h3>
-          <p className="flex items-center gap-1 text-sm text-muted">
-            <Icon name="pin" className="h-4 w-4" />
-            <span dir="auto">{city}</span>
-          </p>
+        <div className="flex items-center justify-between gap-2">
+          <Rating value={ratingAvg} count={reviewCount} size="sm" />
+          {!isAvailable && (
+            <span className="shrink-0 rounded-full bg-sand px-2.5 py-0.5 text-xs font-medium text-muted">
+              {t("common.unavailable")}
+            </span>
+          )}
         </div>
 
         {bio && (
@@ -57,7 +52,7 @@ export function CleanerCard({ cleaner }: CleanerCardProps) {
           </p>
         )}
 
-        <div className="mt-auto flex items-end justify-between gap-3 pt-2">
+        <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4">
           <p className="text-lg font-semibold">
             {/* "—" while a new cleaner hasn't typed a rate yet (onboarding preview). */}
             {hourlyRate > 0 ? hourlyRate : "—"}{" "}
