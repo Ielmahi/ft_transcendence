@@ -46,24 +46,8 @@ function AuthPanel() {
   const points = ["point1", "point2", "point3"] as const;
 
   return (
-    <aside className="relative hidden overflow-hidden bg-brand-700 text-white lg:flex lg:items-center lg:justify-center">
-      {/* Decoration only: a dot grid fading out and a slow glow. */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 text-white/15"
-        style={{
-          backgroundImage: "radial-gradient(currentColor 1px, transparent 1px)",
-          backgroundSize: "22px 22px",
-          maskImage: "radial-gradient(ellipse 80% 70% at 50% 40%, black 20%, transparent 75%)",
-          WebkitMaskImage: "radial-gradient(ellipse 80% 70% at 50% 40%, black 20%, transparent 75%)",
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="absolute -top-32 start-1/4 h-96 w-96 animate-drift rounded-full bg-brand-500/40 blur-3xl"
-      />
-
-      <div className="relative max-w-md px-10">
+    <aside className="hidden bg-brand-700 text-white lg:flex lg:items-center lg:justify-center">
+      <div className="max-w-md px-10">
         <h2 className="font-display text-4xl font-semibold leading-tight tracking-tight">
           {t("auth.panel.title")}
         </h2>
@@ -80,8 +64,8 @@ function AuthPanel() {
           ))}
         </ul>
 
-        {/* A review, floating a little: the product speaking through a client. */}
-        <figure className="mt-12 rotate-[-1.5deg] rounded-card bg-surface p-5 text-ink shadow-2xl shadow-black/20">
+        {/* A client's review: the product speaking through a client. */}
+        <figure className="mt-12 rounded-card bg-surface p-5 text-ink">
           <Rating value={5} size="sm" />
           <blockquote className="mt-3 text-sm leading-relaxed">“{t("auth.panel.quote")}”</blockquote>
           <figcaption className="mt-3 text-sm text-muted">{t("auth.panel.quoteAuthor")}</figcaption>

@@ -448,7 +448,7 @@ function Actions({
   }
 
   return (
-    <div className="rounded-card border border-line bg-surface p-6 shadow-xl shadow-brand-500/5">
+    <div className="rounded-card border border-line bg-surface p-6">
       <p className="text-xs font-medium uppercase tracking-wide text-muted">
         {t(as === "customer" ? "bookingDetail.yourCleaner" : "bookingDetail.yourClient")}
       </p>

@@ -42,16 +42,6 @@
   /* --- type: one modern family; headlines differ by size and weight only --- */
   --font-display:    "Geist", system-ui, sans-serif;
   --font-sans:       "Geist", system-ui, sans-serif;
-
-  /* --- motion --- */
-  --animate-drift:   drift 18s ease-in-out infinite;
-}
-
-@keyframes drift {
-  0%,
-  100% { transform: translate(0, 0) scale(1); }
-  33%  { transform: translate(6%, -4%) scale(1.08); }
-  66%  { transform: translate(-5%, 5%) scale(0.95); }
 }
 
 /* Arabic gets a modern family drawn for its script, in the same spirit. */

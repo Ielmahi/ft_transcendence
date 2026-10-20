@@ -8,7 +8,6 @@ import { Container } from "../components/ui/Container";
 import { Icon } from "../components/ui/Icon";
 import { Reveal } from "../components/ui/Reveal";
 import { RotatingWord } from "../components/ui/RotatingWord";
-import { Spotlight } from "../components/ui/Spotlight";
 import { searchProviders } from "../lib/api/providers";
 import { useCities } from "../lib/hooks/useCities";
 
@@ -56,51 +55,15 @@ export function Landing() {
 
   return (
     <div>
-      {/* ---------- hero ---------- */}
-      <Spotlight className="relative isolate overflow-hidden">
-        {/* A fine dot grid that fades toward the edges: texture, not noise. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 -z-10 text-ink/[0.07]"
-          style={{
-            backgroundImage: "radial-gradient(currentColor 1px, transparent 1px)",
-            backgroundSize: "24px 24px",
-            maskImage: "radial-gradient(ellipse 70% 60% at 50% 40%, black 30%, transparent 75%)",
-            WebkitMaskImage:
-              "radial-gradient(ellipse 70% 60% at 50% 40%, black 30%, transparent 75%)",
-          }}
-        />
-
-        {/* Light falling from above: a soft green wash from the top edge, plus a
-            thin bright line at the very top that gives the light a source.
-            Symmetric, so it needs no RTL handling. */}
-        <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 -z-10">
-          <div
-            className="h-80"
-            style={{
-              background:
-                "radial-gradient(ellipse 55% 100% at 50% 0%, color-mix(in srgb, var(--color-brand-500) 18%, transparent), transparent 75%)",
-            }}
-          />
-          <div
-            className="absolute inset-x-0 top-0 h-px"
-            style={{
-              background:
-                "linear-gradient(to right, transparent, color-mix(in srgb, var(--color-brand-500) 60%, transparent), transparent)",
-            }}
-          />
-        </div>
-
+      {/* ---------- hero: plain and flat, the search is the point ---------- */}
+      <section className="border-b border-line bg-surface">
         {/* No entrance animation up here: the first thing a visitor sees is on
             screen at once, not fading in. Sections further down still reveal
             as they scroll into view. */}
-        <Container className="relative flex flex-col items-center pb-16 pt-24 text-center sm:pb-20 sm:pt-32">
-          <span className="inline-flex items-center gap-2 rounded-full border border-brand-100 bg-surface/70 px-4 py-1.5 text-sm text-brand-700 backdrop-blur">
-            <span className="h-2 w-2 rounded-full bg-brand-500" />
-            {t("landing.badge")}
-          </span>
+        <Container className="flex flex-col items-center py-16 text-center sm:py-24">
+          <p className="text-sm font-medium text-brand-700">{t("landing.badge")}</p>
 
-          <h1 className="mt-8 max-w-4xl font-display text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+          <h1 className="mt-4 max-w-4xl font-display text-5xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
             {t("landing.titleBefore")}{" "}
             <RotatingWord words={picked && cityName ? [cityName] : cities} className="text-brand-600" />
           </h1>
@@ -110,7 +73,7 @@ export function Landing() {
           <div className="w-full max-w-xl">
             <form
               onSubmit={onSearch}
-              className="mt-10 flex flex-col gap-2 rounded-card border border-line bg-surface p-2 shadow-xl shadow-brand-500/5 sm:flex-row"
+              className="mt-10 flex flex-col gap-2 rounded-card border border-line bg-surface p-2 sm:flex-row"
             >
               <label className="flex flex-1 items-center gap-2 px-3 text-muted">
                 <Icon name="pin" className="h-5 w-5" />
@@ -137,10 +100,10 @@ export function Landing() {
             </form>
           </div>
         </Container>
-      </Spotlight>
+      </section>
 
       {/* ---------- featured cleaners, for the city picked above ---------- */}
-      <Container className="pb-20 pt-8">
+      <Container className="py-16">
         <Reveal className="flex items-end justify-between gap-4">
           <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
             <bdi>{t("landing.featured", { city: cityName })}</bdi>
@@ -208,11 +171,7 @@ export function Landing() {
       {/* ---------- closing call to action ---------- */}
       <Container className="py-20">
         <Reveal>
-          <div className="relative isolate overflow-hidden rounded-card bg-ink px-8 py-16 text-center sm:px-16">
-            <div
-              aria-hidden="true"
-              className="absolute start-1/2 top-0 -z-10 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-500/40 blur-3xl animate-drift rtl:translate-x-1/2"
-            />
+          <div className="rounded-card bg-ink px-8 py-16 text-center sm:px-16">
             <h2 className="font-display text-3xl font-semibold tracking-tight text-white sm:text-4xl">
               {t("landing.cta.title")}
             </h2>

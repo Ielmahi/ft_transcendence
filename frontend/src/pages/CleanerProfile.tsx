@@ -113,39 +113,38 @@ export function CleanerProfile() {
         {/* ---------- main column ---------- */}
         <div className="space-y-8">
           <Reveal>
-            <header className="overflow-hidden rounded-card border border-line bg-surface">
-              <div className="h-28 bg-gradient-to-br from-brand-500 via-brand-500/60 to-brand-100" />
-              <div className="px-6 pb-6">
-                <div className="-mt-12 flex flex-wrap items-end justify-between gap-4">
-                  <span className="rounded-full ring-4 ring-surface">
-                    <Avatar name={cleaner.fullName} src={cleaner.avatarUrl} size="lg" />
-                  </span>
-                  <span
-                    className={
-                      cleaner.isAvailable
-                        ? "rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700"
-                        : "rounded-full bg-sand px-3 py-1 text-sm font-medium text-muted"
-                    }
-                  >
-                    {cleaner.isAvailable ? t("profile.available") : t("common.unavailable")}
-                  </span>
+            {/* Flat header: avatar beside the name, no cover band. */}
+            <header className="rounded-card border border-line bg-surface p-6">
+              <div className="flex flex-wrap items-center gap-5">
+                <Avatar name={cleaner.fullName} src={cleaner.avatarUrl} size="lg" />
+
+                <div className="min-w-0 flex-1">
+                  <h1 dir="auto" className="font-display text-3xl font-semibold tracking-tight">
+                    {cleaner.fullName}
+                  </h1>
+
+                  <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+                    <span className="flex items-center gap-1">
+                      <Icon name="pin" className="h-4 w-4" />
+                      <span dir="auto">{cleaner.city}</span>
+                    </span>
+                    <Rating value={cleaner.ratingAvg} count={cleaner.reviewCount} size="sm" />
+                    <span className="flex items-center gap-1">
+                      <Icon name="calendar" className="h-4 w-4" />
+                      {t("profile.memberSince", { date: formatMonthYear(cleaner.memberSince, locale) })}
+                    </span>
+                  </div>
                 </div>
 
-                <h1 dir="auto" className="mt-4 font-display text-3xl font-semibold tracking-tight">
-                  {cleaner.fullName}
-                </h1>
-
-                <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
-                  <span className="flex items-center gap-1">
-                    <Icon name="pin" className="h-4 w-4" />
-                    <span dir="auto">{cleaner.city}</span>
-                  </span>
-                  <Rating value={cleaner.ratingAvg} count={cleaner.reviewCount} size="sm" />
-                  <span className="flex items-center gap-1">
-                    <Icon name="calendar" className="h-4 w-4" />
-                    {t("profile.memberSince", { date: formatMonthYear(cleaner.memberSince, locale) })}
-                  </span>
-                </div>
+                <span
+                  className={
+                    cleaner.isAvailable
+                      ? "rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700"
+                      : "rounded-full bg-sand px-3 py-1 text-sm font-medium text-muted"
+                  }
+                >
+                  {cleaner.isAvailable ? t("profile.available") : t("common.unavailable")}
+                </span>
               </div>
             </header>
           </Reveal>
@@ -168,7 +167,7 @@ export function CleanerProfile() {
         {/* ---------- booking box: follows the scroll on desktop ---------- */}
         <aside className="h-fit lg:sticky lg:top-24">
           <Reveal delay={0.1}>
-            <div className="rounded-card border border-line bg-surface p-6 shadow-xl shadow-brand-500/5">
+            <div className="rounded-card border border-line bg-surface p-6">
               <p className="text-3xl font-semibold tracking-tight">
                 {cleaner.hourlyRate}{" "}
                 <span className="text-base font-normal text-muted">{t("common.perHour")}</span>
@@ -313,10 +312,9 @@ function ProfileSkeleton() {
       <div role="status" className="mt-10 grid gap-8 lg:grid-cols-[1fr_20rem]">
         <span className="sr-only">{t("search.loading")}</span>
         <div className="space-y-8">
-          <div className="overflow-hidden rounded-card border border-line bg-surface">
-            <Skeleton className="h-28 w-full rounded-none" />
-            <div className="space-y-3 px-6 pb-6">
-              <Skeleton className="-mt-12 h-20 w-20 rounded-full ring-4 ring-surface" />
+          <div className="flex items-center gap-5 rounded-card border border-line bg-surface p-6">
+            <Skeleton className="h-20 w-20 rounded-full" />
+            <div className="flex-1 space-y-3">
               <Skeleton className="h-8 w-1/2" />
               <Skeleton className="h-4 w-2/3" />
             </div>
