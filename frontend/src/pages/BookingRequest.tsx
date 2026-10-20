@@ -1,6 +1,7 @@
 import { useEffect, useId, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useParams } from "react-router";
+import { DayPicker } from "../components/booking/DayPicker";
 import { Avatar } from "../components/ui/Avatar";
 import { Button, buttonClasses } from "../components/ui/Button";
 import { Container } from "../components/ui/Container";
@@ -56,15 +57,6 @@ const MINIMUM_HOURS: Record<CleaningType, Record<HomeSize, number>> = {
   deep: { studio: 3, rooms2: 4, rooms3: 6, rooms4: 7, house: 8 },
 };
 
-/* Today as YYYY-MM-DD in the user's own timezone. toISOString() would give
-   the UTC date, which is already tomorrow after midnight UTC. */
-function todayLocal(): string {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-  return `${now.getFullYear()}-${month}-${day}`;
-}
-
 /* The API field each server error belongs to, mapped onto our inputs. */
 const FIELD_FROM_API: Record<string, Field> = {
   address: "address",
@@ -96,7 +88,7 @@ export function BookingRequest() {
   if (state.status === "loading") {
     return (
       <Container className="py-10">
-        <div role="status" className="grid gap-8 lg:grid-cols-[1fr_22rem]">
+        <div role="status" className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <span className="sr-only">{t("search.loading")}</span>
           <Skeleton className="h-[30rem] w-full rounded-card" />
           <Skeleton className="h-72 w-full rounded-card" />
@@ -283,7 +275,7 @@ function BookingForm({ provider }: { provider: ProviderProfile }) {
         </h1>
       </Reveal>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_22rem]">
+      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {/* ---------- the form ---------- */}
         <Reveal>
           <form
@@ -329,15 +321,13 @@ function BookingForm({ provider }: { provider: ProviderProfile }) {
               onChange={(e) => edit("address", setAddress)(e.target.value)}
             />
 
-            <div className="grid gap-4 sm:grid-cols-2">
-              <Input
-                label={t("booking.date")}
-                type="date"
-                min={todayLocal()}
-                value={date}
-                error={errors.date}
-                onChange={(e) => edit("date", setDate)(e.target.value)}
-              />
+            <DayPicker
+              label={t("booking.date")}
+              value={date}
+              error={errors.date}
+              onChange={edit("date", setDate)}
+            />
+            <div className="sm:w-1/2">
               <Select
                 label={t("booking.time")}
                 value={time}

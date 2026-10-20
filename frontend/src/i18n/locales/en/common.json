@@ -103,6 +103,7 @@
     "subtitle": "Real reviews, clear hourly prices, cleaners near you. Book in a minute.",
     "search": "Find a cleaner",
     "featured": "Featured cleaners in {{city}}",
+    "featuredEmpty": "No cleaner available in {{city}} yet. Have a look at the other cities.",
     "howItWorks": "How it works",
     "steps": {
       "city": {
@@ -130,21 +131,10 @@
       "Marrakech",
       "Tangier"
     ],
-    "stats": {
-      "cleaners": "cleaners",
-      "cities": "cities",
-      "rating": "average rating"
-    },
     "cta": {
       "title": "Your home, spotless this week.",
       "text": "Pick a cleaner, choose the hours, done.",
       "button": "Find a cleaner"
-    },
-    "chips": {
-      "accepted": "Booking accepted",
-      "schedule": "Tomorrow · 10:00 · 3h",
-      "messageFrom": "Fatima Z.",
-      "message": "On my way, 10 minutes"
     }
   },
   "status": {

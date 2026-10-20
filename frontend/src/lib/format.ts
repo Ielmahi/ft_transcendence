@@ -38,6 +38,13 @@ export function formatDateTime(iso: string, language: string): string {
   }).format(new Date(iso));
 }
 
+/* { weekday: "lun.", day: "20", month: "oct." }: the three lines of a day in
+   the booking form's day picker. */
+export function formatDayParts(date: Date, language: string): { weekday: string; day: string; month: string } {
+  const part = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(tag(language), options).format(date);
+  return { weekday: part({ weekday: "short" }), day: part({ day: "numeric" }), month: part({ month: "short" }) };
+}
+
 /* "10:05" — a chat message's time */
 export function formatTime(iso: string, language: string): string {
   return new Intl.DateTimeFormat(tag(language), { hour: "2-digit", minute: "2-digit" }).format(new Date(iso));

@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Avatar } from "../ui/Avatar";
-import { Button, buttonClasses } from "../ui/Button";
+import { buttonClasses } from "../ui/Button";
 import { Icon } from "../ui/Icon";
 import { Rating } from "../ui/Rating";
 import type { CleanerSummary } from "../../lib/api/providers";
@@ -64,19 +64,19 @@ export function CleanerCard({ cleaner }: CleanerCardProps) {
             <span className="text-sm font-normal text-muted">{t("common.perHour")}</span>
           </p>
 
-          {isAvailable ? (
-            <Link to={`/cleaners/${id}`} className={buttonClasses({ size: "sm" })}>
-              {t("common.viewProfile")}
-              <Icon
-                name="arrow"
-                className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
-              />
-            </Link>
-          ) : (
-            <Button size="sm" disabled>
-              {t("common.viewProfile")}
-            </Button>
-          )}
+          {/* An unavailable cleaner's profile stays open (reviews, rate, bio);
+              only booking is blocked, on the profile itself. The quieter
+              button tells the two apart at a glance. */}
+          <Link
+            to={`/cleaners/${id}`}
+            className={buttonClasses({ size: "sm", variant: isAvailable ? "primary" : "secondary" })}
+          >
+            {t("common.viewProfile")}
+            <Icon
+              name="arrow"
+              className="h-4 w-4 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5"
+            />
+          </Link>
         </div>
       </div>
     </article>
