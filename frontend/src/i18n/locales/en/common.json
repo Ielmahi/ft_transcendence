@@ -12,7 +12,26 @@
     "myProfile": "My profile",
     "friends": "Friends",
     "friendRequests_one": "request waiting",
-    "friendRequests_other": "requests waiting"
+    "friendRequests_other": "requests waiting",
+    "language": "Language",
+    "menu": "Menu",
+    "becomePro": "Become a cleaner",
+    "howItWorks": "How it works",
+    "faq": "FAQ",
+    "home": "Home",
+    "services": "Services",
+    "contact": "Contact",
+    "servicesMenu": {
+      "regular": {
+        "title": "Regular cleaning",
+        "text": "Keeping your home tidy, every week or whenever you like."
+      },
+      "deep": {
+        "title": "Deep cleaning",
+        "text": "A thorough clean: windows, oven, cupboards…"
+      },
+      "all": "See all cleaners"
+    }
   },
   "auth": {
     "panel": {
@@ -85,8 +104,11 @@
     "terms": "Terms",
     "designSystem": "Design system",
     "tagline": "Book a trusted home cleaner, anywhere in Morocco.",
-    "becomePro": "Become a cleaner",
-    "legal": "Legal"
+    "legal": "Legal",
+    "clients": "Clients",
+    "pros": "Cleaners",
+    "proLogin": "Cleaner login",
+    "madeIn": "Made in Morocco 🇲🇦"
   },
   "common": {
     "perHour": "MAD/h",
@@ -105,8 +127,6 @@
   "landing": {
     "subtitle": "Real reviews, clear hourly prices, cleaners near you. Book in a minute.",
     "search": "Find a cleaner",
-    "featured": "Featured cleaners in {{city}}",
-    "featuredEmpty": "No cleaner available in {{city}} yet. Have a look at the other cities.",
     "howItWorks": "How it works",
     "steps": {
       "city": {
@@ -134,11 +154,80 @@
       "Marrakech",
       "Tangier"
     ],
-    "cta": {
-      "title": "Your home, spotless this week.",
-      "text": "Pick a cleaner, choose the hours, done.",
-      "button": "Find a cleaner"
-    }
+    "trust": {
+      "title": "Why M3allem.ma",
+      "reviews": {
+        "title": "Verified reviews",
+        "text": "Only a client whose job is finished can leave a review."
+      },
+      "price": {
+        "title": "A clear price",
+        "text": "Hourly rate shown and total worked out before you book. No booking fee."
+      },
+      "chat": {
+        "title": "Built-in messaging",
+        "text": "Talk to the cleaner as soon as the booking is accepted, without sharing your number."
+      },
+      "cancel": {
+        "title": "Free cancellation",
+        "text": "Cancel for free as long as the job hasn't started."
+      },
+      "headingBefore": "Home cleaning you can",
+      "headingHighlight": "trust",
+      "text": "Every cleaner is independent: you choose them, talk to them and pay them directly. The site takes care of the rest."
+    },
+    "byCity": {
+      "title": "Explore by city",
+      "subtitle": "Home cleaners in Morocco's main cities.",
+      "count_one": "{{count}} cleaner",
+      "count_other": "{{count}} cleaners",
+      "from": "from {{rate}} MAD/h",
+      "soon": "Coming soon"
+    },
+    "howSubtitle": "Four steps, from search to review.",
+    "pros": {
+      "title": "Are you a home cleaner?",
+      "text": "Create your profile for free and get requests near you.",
+      "rate": "You set your own hourly rate",
+      "choose": "You accept or decline every request",
+      "chat": "You talk to the client before the job",
+      "reviews": "Your reviews build your reputation",
+      "cta": "Create my cleaner profile",
+      "eyebrow": "For cleaners"
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "pay": {
+        "q": "How does payment work?",
+        "a": "You pay the cleaner directly after the job, for the time actually worked. The site takes no booking fee."
+      },
+      "duration": {
+        "q": "How is the duration worked out?",
+        "a": "From the size of your home and the type of cleaning. You can add hours, never book less than the minimum."
+      },
+      "rebook": {
+        "q": "Can I find a cleaner I liked again?",
+        "a": "Yes. Add them as a friend: you see when they're online and find them again in your friends list."
+      },
+      "pros": {
+        "q": "I'm a home cleaner, how do I get requests?",
+        "a": "Create a cleaner account and set your city and hourly rate. You show up in search and you accept or decline every request."
+      },
+      "cities": {
+        "q": "Which cities is the service available in?",
+        "a": "Casablanca, Rabat, Marrakech, Tangier, Fez and Agadir. More cities are coming soon."
+      },
+      "languages": {
+        "q": "Is the site available in Arabic?",
+        "a": "Yes, in Arabic, French and English. Switch language any time with the button at the top of the page."
+      },
+      "eyebrow": "Frequently asked questions",
+      "title1": "You have",
+      "title2": "questions,",
+      "title3": "we have",
+      "title4": "answers"
+    },
+    "chooseCity": "Choose a city"
   },
   "status": {
     "requested": "Requested",
@@ -174,7 +263,8 @@
       "anyRating": "Any rating",
       "atLeast": "{{rating}} ★ and up",
       "available": "Available only",
-      "clear": "Clear filters"
+      "clear": "Clear filters",
+      "toggle": "Filters"
     },
     "sort": {
       "label": "Sort by",
@@ -626,5 +716,16 @@
     "UNKNOWN_FIELD": "This field can't be changed here.",
     "RATE_OUT_OF_RANGE": "Between {{min}} and {{max}} MAD.",
     "RATING_REQUIRED": "Choose from 1 to 5 stars."
+  },
+  "contact": {
+    "title": "Contact us",
+    "text": "A question about a booking, your account or the site? Write to us, we answer by email.",
+    "emailLabel": "Write to us",
+    "faqTitle": "Frequently asked questions",
+    "faqText": "Payment, duration, cancellation: the answer may already be there.",
+    "faqLink": "See the questions",
+    "proTitle": "Are you a home cleaner?",
+    "proText": "Create your profile for free and get requests near you.",
+    "proLink": "Become a cleaner"
   }
 }

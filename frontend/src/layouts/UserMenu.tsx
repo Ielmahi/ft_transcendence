@@ -69,14 +69,14 @@ export function UserMenu({ user }: { user: User }) {
         className="flex items-center gap-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
       >
         <Avatar name={user.fullName} src={user.avatarUrl} size="sm" />
-        <Icon name="chevronDown" className={`h-4 w-4 text-muted transition-transform ${open ? "rotate-180" : ""}`} />
+        <Icon name="chevronDown" className={`h-4 w-4 text-muted transition-transform group-data-[hero=true]/header:text-white ${open ? "rotate-180" : ""}`} />
         <span className="sr-only">{t("nav.account")}</span>
       </button>
 
       {open && (
         <div
           id={panelId}
-          className="absolute end-0 top-full mt-3 w-64 rounded-card border border-line bg-surface p-2 shadow-xl"
+          className="fixed inset-x-4 top-[4.25rem] sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-3 sm:w-64 rounded-card border border-line bg-surface p-2 shadow-xl"
         >
           <div className="px-3 py-2">
             <p dir="auto" className="truncate font-medium">
@@ -88,8 +88,9 @@ export function UserMenu({ user }: { user: User }) {
           <Link
             to={`/users/${user.id}`}
             onClick={() => setOpen(false)}
-            className="block rounded-field px-3 py-2 text-sm hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            className="flex items-center gap-3 rounded-field px-3 py-2 text-sm hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
+            <Icon name="user" className="h-4 w-4 text-muted" />
             {t("nav.myProfile")}
           </Link>
           <Link
@@ -97,7 +98,10 @@ export function UserMenu({ user }: { user: User }) {
             onClick={() => setOpen(false)}
             className="flex items-center justify-between rounded-field px-3 py-2 text-sm hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
-            {t("nav.friends")}
+            <span className="flex items-center gap-3">
+              <Icon name="users" className="h-4 w-4 text-muted" />
+              {t("nav.friends")}
+            </span>
             {incoming > 0 && (
               <span className="rounded-full bg-brand-600 px-2 py-0.5 text-xs font-medium text-white">
                 {incoming}
@@ -109,22 +113,26 @@ export function UserMenu({ user }: { user: User }) {
           <Link
             to="/dashboard"
             onClick={() => setOpen(false)}
-            className="block rounded-field px-3 py-2 text-sm hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            className="flex items-center gap-3 rounded-field px-3 py-2 text-sm hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
+            <Icon name="calendar" className="h-4 w-4 text-muted" />
             {t(user.role === "provider" ? "nav.myJobs" : "nav.myBookings")}
           </Link>
           <Link
             to="/settings"
             onClick={() => setOpen(false)}
-            className="block rounded-field px-3 py-2 text-sm hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            className="flex items-center gap-3 rounded-field px-3 py-2 text-sm hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
+            <Icon name="settings" className="h-4 w-4 text-muted" />
             {t("nav.settings")}
           </Link>
+          <div className="my-1 border-t border-line" />
           <button
             type="button"
             onClick={onLogout}
-            className="w-full rounded-field px-3 py-2 text-start text-sm hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            className="flex w-full items-center gap-3 rounded-field px-3 py-2 text-start text-sm text-danger hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
+            <Icon name="logout" className="h-4 w-4" />
             {t("nav.logout")}
           </button>
         </div>

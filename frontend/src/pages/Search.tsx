@@ -6,6 +6,7 @@ import { CleanerCardSkeleton } from "../components/provider/CleanerCardSkeleton"
 import { Button } from "../components/ui/Button";
 import { Container } from "../components/ui/Container";
 import { EmptyState } from "../components/ui/EmptyState";
+import { Icon } from "../components/ui/Icon";
 import { Pagination } from "../components/ui/Pagination";
 import { Select } from "../components/ui/Select";
 import {
@@ -54,6 +55,8 @@ export function Search() {
   const cities = useCities();
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  /* Phones: the filters fold behind a button so the results come first. */
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   /* The URL string is the dependency: same URL, same filters, no new request. */
   const query = params.toString();
@@ -95,9 +98,28 @@ export function Search() {
       <h1 className="font-display text-4xl font-semibold tracking-tight">{t("search.title")}</h1>
       <p className="mt-2 text-muted">{t("search.subtitle")}</p>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[16rem_1fr]">
-        {/* ---------- filters ---------- */}
-        <aside className="h-fit space-y-5 rounded-card border border-line bg-surface p-5 lg:sticky lg:top-24">
+      <Button
+        variant="secondary"
+        size="sm"
+        aria-expanded={filtersOpen}
+        aria-controls="search-filters"
+        onClick={() => setFiltersOpen((open) => !open)}
+        className="mt-6 lg:hidden"
+      >
+        <Icon name="settings" className="h-4 w-4" />
+        {t("search.filters.toggle")}
+        {hasFilters && <span aria-hidden="true" className="h-2 w-2 rounded-full bg-brand-600" />}
+        <Icon name="chevronDown" className={`h-4 w-4 transition-transform ${filtersOpen ? "rotate-180" : ""}`} />
+      </Button>
+
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:mt-10 lg:grid-cols-[16rem_1fr]">
+        {/* ---------- filters: always shown from laptop width ---------- */}
+        <aside
+          id="search-filters"
+          className={`h-fit space-y-5 rounded-card border border-line bg-surface p-5 lg:sticky lg:top-24 lg:block ${
+            filtersOpen ? "block" : "hidden"
+          }`}
+        >
           <Select
             label={t("search.filters.city")}
             value={filters.city ?? ""}

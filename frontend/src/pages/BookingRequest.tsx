@@ -23,6 +23,7 @@ import {
 } from "../lib/api/bookings";
 import { ApiError, isNotFound } from "../lib/api/errors";
 import { getProvider, type ProviderProfile } from "../lib/api/providers";
+import { CLEANING_TYPES, HOME_SIZES, MINIMUM_HOURS, type CleaningType, type HomeSize } from "../lib/booking/homeRules";
 import { formatDateTime } from "../lib/format";
 
 type ProviderState =
@@ -39,23 +40,6 @@ const TIMES = Array.from({ length: 21 }, (_, i) => {
   const minutes = 8 * 60 + i * 30;
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 });
-
-/* Customers don't know how long a cleaning takes, so they don't guess: two
-   easy questions about the home set the duration. It is also the MINIMUM:
-   a client can add hours, never book less than the home needs, so the
-   cleaner is always paid for the real work. Payment happens directly after
-   the job, for the time actually worked and never below this minimum.
-   Rough figures from common practice, to tune with real bookings. */
-type HomeSize = "studio" | "rooms2" | "rooms3" | "rooms4" | "house";
-type CleaningType = "regular" | "deep";
-
-const HOME_SIZES: HomeSize[] = ["studio", "rooms2", "rooms3", "rooms4", "house"];
-const CLEANING_TYPES: CleaningType[] = ["regular", "deep"];
-
-const MINIMUM_HOURS: Record<CleaningType, Record<HomeSize, number>> = {
-  regular: { studio: 2, rooms2: 3, rooms3: 4, rooms4: 5, house: 6 },
-  deep: { studio: 3, rooms2: 4, rooms3: 6, rooms4: 7, house: 8 },
-};
 
 /* The API field each server error belongs to, mapped onto our inputs. */
 const FIELD_FROM_API: Record<string, Field> = {
@@ -88,7 +72,7 @@ export function BookingRequest() {
   if (state.status === "loading") {
     return (
       <Container className="py-10">
-        <div role="status" className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div role="status" className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
           <span className="sr-only">{t("search.loading")}</span>
           <Skeleton className="h-[30rem] w-full rounded-card" />
           <Skeleton className="h-72 w-full rounded-card" />
@@ -275,7 +259,7 @@ function BookingForm({ provider }: { provider: ProviderProfile }) {
         </h1>
       </Reveal>
 
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         {/* ---------- the form ---------- */}
         <Reveal>
           <form

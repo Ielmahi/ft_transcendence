@@ -97,7 +97,8 @@ export function CleanerProfile() {
   const cleaner = profile.profile;
 
   return (
-    <Container className="py-10">
+    /* pb-28 on phones: room for the pinned booking bar at the bottom. */
+    <Container className="pb-28 pt-10 lg:py-10">
       <Link
         to="/cleaners"
         className="group inline-flex items-center gap-1 text-sm text-muted hover:text-ink"
@@ -109,7 +110,7 @@ export function CleanerProfile() {
         {t("profile.backToSearch")}
       </Link>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_20rem]">
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[1fr_20rem]">
         {/* ---------- main column ---------- */}
         <div className="space-y-8">
           <Reveal>
@@ -212,6 +213,21 @@ export function CleanerProfile() {
           </Reveal>
         </aside>
       </div>
+
+      {/* Phones: the booking box sits under every review, so the price and the
+          button also stay pinned at the bottom of the screen. */}
+      {user?.role !== "provider" && cleaner.isAvailable && (
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-line bg-surface px-4 py-3 shadow-[0_-4px_16px_rgb(0_0_0/0.06)] lg:hidden">
+          <p className="text-xl font-semibold tracking-tight">
+            {cleaner.hourlyRate}{" "}
+            <span className="text-sm font-normal text-muted">{t("common.perHour")}</span>
+          </p>
+          <Link to={`/cleaners/${cleaner.id}/book`} className={buttonClasses()}>
+            {t("profile.book")}
+            <Icon name="arrow" className="h-4 w-4" />
+          </Link>
+        </div>
+      )}
     </Container>
   );
 }
@@ -309,7 +325,7 @@ function ProfileSkeleton() {
   const { t } = useTranslation();
   return (
     <Container className="py-10">
-      <div role="status" className="mt-10 grid gap-8 lg:grid-cols-[1fr_20rem]">
+      <div role="status" className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[1fr_20rem]">
         <span className="sr-only">{t("search.loading")}</span>
         <div className="space-y-8">
           <div className="flex items-center gap-5 rounded-card border border-line bg-surface p-6">
