@@ -7,6 +7,7 @@ import { Input } from "../components/ui/Input";
 import { PasswordInput } from "../components/ui/PasswordInput";
 import { useToast } from "../components/ui/Toast";
 import { DEMO_ACCOUNTS, DEMO_PASSWORD } from "../lib/api/auth";
+import { USE_FAKE_API } from "../lib/api/config";
 import { ApiError } from "../lib/api/errors";
 import i18n from "../i18n";
 import { useAuth } from "../lib/auth/AuthProvider";
@@ -62,7 +63,11 @@ export function Login() {
          server doesn't say which, so the form can't reveal who has an account. */
       if (error instanceof ApiError && (error.code === "INVALID_CREDENTIALS" || error.code === "ACCOUNT_DISABLED")) {
         setFormError(t(`errors.${error.code}`));
+        /* The password is emptied for a new try; validation waits for the
+           next submit, so the empty field isn't flagged "required" as a
+           second error under the real one. */
         setPassword("");
+        setSubmitted(false);
       } else {
         setFormError(t("auth.failed"));
       }
@@ -122,26 +127,29 @@ export function Login() {
         </Link>
       </p>
 
-      {/* Fake data only: removed when the real API is wired. */}
-      <div className="mt-10 rounded-card border border-dashed border-line p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t("auth.demo.title")}</p>
-        <div className="mt-3 flex flex-wrap gap-2">
-          {DEMO_ACCOUNTS.map((account) => (
-            <Button
-              key={account.id}
-              variant="secondary"
-              size="sm"
-              onClick={() => {
-                setEmail(account.email);
-                setPassword(DEMO_PASSWORD);
-                setFormError(null);
-              }}
-            >
-              {t(`auth.demo.${account.role}`)}
-            </Button>
-          ))}
+      {/* Fake data only (VITE_USE_FAKE_API=true): the two demo accounts exist
+          in the in-browser fake, not on the real server. */}
+      {USE_FAKE_API && (
+        <div className="mt-10 rounded-card border border-dashed border-line p-4">
+          <p className="text-xs font-semibold uppercase tracking-wide text-muted">{t("auth.demo.title")}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {DEMO_ACCOUNTS.map((account) => (
+              <Button
+                key={account.id}
+                variant="secondary"
+                size="sm"
+                onClick={() => {
+                  setEmail(account.email);
+                  setPassword(DEMO_PASSWORD);
+                  setFormError(null);
+                }}
+              >
+                {t(`auth.demo.${account.role}`)}
+              </Button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
     </AuthLayout>
   );
 }

@@ -1,9 +1,12 @@
-import type { Locale } from "../../i18n";
+import i18n, { LOCALES, type Locale } from "../../i18n";
+import { api, refreshAccessToken } from "./client";
+import { USE_FAKE_API } from "./config";
 import { ApiError, type ErrorDetail } from "./errors";
 
-/* The auth API, as the screens see it. Fake for now, shaped after Iman's real
-   routes (backend/src/modules/auth/routes.ts): same codes, same answers.
-   Only these bodies change when the backend is wired. */
+/* The auth API, as the screens see it: Iman's real routes
+   (backend/src/modules/auth/routes.ts), or the in-browser fake when
+   VITE_USE_FAKE_API=true (see config.ts). Same names, same answers, same
+   error codes either way, so the screens never know which one answered. */
 
 export type Role = "customer" | "provider";
 export type { Locale };
@@ -171,8 +174,20 @@ export function fakeUserById(id: string): User | undefined {
 /* Fake only: who an access token belongs to, as the server reads it from
    the Authorization header. Used by the other fake modules (users.ts). */
 export function fakeUserFromToken(token: string | null): User | undefined {
-  return token ? findById(token.replace(/^fake\./, "")) : undefined;
+  if (!token) return undefined;
+  if (token.startsWith("fake.")) return findById(token.slice("fake.".length));
+  /* A real access token (JWT): the modules not wired yet still run on fakes,
+     so they get the logged-in user from here. "sub" is the user's id. */
+  try {
+    const payload = JSON.parse(atob(token.split(".")[1]!.replace(/-/g, "+").replace(/_/g, "/")));
+    return realUsers.get(payload.sub);
+  } catch {
+    return undefined;
+  }
 }
+
+/* The real accounts seen this session (login, /me), for fakeUserFromToken. */
+const realUsers = new Map<string, User>();
 
 /* Fake only: saves what PATCH /users/me or the avatar upload changed. */
 export function fakeSaveProfile(id: string, changes: Partial<ProfileFields>): User | undefined {
@@ -193,12 +208,12 @@ function fakeToken(userId: string): string {
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/* ---------------- the endpoints ---------------- */
+/* ---------------- the fake endpoints ---------------- */
 
 /* POST /api/v1/auth/register — body { role, fullName, email, password, locale }
    201 { user }  — no token: the account exists, the user logs in next.
    400 INVALID_REGISTRATION · 409 INVALID_REGISTRATION (EMAIL_ALREADY_IN_USE) */
-export async function register(input: NewAccount): Promise<{ user: User }> {
+async function fakeRegister(input: NewAccount): Promise<{ user: User }> {
   await wait(800);
 
   const details: ErrorDetail[] = [];
@@ -255,7 +270,7 @@ export async function register(input: NewAccount): Promise<{ user: User }> {
    400 INVALID_LOGIN_INPUT · 401 INVALID_CREDENTIALS · 403 ACCOUNT_DISABLED
    Unknown email and wrong password give the same answer, so nobody can use
    this form to find out who has an account. */
-export async function login(email: string, password: string): Promise<{ accessToken: string; user: User }> {
+async function fakeLogin(email: string, password: string): Promise<{ accessToken: string; user: User }> {
   await wait(700);
 
   if (!EMAIL_PATTERN.test(email.trim()) || !password) {
@@ -274,7 +289,7 @@ export async function login(email: string, password: string): Promise<{ accessTo
 /* POST /api/v1/auth/refresh — reads the refresh cookie, gives a new access
    token. Called when the app starts: that is how a session survives F5.
    200 { accessToken } · 401 NO_SESSION */
-export async function refresh(): Promise<{ accessToken: string }> {
+async function fakeRefresh(): Promise<{ accessToken: string }> {
   await wait(300);
   const userId = readSession();
   if (!userId || !findById(userId)) throw new ApiError(401, "NO_SESSION");
@@ -283,7 +298,7 @@ export async function refresh(): Promise<{ accessToken: string }> {
 
 /* GET /api/v1/auth/me — who the access token belongs to.
    200 { user } · 401 UNAUTHORIZED */
-export async function me(accessToken: string): Promise<{ user: User }> {
+async function fakeMe(accessToken: string): Promise<{ user: User }> {
   await wait(200);
   const user = fakeUserFromToken(accessToken);
   if (!user) throw new ApiError(401, "UNAUTHORIZED");
@@ -291,7 +306,87 @@ export async function me(accessToken: string): Promise<{ user: User }> {
 }
 
 /* POST /api/v1/auth/logout — revokes the refresh token, clears the cookie. 204 */
-export async function logout(): Promise<void> {
+async function fakeLogout(): Promise<void> {
   await wait(200);
   writeSession(null);
+}
+
+/* ---------------- the real endpoints ---------------- */
+
+/* The account as the server sends it. /auth/login and /auth/me don't send
+   phone, locale or photo yet (asked to Iman): until they do, phone and photo
+   are empty and the language stays the one on screen, so logging in never
+   switches it. */
+type ServerUser = {
+  id: string;
+  role: Role;
+  fullName: string;
+  email: string;
+  phone?: string | null;
+  locale?: string | null;
+  avatarUrl?: string | null;
+};
+
+function toUser(user: ServerUser): User {
+  const locale = (LOCALES as readonly string[]).includes(user.locale ?? "")
+    ? (user.locale as Locale)
+    : (i18n.language as Locale);
+  const result: User = {
+    id: user.id,
+    role: user.role,
+    fullName: user.fullName,
+    email: user.email,
+    phone: user.phone ?? null,
+    locale,
+    avatarUrl: user.avatarUrl ?? null,
+  };
+  realUsers.set(result.id, result);
+  return result;
+}
+
+/* POST /api/v1/auth/register — 201 { user }, no token: the account exists,
+   AuthProvider logs in right after. The server doesn't take the language
+   yet (strict body), so it isn't sent. */
+export async function register(input: NewAccount): Promise<{ user: User }> {
+  if (USE_FAKE_API) return fakeRegister(input);
+  const { role, fullName, email, password } = input;
+  const data = await api.post<{ user: ServerUser }>(
+    "/auth/register",
+    { role, fullName: fullName.trim(), email: email.trim().toLowerCase(), password },
+    { auth: false },
+  );
+  return { user: toUser(data.user) };
+}
+
+/* POST /api/v1/auth/login — 200 { accessToken, user } + the refresh cookie. */
+export async function login(email: string, password: string): Promise<{ accessToken: string; user: User }> {
+  if (USE_FAKE_API) return fakeLogin(email, password);
+  const data = await api.post<{ accessToken: string; user: ServerUser }>(
+    "/auth/login",
+    { email: email.trim().toLowerCase(), password },
+    { auth: false },
+  );
+  return { accessToken: data.accessToken, user: toUser(data.user) };
+}
+
+/* POST /api/v1/auth/refresh — the cookie gives a new access token. Shares
+   the client's single in-flight refresh (see client.ts). */
+export async function refresh(): Promise<{ accessToken: string }> {
+  if (USE_FAKE_API) return fakeRefresh();
+  const accessToken = await refreshAccessToken();
+  if (!accessToken) throw new ApiError(401, "NO_SESSION");
+  return { accessToken };
+}
+
+/* GET /api/v1/auth/me — who the current access token belongs to. */
+export async function me(accessToken: string): Promise<{ user: User }> {
+  if (USE_FAKE_API) return fakeMe(accessToken);
+  const data = await api.get<{ user: ServerUser }>("/auth/me");
+  return { user: toUser(data.user) };
+}
+
+/* POST /api/v1/auth/logout — revokes the refresh token, clears the cookie. 204 */
+export async function logout(): Promise<void> {
+  if (USE_FAKE_API) return fakeLogout();
+  await api.post<void>("/auth/logout", undefined, { auth: false });
 }
