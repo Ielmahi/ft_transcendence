@@ -1,12 +1,14 @@
 import { fakeSaveProfile, fakeUserById, fakeUserFromToken, type Locale, type Role, type User } from "./auth";
 import { fakeDemoCustomer } from "./bookings";
+import { api } from "./client";
+import { USE_FAKE_API } from "./config";
 import { ApiError, type ErrorDetail } from "./errors";
 import { friendshipBetween } from "./friendStore";
 import { getAccessToken } from "./token";
 
-/* The users API (Iman): editing your own account from /settings. Fake for
-   now, shaped after the blueprint. Only these bodies change when the backend
-   is wired. */
+/* The users API (Iman): editing your own account from /settings, and the
+   public profile of anyone. Real routes (backend/src/modules/users), or the
+   in-browser fake when VITE_USE_FAKE_API=true (see config.ts). */
 
 export const FULL_NAME_MAX = 100;
 
@@ -51,7 +53,7 @@ function currentUser(): User {
    200 { user } · 400 VALIDATION_FAILED (one detail per field) · 401
    Any other field (email, role, password…) is refused: otherwise a client
    could turn itself into a cleaner by adding "role" to the body. */
-export async function updateMe(patch: ProfilePatch): Promise<{ user: User }> {
+async function fakeUpdateMe(patch: ProfilePatch): Promise<{ user: User }> {
   await wait(600);
   const user = currentUser();
 
@@ -98,7 +100,7 @@ export async function updateMe(patch: ProfilePatch): Promise<{ user: User }> {
    The real call: const body = new FormData(); body.append("file", file).
    The server checks the real type of the file, not the name or what the
    browser claims. */
-export async function uploadAvatar(file: File): Promise<{ avatarUrl: string }> {
+async function fakeUploadAvatar(file: File): Promise<{ avatarUrl: string }> {
   await wait(900);
   const user = currentUser();
 
@@ -181,7 +183,7 @@ const DEMO_MEMBER_SINCE: Record<string, string> = {
 /* GET /api/v1/users/:id
    200 { id, fullName, avatarUrl, role, memberSince, isOnline, friendship, friendRequestId }
    400 INVALID_USER_ID · 404 NOT_FOUND */
-export async function getUser(id: string): Promise<PublicUser> {
+async function fakeGetUser(id: string): Promise<PublicUser> {
   await wait(400);
   const person = fakePerson(id);
   if (!person) throw new ApiError(404, "NOT_FOUND", "The user was not found.");
@@ -203,4 +205,68 @@ export async function getUser(id: string): Promise<PublicUser> {
     friendship,
     friendRequestId,
   };
+}
+
+/* ---------------- the real endpoints ---------------- */
+
+/* PATCH /api/v1/users/me — 200 { user: { id, fullName, phone, locale } }.
+   The server answers only the edited fields: they are laid over the account
+   we already know, so callers still get a whole User. Its validation errors
+   all say INVALID_FIELD; the field tells us which message to show. */
+export async function updateMe(patch: ProfilePatch): Promise<{ user: User }> {
+  if (USE_FAKE_API) return fakeUpdateMe(patch);
+  try {
+    const data = await api.patch<{ user: Partial<User> & { id: string } }>("/users/me", patch);
+    const known = fakeUserFromToken(getAccessToken());
+    const user = { ...known, ...data.user } as User;
+    return { user };
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "VALIDATION_FAILED") {
+      const byField: Record<string, string> = { phone: "PHONE_INVALID", fullName: "REQUIRED" };
+      const details = error.details.map((detail) =>
+        detail.code === "INVALID_FIELD" && byField[detail.field] ? { ...detail, code: byField[detail.field]! } : detail,
+      );
+      throw new ApiError(error.status, error.code, error.message, details);
+    }
+    throw error;
+  }
+}
+
+/* POST /api/v1/users/me/avatar — multipart, field "file". 200 { avatarUrl }
+   · 413 FILE_TOO_LARGE · 415 BAD_TYPE. The server checks the real type of
+   the bytes, not the name. */
+export async function uploadAvatar(file: File): Promise<{ avatarUrl: string }> {
+  if (USE_FAKE_API) return fakeUploadAvatar(file);
+  const body = new FormData();
+  body.append("file", file);
+  return api.post<{ avatarUrl: string }>("/users/me/avatar", body);
+}
+
+/* GET /api/v1/users/:id — 200 { id, fullName, role, memberSince, avatarUrl,
+   friendship, isOnline }. The server says "pending" without saying who
+   asked (asked to Iman): the viewer's own requests tell us, and give the
+   request's id for the cancel / accept / decline buttons. */
+export async function getUser(id: string): Promise<PublicUser> {
+  if (USE_FAKE_API) return fakeGetUser(id);
+  const data = await api.get<Omit<PublicUser, "friendship" | "friendRequestId"> & { friendship: string }>(
+    `/users/${id}`,
+  );
+  let friendship: Friendship = data.friendship === "friends" ? "friends" : "none";
+  let friendRequestId: string | null = null;
+  if (data.friendship === "pending") {
+    const requests = await api.get<{
+      incoming: { id: string; from: { id: string } }[];
+      outgoing: { id: string; to: { id: string } }[];
+    }>("/friends/requests");
+    const sent = requests.outgoing.find((request) => request.to.id === id);
+    const received = requests.incoming.find((request) => request.from.id === id);
+    if (sent) {
+      friendship = "pending_sent";
+      friendRequestId = sent.id;
+    } else if (received) {
+      friendship = "pending_received";
+      friendRequestId = received.id;
+    }
+  }
+  return { ...data, friendship, friendRequestId };
 }

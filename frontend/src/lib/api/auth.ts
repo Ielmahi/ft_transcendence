@@ -382,6 +382,15 @@ export async function refresh(): Promise<{ accessToken: string }> {
 export async function me(accessToken: string): Promise<{ user: User }> {
   if (USE_FAKE_API) return fakeMe(accessToken);
   const data = await api.get<{ user: ServerUser }>("/auth/me");
+  /* /me doesn't send the photo yet (asked to Iman); the public profile does,
+     so the header and Settings keep it after a reload. Removed once /me
+     sends avatarUrl. */
+  if (data.user.avatarUrl === undefined) {
+    const profile = await api
+      .get<{ avatarUrl: string | null }>(`/users/${data.user.id}`)
+      .catch(() => ({ avatarUrl: null }));
+    data.user.avatarUrl = profile.avatarUrl;
+  }
   return { user: toUser(data.user) };
 }
 
