@@ -1,13 +1,15 @@
 import { fakeBookingFor, fakeOtherParticipant } from "./bookings";
 import { fakeNotify } from "./notificationStore";
 import { fakeUserFromToken } from "./auth";
+import { api } from "./client";
+import { USE_FAKE_API } from "./config";
 import { ApiError } from "./errors";
 import { getAccessToken } from "./token";
 import { fakeBroadcast } from "../ws/chat";
 
-/* The chat API (Boxee), as the screens see it. Fake for now, shaped after his
-   real routes (backend/src/modules/chat): same paths, same fields, same
-   codes. Only these bodies change when the backend is wired. */
+/* The chat API (Boxee): real routes (backend/src/modules/chat), or the
+   in-browser fake when VITE_USE_FAKE_API=true (see config.ts). Same paths,
+   fields and codes either way. */
 
 /* One message, as the server saves and returns it. */
 export type ChatMessage = {
@@ -89,7 +91,7 @@ function access(bookingId: string): { userId: string; canSend: boolean } {
 /* GET /api/v1/chat/bookings/:bookingId/messages?limit=&cursor=
    200 { messages, nextCursor } · 403 CHAT_ACCESS_DENIED · 409 CHAT_NOT_OPEN
    Newest page first; each page comes back oldest first. */
-export async function getMessages(
+async function fakeGetMessages(
   bookingId: string,
   options: { cursor?: string; limit?: number } = {},
 ): Promise<MessagePage> {
@@ -113,7 +115,7 @@ export async function getMessages(
    201 { message } · 400 INVALID_MESSAGE · 403 CHAT_ACCESS_DENIED · 409 CHAT_CLOSED
    The saved message is also pushed to every open socket of this booking,
    the sender's included: the screen ignores the copy it already has. */
-export async function sendMessage(bookingId: string, text: string): Promise<{ message: ChatMessage }> {
+async function fakeSendMessage(bookingId: string, text: string): Promise<{ message: ChatMessage }> {
   await wait(250);
   const { userId, canSend } = access(bookingId);
   if (!canSend) throw new ApiError(409, "CHAT_CLOSED");
@@ -140,4 +142,36 @@ export async function sendMessage(bookingId: string, text: string): Promise<{ me
   }
   fakeBroadcast(message);
   return { message };
+}
+
+/* ---------------- the real endpoints ---------------- */
+
+/* GET /api/v1/chat/bookings/:bookingId/messages?limit=&cursor=
+   200 { messages (oldest first), nextCursor } · 403 CHAT_ACCESS_DENIED */
+export async function getMessages(
+  bookingId: string,
+  options: { cursor?: string; limit?: number } = {},
+): Promise<MessagePage> {
+  if (USE_FAKE_API) return fakeGetMessages(bookingId, options);
+  const query = new URLSearchParams({ limit: String(options.limit ?? HISTORY_LIMIT) });
+  if (options.cursor) query.set("cursor", options.cursor);
+  return api.get<MessagePage>(`/chat/bookings/${encodeURIComponent(bookingId)}/messages?${query}`);
+}
+
+/* POST /api/v1/chat/bookings/:bookingId/messages — body { text }
+   201 { message } · 400 INVALID_MESSAGE · 403 CHAT_ACCESS_DENIED
+   · 409 CHAT_CLOSED (the booking isn't accepted any more) */
+export async function sendMessage(bookingId: string, text: string): Promise<{ message: ChatMessage }> {
+  if (USE_FAKE_API) return fakeSendMessage(bookingId, text);
+  return api.post<{ message: ChatMessage }>(`/chat/bookings/${encodeURIComponent(bookingId)}/messages`, {
+    text: text.trim(),
+  });
+}
+
+/* POST /api/v1/chat/bookings/:bookingId/read — marks the other person's
+   messages as read. 200 { updatedCount, readAt }. Best effort: a failure
+   only means the "read" state waits for the next time. */
+export async function markConversationRead(bookingId: string): Promise<void> {
+  if (USE_FAKE_API) return;
+  await api.post<unknown>(`/chat/bookings/${encodeURIComponent(bookingId)}/read`).catch(() => {});
 }

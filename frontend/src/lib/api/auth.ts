@@ -1,5 +1,6 @@
 import i18n, { LOCALES, type Locale } from "../../i18n";
 import { api, refreshAccessToken } from "./client";
+import { setAccessToken } from "./token";
 import { USE_FAKE_API } from "./config";
 import { ApiError, type ErrorDetail } from "./errors";
 
@@ -366,7 +367,12 @@ export async function login(email: string, password: string): Promise<{ accessTo
     { email: email.trim().toLowerCase(), password },
     { auth: false },
   );
-  return { accessToken: data.accessToken, user: toUser(data.user) };
+  /* Login answers id, name, email and role only; /me also has the phone,
+     the photo and the saved language, so the session starts with all of
+     it (the language applies right away). */
+  setAccessToken(data.accessToken);
+  const full = await api.get<{ user: ServerUser }>("/auth/me").catch(() => ({ user: data.user }));
+  return { accessToken: data.accessToken, user: toUser(full.user) };
 }
 
 /* POST /api/v1/auth/refresh — the cookie gives a new access token. Shares

@@ -559,7 +559,8 @@
       "message_received": "New message from {{name}}",
       "review_received": "{{name}} left you a {{rating}}-star review",
       "friend_request": "{{name}} sent you a friend request",
-      "friend_accepted": "{{name}} accepted your friend request"
+      "friend_accepted": "{{name}} accepted your friend request",
+      "friend_removed": "You are no longer friends with {{name}}"
     }
   },
   "chat": {

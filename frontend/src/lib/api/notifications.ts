@@ -1,13 +1,13 @@
 import { fakeUserFromToken } from "./auth";
+import { api } from "./client";
+import { USE_FAKE_API } from "./config";
 import { ApiError } from "./errors";
 import { readNotifications, saveNotifications } from "./notificationStore";
 import { getAccessToken } from "./token";
 
-/* The notifications API, as the screens see it. Fake for now, shaped after
-   the real routes on main (backend/src/modules/notifications): same paths,
-   same fields, same codes. Two additions from the blueprint the real API
-   doesn't have yet: unreadTotal (for the bell) and read-all. Only these
-   bodies change when the backend is wired. */
+/* The notifications API (Boxee): real routes (backend/src/modules/
+   notifications), or the in-browser fake when VITE_USE_FAKE_API=true (see
+   config.ts). Same paths, fields and codes either way. */
 
 /* One notification. type + payload are enough to write the text and the
    link (see lib/notifications/describe.ts). */
@@ -41,7 +41,7 @@ function me(): string {
 /* GET /api/v1/notifications?limit=&cursor=&unread=true
    200 { notifications, nextCursor, unreadTotal } · 400 INVALID_NOTIFICATION_REQUEST
    Reading the list never marks anything as read. */
-export async function getNotifications(
+async function fakeGetNotifications(
   options: { cursor?: string; limit?: number; unread?: boolean } = {},
 ): Promise<NotificationPage> {
   await wait(350);
@@ -66,7 +66,7 @@ export async function getNotifications(
 /* PATCH /api/v1/notifications/:id/read — 200 { notification }
    404 NOTIFICATION_NOT_FOUND (missing, or someone else's). Calling it again
    keeps the first read time. */
-export async function markNotificationRead(id: string): Promise<{ notification: AppNotification }> {
+async function fakeMarkNotificationRead(id: string): Promise<{ notification: AppNotification }> {
   await wait(200);
   const myId = me();
   const found = readNotifications().find((n) => n.id === id && n.userId === myId);
@@ -78,7 +78,7 @@ export async function markNotificationRead(id: string): Promise<{ notification: 
 
 /* POST /api/v1/notifications/read-all — 204. From the blueprint; the real
    API doesn't have it yet. */
-export async function markAllNotificationsRead(): Promise<void> {
+async function fakeMarkAllNotificationsRead(): Promise<void> {
   await wait(300);
   const myId = me();
   const now = new Date().toISOString();
@@ -87,4 +87,29 @@ export async function markAllNotificationsRead(): Promise<void> {
       .filter((n) => n.userId === myId && n.readAt === null)
       .map((n) => ({ ...n, readAt: now })),
   );
+}
+
+/* ---------------- the real endpoints ---------------- */
+
+/* GET /api/v1/notifications?limit=&cursor=&unread=true */
+export async function getNotifications(
+  options: { cursor?: string; limit?: number; unread?: boolean } = {},
+): Promise<NotificationPage> {
+  if (USE_FAKE_API) return fakeGetNotifications(options);
+  const query = new URLSearchParams({ limit: String(options.limit ?? NOTIFICATIONS_LIMIT) });
+  if (options.cursor) query.set("cursor", options.cursor);
+  if (options.unread) query.set("unread", "true");
+  return api.get<NotificationPage>(`/notifications?${query}`);
+}
+
+/* PATCH /api/v1/notifications/:id/read — 200 { notification } */
+export async function markNotificationRead(id: string): Promise<{ notification: AppNotification }> {
+  if (USE_FAKE_API) return fakeMarkNotificationRead(id);
+  return api.patch<{ notification: AppNotification }>(`/notifications/${encodeURIComponent(id)}/read`);
+}
+
+/* POST /api/v1/notifications/read-all — 204 */
+export async function markAllNotificationsRead(): Promise<void> {
+  if (USE_FAKE_API) return fakeMarkAllNotificationsRead();
+  await api.post<void>("/notifications/read-all");
 }
