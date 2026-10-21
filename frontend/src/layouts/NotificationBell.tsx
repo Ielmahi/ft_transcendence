@@ -37,13 +37,17 @@ export function NotificationBell() {
     };
   }, [open]);
 
-  /* A new one while the panel is open goes on top. */
+  /* A new one while the panel is open goes on top; a deleted one goes. */
   useEffect(
     () =>
-      subscribe((notification) =>
-        setItems((list) =>
-          list && !list.some((n) => n.id === notification.id) ? [notification, ...list].slice(0, PANEL_SIZE) : list,
-        ),
+      subscribe((change) =>
+        setItems((list) => {
+          if (!list) return list;
+          if (change.type === "deleted") return list.filter((n) => n.id !== change.id);
+          return list.some((n) => n.id === change.notification.id)
+            ? list
+            : [change.notification, ...list].slice(0, PANEL_SIZE);
+        }),
       ),
     [subscribe],
   );

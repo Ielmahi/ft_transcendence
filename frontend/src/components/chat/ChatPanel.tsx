@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { getMessages, MESSAGE_MAX, sendMessage, type ChatMessage } from "../../lib/api/chat";
+import { getMessages, markConversationRead, MESSAGE_MAX, sendMessage, type ChatMessage } from "../../lib/api/chat";
 import { ApiError } from "../../lib/api/errors";
 import { formatDay, formatTime } from "../../lib/format";
 import { connectChat } from "../../lib/ws/chat";
@@ -62,6 +62,8 @@ export function ChatPanel({ bookingId, meId, other, readOnly, onClosed }: ChatPa
         setMessages((list) => merge(list, page.messages));
         setNextCursor(page.nextCursor);
         setState("done");
+        /* The conversation is open: the other person's messages are read. */
+        void markConversationRead(bookingId);
       },
       () => current && setState("error"),
     );
@@ -74,12 +76,25 @@ export function ChatPanel({ bookingId, meId, other, readOnly, onClosed }: ChatPa
      only if the reader is already at the bottom, or wrote it. */
   useEffect(
     () =>
-      connectChat(bookingId, (message) => {
-        const box = scrollRef.current;
-        const atBottom = !box || box.scrollHeight - box.scrollTop - box.clientHeight < NEAR_BOTTOM_PX;
-        if (atBottom || message.senderId === meId) scrollIntent.current = { kind: "bottom" };
-        setMessages((list) => merge(list, [message]));
-      }),
+      connectChat(
+        bookingId,
+        (message) => {
+          const box = scrollRef.current;
+          const atBottom = !box || box.scrollHeight - box.scrollTop - box.clientHeight < NEAR_BOTTOM_PX;
+          if (atBottom || message.senderId === meId) scrollIntent.current = { kind: "bottom" };
+          setMessages((list) => merge(list, [message]));
+          /* Seen as it arrives, since the conversation is on screen. */
+          if (message.senderId !== meId) void markConversationRead(bookingId);
+        },
+        /* Back after a drop: the latest page fills any gap (merge skips
+           what we already have). */
+        () => {
+          getMessages(bookingId).then(
+            (page) => setMessages((list) => merge(list, page.messages)),
+            () => {},
+          );
+        },
+      ),
     [bookingId, meId],
   );
 

@@ -1,34 +1,52 @@
 import type { AppNotification } from "../api/notifications";
+import { USE_FAKE_API } from "../api/config";
+import { openSocket } from "./socket";
 
-/* New notifications, live, for the logged-in user. The server pushes
-   { type: "notification.created", notification } to every open tab of the
-   person it's for.
+/* Live notifications for the logged-in user (Boxee's /ws/notifications):
 
-   The real connection, once the backend is wired (from its README):
+   - { type: "notification.created", notification }: a new one, saved;
+   - { type: "notification.deleted", notificationId }: a friend request was
+     cancelled, its notification is gone;
+   - { type: "chat.updated", bookingId }: a hint for the conversation list,
+     not a notification (the bell ignores it).
 
-     const url = new URL("/ws/notifications", location.href);
-     url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
-     const socket = new WebSocket(url, ["notifications", `auth.${getAccessToken()}`]);
+   While this socket is open the user counts as online (Boxee's presence):
+   that's what friends and profiles show.
 
-   Same rules as the chat: the token in the protocol list, never in the
-   URL; on close 1008 (token expired), refresh, reconnect and read the list
-   again to catch what was missed.
+   With VITE_USE_FAKE_API=true, a BroadcastChannel carries the same events
+   between the tabs of this browser. */
 
-   Fake for now: a BroadcastChannel carries the event between the tabs of
-   this browser. */
+export type NotificationEvents = {
+  onCreated: (notification: AppNotification) => void;
+  onDeleted: (notificationId: string) => void;
+  /* After a reconnection: reload what was missed. */
+  onReconnect: () => void;
+};
 
 const CHANNEL = "m3allem.fakeNotifications";
 
-type NotificationEvent = { type: "notification.created"; notification: AppNotification };
+type FakeEvent = { type: "notification.created"; notification: AppNotification };
 
-/* Calls onCreated for each new notification of this user. Returns the
-   function that closes the connection. */
-export function connectNotifications(userId: string, onCreated: (notification: AppNotification) => void): () => void {
+/* Returns the function that closes the connection. */
+export function connectNotifications(userId: string, events: NotificationEvents): () => void {
+  if (USE_FAKE_API) return connectFake(userId, events);
+  return openSocket({
+    path: "/ws/notifications",
+    protocol: "notifications",
+    onReconnect: events.onReconnect,
+    onEvent: (event) => {
+      if (event.type === "notification.created") events.onCreated(event.notification as AppNotification);
+      else if (event.type === "notification.deleted") events.onDeleted(String(event.notificationId));
+    },
+  });
+}
+
+function connectFake(userId: string, events: NotificationEvents): () => void {
   if (typeof BroadcastChannel === "undefined") return () => {};
   const channel = new BroadcastChannel(CHANNEL);
-  channel.onmessage = (event: MessageEvent<NotificationEvent>) => {
+  channel.onmessage = (event: MessageEvent<FakeEvent>) => {
     if (event.data?.type === "notification.created" && event.data.notification.userId === userId) {
-      onCreated(event.data.notification);
+      events.onCreated(event.data.notification);
     }
   };
   return () => channel.close();
@@ -38,6 +56,6 @@ export function connectNotifications(userId: string, onCreated: (notification: A
 export function fakeBroadcastNotification(notification: AppNotification): void {
   if (typeof BroadcastChannel === "undefined") return;
   const channel = new BroadcastChannel(CHANNEL);
-  channel.postMessage({ type: "notification.created", notification } satisfies NotificationEvent);
+  channel.postMessage({ type: "notification.created", notification } satisfies FakeEvent);
   channel.close();
 }

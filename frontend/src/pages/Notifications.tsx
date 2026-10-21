@@ -49,15 +49,18 @@ export function Notifications() {
     };
   }, [filter, attempt]);
 
-  /* New ones arrive on top while the page is open (both tabs: new = unread). */
+  /* New ones arrive on top while the page is open (both tabs: new = unread);
+     a deleted one (cancelled friend request) disappears. */
   useEffect(
     () =>
-      subscribe((notification) =>
-        setState((s) =>
-          s.status === "done" && !s.items.some((n) => n.id === notification.id)
-            ? { ...s, items: [notification, ...s.items] }
-            : s,
-        ),
+      subscribe((change) =>
+        setState((s) => {
+          if (s.status !== "done") return s;
+          if (change.type === "deleted") return { ...s, items: s.items.filter((n) => n.id !== change.id) };
+          return s.items.some((n) => n.id === change.notification.id)
+            ? s
+            : { ...s, items: [change.notification, ...s.items] };
+        }),
       ),
     [subscribe],
   );

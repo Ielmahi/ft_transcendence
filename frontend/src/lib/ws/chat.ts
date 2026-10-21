@@ -1,30 +1,39 @@
 import type { ChatMessage } from "../api/chat";
+import { USE_FAKE_API } from "../api/config";
+import { openSocket } from "./socket";
 
-/* New chat messages, live, for one booking. Boxee's server pushes
-   { type: "chat.message", bookingId, message } to every open socket of the
-   booking, the sender's included.
+/* New chat messages, live, for one booking (Boxee's /ws/chat/bookings/:id).
+   After a message is saved, every open socket of the booking, the sender's
+   included, receives { type: "chat.message", bookingId, message }: the
+   screen ignores a copy it already has (same id).
 
-   The real connection, once the backend is wired (from his README):
-
-     const url = new URL(`/ws/chat/bookings/${bookingId}`, location.href);
-     url.protocol = location.protocol === "https:" ? "wss:" : "ws:";
-     const socket = new WebSocket(url, ["chat", `auth.${getAccessToken()}`]);
-
-   The token goes in the protocol list, never in the URL: URLs end up in
-   server logs and browser history. When the access token expires the
-   server closes the socket (code 1008): refresh it, reconnect, and reload
-   the history to catch what was missed.
-
-   Fake for now: a BroadcastChannel carries the same event between the tabs
-   of this browser, so a message sent in one tab appears in the others. */
+   With VITE_USE_FAKE_API=true, a BroadcastChannel carries the same event
+   between the tabs of this browser. */
 
 const CHANNEL = "m3allem.fakeChat";
 
 type ChatEvent = { type: "chat.message"; bookingId: string; message: ChatMessage };
 
-/* Calls onMessage for each new message of this booking. Returns the
-   function that closes the connection (call it when the page closes). */
-export function connectChat(bookingId: string, onMessage: (message: ChatMessage) => void): () => void {
+/* Calls onMessage for each new message of this booking, and onReconnect
+   after the connection came back (reload the history to catch up).
+   Returns the function that closes the connection. */
+export function connectChat(
+  bookingId: string,
+  onMessage: (message: ChatMessage) => void,
+  onReconnect?: () => void,
+): () => void {
+  if (USE_FAKE_API) return connectFake(bookingId, onMessage);
+  return openSocket({
+    path: `/ws/chat/bookings/${encodeURIComponent(bookingId)}`,
+    protocol: "chat",
+    onReconnect,
+    onEvent: (event) => {
+      if (event.type === "chat.message" && event.bookingId === bookingId) onMessage(event.message as ChatMessage);
+    },
+  });
+}
+
+function connectFake(bookingId: string, onMessage: (message: ChatMessage) => void): () => void {
   if (typeof BroadcastChannel === "undefined") return () => {};
   const channel = new BroadcastChannel(CHANNEL);
   channel.onmessage = (event: MessageEvent<ChatEvent>) => {

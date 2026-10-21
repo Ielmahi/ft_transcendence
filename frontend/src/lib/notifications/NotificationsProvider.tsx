@@ -13,12 +13,18 @@ import { connectNotifications } from "../ws/notifications";
    The count comes from the server (unreadTotal), never from adding up what
    this tab happened to see. */
 
-type Listener = (notification: AppNotification) => void;
+/* What the lists hear: a new notification on top, or one to take away (a
+   friend request that was cancelled). */
+export type NotificationChange =
+  | { type: "created"; notification: AppNotification }
+  | { type: "deleted"; id: string };
+
+type Listener = (change: NotificationChange) => void;
 
 type NotificationsContextValue = {
   unread: number;
-  /* Called for each live notification: the page and the open bell panel
-     put it at the top of their list. */
+  /* Called for each live change: the page and the open bell panel put a new
+     one at the top of their list, and drop a deleted one. */
   subscribe: (listener: Listener) => () => void;
   markRead: (notification: AppNotification) => Promise<void>;
   markAllRead: () => Promise<void>;
@@ -53,9 +59,18 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       return;
     }
     void refresh();
-    return connectNotifications(userId, (notification) => {
-      setUnread((n) => n + 1);
-      listeners.current.forEach((listener) => listener(notification));
+    return connectNotifications(userId, {
+      onCreated: (notification) => {
+        setUnread((n) => n + 1);
+        listeners.current.forEach((listener) => listener({ type: "created", notification }));
+      },
+      /* Unread or not, we can't tell from the id alone: the server says. */
+      onDeleted: (id) => {
+        void refresh();
+        listeners.current.forEach((listener) => listener({ type: "deleted", id }));
+      },
+      /* Back online after a drop: the count may have changed meanwhile. */
+      onReconnect: () => void refresh(),
     });
   }, [userId, refresh]);
 

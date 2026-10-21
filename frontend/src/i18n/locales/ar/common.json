@@ -591,7 +591,8 @@
       "message_received": "رسالة جديدة من {{name}}",
       "review_received": "ترك لك {{name}} تقييماً بـ{{rating}} نجوم",
       "friend_request": "أرسل لك {{name}} طلب صداقة",
-      "friend_accepted": "قبل {{name}} طلب صداقتك"
+      "friend_accepted": "قبل {{name}} طلب صداقتك",
+      "friend_removed": "لم تعودا صديقين مع {{name}}"
     }
   },
   "chat": {
