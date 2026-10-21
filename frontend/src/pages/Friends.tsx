@@ -169,7 +169,11 @@ export function Friends() {
                   <Row
                     key={request.id}
                     person={request.from}
-                    line={t("friendsPage.receivedOn", { date: formatDate(request.createdAt, i18n.language) })}
+                    line={
+                      request.createdAt
+                        ? t("friendsPage.receivedOn", { date: formatDate(request.createdAt, i18n.language) })
+                        : undefined
+                    }
                   >
                     <Button
                       size="sm"
@@ -206,7 +210,11 @@ export function Friends() {
                   <Row
                     key={request.id}
                     person={request.to}
-                    line={t("friendsPage.sentOn", { date: formatDate(request.createdAt, i18n.language) })}
+                    line={
+                      request.createdAt
+                        ? t("friendsPage.sentOn", { date: formatDate(request.createdAt, i18n.language) })
+                        : undefined
+                    }
                   >
                     <Button
                       variant="ghost"
@@ -284,7 +292,7 @@ function Row({
 }: {
   person: FriendPerson;
   online?: boolean;
-  line: string;
+  line?: string;
   children: ReactNode;
 }) {
   return (
@@ -297,7 +305,7 @@ function Row({
         >
           <bdi>{person.fullName}</bdi>
         </Link>
-        <p className={`mt-0.5 text-sm ${online ? "text-ok" : "text-muted"}`}>{line}</p>
+        {line && <p className={`mt-0.5 text-sm ${online ? "text-ok" : "text-muted"}`}>{line}</p>}
       </div>
       <div className="relative z-10 flex gap-2">{children}</div>
     </li>
