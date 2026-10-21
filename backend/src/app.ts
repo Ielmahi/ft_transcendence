@@ -24,6 +24,8 @@ import { notificationWebsocketRoutes } from "./modules/notifications/websocket.t
 import { selectNotificationProtocol } from "./modules/notifications/auth.ts";
 import { createPresence } from "./lib/ws/presence.ts";
 import { friendRoutes } from "./modules/friends/routes.ts";
+import { ReviewService } from "./modules/reviews/service.ts";
+import { db } from "./lib/db.ts";
 const UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
 
 export async function buildApp(): Promise<FastifyInstance> {
@@ -65,6 +67,9 @@ export async function buildApp(): Promise<FastifyInstance> {
       app.log.error({ err: error }, "Failed to deliver saved notification");
     },
   );
+  const reviews = new ReviewService(db, notificationConnections.publish, error => {
+    app.log.error({ err: error }, "Failed to deliver saved review notification");
+  });
   await app.register(notificationWebsocketRoutes, {
     prefix: "/ws/notifications",
     connections: notificationConnections,
@@ -78,7 +83,20 @@ export async function buildApp(): Promise<FastifyInstance> {
     });
     chat.decorateRequest("user");
     chat.addHook("onRequest", identifyChatUser);
-    await chat.register(chatRoutes, { prefix: "/api/v1/chat", rooms });
+    await chat.register(chatRoutes, {
+      prefix: "/api/v1/chat", rooms,
+      onConversationChanged: async bookingId => {
+        const booking = await db.booking.findUnique({
+          where: { id: bookingId },
+          select: { customerId: true, provider: { select: { userId: true } } }
+        });
+        if (!booking) return;
+        const recipients = new Set([booking.customerId, booking.provider.userId]);
+        await Promise.all([...recipients].map(userId => notificationConnections.publishEvent(userId, {
+          type: "chat.updated", bookingId
+        })));
+      }
+    });
     await chat.register(chatWebsocketRoutes, {
       prefix: "/ws/chat",
       rooms,
@@ -110,7 +128,7 @@ export async function buildApp(): Promise<FastifyInstance> {
         prefix: "/bookings",
         service: bookings,
       });
-      await api.register(reviewRoutes);
+      await api.register(reviewRoutes, { service: reviews });
       await api.register(notificationRoutes, { prefix: "/notifications" });
       await api.register(cityRoutes);
       await api.register(providerRoutes, { prefix: "/providers" });

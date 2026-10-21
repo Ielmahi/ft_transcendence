@@ -6,12 +6,12 @@ import { createAccessToken } from "../../lib/auth/tokens.ts";
 
 // Keep the real app, token verifier, routes and service; simulate only the DB.
 const queries = vi.hoisted(() => ({
-  findUser: vi.fn(), findCursor: vi.fn(), findNotifications: vi.fn()
+  findUser: vi.fn(), findCursor: vi.fn(), findNotifications: vi.fn(), countUnread: vi.fn()
 }));
 vi.mock("../../lib/db.ts", () => ({
   db: {
     user: { findUnique: queries.findUser },
-    notification: { findFirst: queries.findCursor, findMany: queries.findNotifications }
+    notification: { findFirst: queries.findCursor, findMany: queries.findNotifications, count: queries.countUnread }
   }
 }));
 
@@ -40,6 +40,7 @@ describe("authenticated notifications endpoint", () => {
     vi.stubEnv("LOG_LEVEL", "silent");
     queries.findUser.mockImplementation(async ({ where }) => ({ id: where.id, status: "active" }));
     queries.findNotifications.mockResolvedValue([notification]);
+    queries.countUnread.mockResolvedValue(7);
     queries.findCursor.mockResolvedValue({ id: notification.id });
     token = await createAccessToken(userId);
     app = await buildApp();
@@ -56,7 +57,7 @@ describe("authenticated notifications endpoint", () => {
     expect(response.statusCode).toBe(200);
     expect(response.headers["cache-control"]).toBe("no-store");
     expect(response.json()).toEqual({
-      notifications: [{ ...notification, createdAt: notification.createdAt.toISOString() }], nextCursor: null
+      notifications: [{ ...notification, createdAt: notification.createdAt.toISOString() }], nextCursor: null, unreadTotal: 7
     });
     expect(queries.findUser).toHaveBeenCalledWith({ where: { id: userId }, select: { id: true, status: true } });
     expect(queries.findNotifications).toHaveBeenCalledWith({
@@ -68,7 +69,7 @@ describe("authenticated notifications endpoint", () => {
     queries.findNotifications.mockResolvedValue([]);
     const response = await get("/");
     expect(response.statusCode).toBe(200);
-    expect(response.json()).toEqual({ notifications: [], nextCursor: null });
+    expect(response.json()).toEqual({ notifications: [], nextCursor: null, unreadTotal: 7 });
   });
 
   it("accepts limit and cursor, excludes the cursor, and returns the next page marker", async () => {

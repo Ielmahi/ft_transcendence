@@ -3,6 +3,11 @@ import type { Notification } from "../../generated/prisma/client.js";
 import { UserStatus } from "../../generated/prisma/index.js";
 import { db } from "../../lib/db.ts";
 import type { NotificationUser } from "./auth.ts";
+import { withActorNames } from "./actors.ts";
+
+export type UserEvent =
+  | { type: "notification.deleted"; notificationId: string }
+  | { type: "chat.updated"; bookingId: string };
 
 export function createNotificationConnections(onLookupError: (error: unknown) => void) {
   const users = new Map<string, Map<WebSocket, NotificationUser>>();
@@ -23,11 +28,22 @@ export function createNotificationConnections(onLookupError: (error: unknown) =>
   }
 
   async function publish(notification: Notification) {
-    const connections = users.get(notification.userId);
+    // Skip name lookups when nobody is listening; the list resolves names later.
+    if (!users.has(notification.userId)) return;
+    const [namedNotification] = await withActorNames([notification]);
+    await deliver(notification.userId, { type: "notification.created", notification: namedNotification });
+  }
+
+  async function publishEvent(userId: string, event: UserEvent) {
+    await deliver(userId, event);
+  }
+
+  async function deliver(userId: string, event: object) {
+    const connections = users.get(userId);
     if (connections === undefined) return; // Offline users can fetch their list later.
 
     function canReceive(socket: WebSocket, user: NotificationUser) {
-      if (users.get(notification.userId)?.get(socket) !== user) return false;
+      if (users.get(userId)?.get(socket) !== user) return false;
       if (socket.readyState !== socket.OPEN) {
         removeConnection(socket, user.id);
         return false;
@@ -47,7 +63,7 @@ export function createNotificationConnections(onLookupError: (error: unknown) =>
     let account;
     try {
       account = await db.user.findUnique({
-        where: { id: notification.userId }, select: { id: true, status: true }
+        where: { id: userId }, select: { id: true, status: true }
       });
     } catch (error) {
       onLookupError(error);
@@ -67,7 +83,7 @@ export function createNotificationConnections(onLookupError: (error: unknown) =>
       return;
     }
 
-    const payload = JSON.stringify({ type: "notification.created", notification });
+    const payload = JSON.stringify(event);
     for (const [socket, user] of recipients) {
       if (!canReceive(socket, user)) continue;
       try {
@@ -84,7 +100,7 @@ export function createNotificationConnections(onLookupError: (error: unknown) =>
     }
   }
 
-  return { addConnection, removeConnection, publish };
+  return { addConnection, removeConnection, publish, publishEvent };
 }
 
 export type NotificationConnections = ReturnType<typeof createNotificationConnections>;

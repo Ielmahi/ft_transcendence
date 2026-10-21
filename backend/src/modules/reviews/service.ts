@@ -1,6 +1,5 @@
 import { db } from "../../lib/db.ts";
-import type { Prisma } from "../../generated/prisma/index.js";
-import { includes } from "zod";
+import type { Prisma, Notification } from "../../generated/prisma/index.js";
 
 
 export class ReviewError extends Error {
@@ -21,9 +20,17 @@ export interface CreateReviewInput{
 
 export class ReviewService {
     private prisma: typeof db;
+    private publishNotification: (notification: Notification) => Promise<void>;
+    private onPublishError: (error: unknown) => void;
 
-    constructor(prisma = db) {
+    constructor(
+        prisma = db,
+        publishNotification: (notification: Notification) => Promise<void> = async () => {},
+        onPublishError: (error: unknown) => void = () => {}
+    ) {
         this.prisma = prisma;
+        this.publishNotification = publishNotification;
+        this.onPublishError = onPublishError;
     }
 
     async createReview(input: CreateReviewInput){
@@ -31,7 +38,11 @@ export class ReviewService {
 
         const booking = await this.prisma.booking.findUnique({
             where: {id: bookingId},
-            include : {review: true},
+            include : {
+                review: true,
+                provider: { select: { userId: true } },
+                customer: { select: { fullName: true } },
+            },
         });
 
         if (!booking) {
@@ -49,7 +60,7 @@ export class ReviewService {
             throw new ReviewError("A review has already been submitted for this booking", 409);
         }
 
-        return await this.prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+        const result = await this.prisma.$transaction(async (tx: Prisma.TransactionClient) => {
             const review = await tx.review.create({
                 data: {
                     bookingId,
@@ -76,8 +87,24 @@ export class ReviewService {
                     reviewCount,
                 },
             });
-            return review;
+            const notification = await tx.notification.create({
+                data: {
+                    userId: booking.provider.userId,
+                    type: "review_received",
+                    payload: {
+                        bookingId, reviewId: review.id, rating,
+                        actorId: userId, actorName: booking.customer.fullName,
+                    },
+                },
+            });
+            return { review, notification };
         });
+        try {
+            await this.publishNotification(result.notification);
+        } catch (error) {
+            this.onPublishError(error);
+        }
+        return result.review;
     }
 
     async getProviderReviews(providerId: string, page = 1, limit = 10){

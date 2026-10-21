@@ -3,14 +3,14 @@ import { getNotifications, NotificationListError } from "./service.ts";
 
 const queries = vi.hoisted(() => ({
   findCursor: vi.fn(),
-  findNotifications: vi.fn()
+  findNotifications: vi.fn(), countUnread: vi.fn()
 }));
 
 vi.mock("../../lib/db.ts", () => ({
   db: {
     notification: {
       findFirst: queries.findCursor,
-      findMany: queries.findNotifications
+      findMany: queries.findNotifications, count: queries.countUnread
     }
   }
 }));
@@ -42,11 +42,12 @@ describe("notification list", () => {
     vi.resetAllMocks();
     queries.findCursor.mockResolvedValue({ id: notifications[0]!.id });
     queries.findNotifications.mockResolvedValue(notifications);
+    queries.countUnread.mockResolvedValue(1);
   });
 
   it("returns notifications newest first, including payload and read status", async () => {
     await expect(getNotifications(userId)).resolves.toEqual({
-      notifications, nextCursor: null
+      notifications, nextCursor: null, unreadTotal: 1
     });
     expect(queries.findNotifications).toHaveBeenCalledWith({
       where: { userId },
@@ -70,7 +71,7 @@ describe("notification list", () => {
     queries.findNotifications.mockResolvedValue([]);
 
     await expect(getNotifications(userId)).resolves.toEqual({
-      notifications: [], nextCursor: null
+      notifications: [], nextCursor: null, unreadTotal: 1
     });
   });
 
@@ -83,7 +84,7 @@ describe("notification list", () => {
     queries.findNotifications.mockResolvedValue(rows);
 
     await expect(getNotifications(userId, { limit: 2 })).resolves.toEqual({
-      notifications, nextCursor: notifications[1]!.id
+      notifications, nextCursor: notifications[1]!.id, unreadTotal: 1
     });
     expect(queries.findNotifications).toHaveBeenCalledWith(
       expect.objectContaining({ take: 3 })
@@ -93,7 +94,7 @@ describe("notification list", () => {
 
   it("does not return a cursor when the page is exactly full without extra rows", async () => {
     await expect(getNotifications(userId, { limit: 2 })).resolves.toEqual({
-      notifications, nextCursor: null
+      notifications, nextCursor: null, unreadTotal: 1
     });
   });
 
@@ -102,7 +103,7 @@ describe("notification list", () => {
     queries.findNotifications.mockResolvedValue([notifications[1]!]);
 
     await expect(getNotifications(userId, { limit: 2, cursor })).resolves.toEqual({
-      notifications: [notifications[1]], nextCursor: null
+      notifications: [notifications[1]], nextCursor: null, unreadTotal: 1
     });
     expect(queries.findCursor).toHaveBeenCalledWith({
       where: { id: cursor, userId }, select: { id: true }
@@ -122,7 +123,7 @@ describe("notification list", () => {
     queries.findNotifications.mockResolvedValue(tied);
 
     await expect(getNotifications(userId, { limit: 1 })).resolves.toEqual({
-      notifications: [tied[0]], nextCursor: tied[0]!.id
+      notifications: [tied[0]], nextCursor: tied[0]!.id, unreadTotal: 1
     });
     expect(queries.findNotifications).toHaveBeenCalledWith(
       expect.objectContaining({ orderBy: [{ createdAt: "desc" }, { id: "desc" }] })
