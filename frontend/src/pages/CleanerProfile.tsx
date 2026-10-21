@@ -118,33 +118,37 @@ export function CleanerProfile() {
           <Reveal>
             {/* Flat header: avatar beside the name, no cover band. */}
             <header className="rounded-card border border-line bg-surface p-6">
-              <div className="flex flex-wrap items-center gap-5">
-                <Avatar name={cleaner.fullName} src={cleaner.avatarUrl} size="lg" />
+              {/* Phones: the availability badge goes above, so the name and
+                  its details get the full width next to the avatar. */}
+              <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:gap-5">
+                <div className="flex min-w-0 flex-1 items-center gap-5">
+                  <Avatar name={cleaner.fullName} src={cleaner.avatarUrl} size="lg" />
 
-                <div className="min-w-0 flex-1">
-                  <h1 dir="auto" className="font-display text-3xl font-semibold tracking-tight">
-                    {cleaner.fullName}
-                  </h1>
+                  <div className="min-w-0 flex-1">
+                    <h1 dir="auto" className="font-display text-3xl font-semibold tracking-tight">
+                      {cleaner.fullName}
+                    </h1>
 
-                  <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
-                    <span className="flex items-center gap-1">
-                      <Icon name="pin" className="h-4 w-4" />
-                      <span dir="auto">{cleaner.city}</span>
-                    </span>
-                    <Rating value={cleaner.ratingAvg} count={cleaner.reviewCount} size="sm" />
-                    <span className="flex items-center gap-1">
-                      <Icon name="calendar" className="h-4 w-4" />
-                      {t("profile.memberSince", { date: formatMonthYear(cleaner.memberSince, locale) })}
-                    </span>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+                      <span className="flex items-center gap-1">
+                        <Icon name="pin" className="h-4 w-4" />
+                        <span dir="auto">{cleaner.city}</span>
+                      </span>
+                      <Rating value={cleaner.ratingAvg} count={cleaner.reviewCount} size="sm" />
+                      <span className="flex items-center gap-1">
+                        <Icon name="calendar" className="h-4 w-4" />
+                        {t("profile.memberSince", { date: formatMonthYear(cleaner.memberSince, locale) })}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
                 <span
-                  className={
+                  className={`self-start sm:self-auto ${
                     cleaner.isAvailable
                       ? "rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700"
                       : "rounded-full bg-sand px-3 py-1 text-sm font-medium text-muted"
-                  }
+                  }`}
                 >
                   {cleaner.isAvailable ? t("profile.available") : t("common.unavailable")}
                 </span>

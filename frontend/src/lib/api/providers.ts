@@ -398,7 +398,7 @@ async function fakeListReviews(
 /* POST /api/v1/providers — body { cityId, hourlyRate, bio? }
    201 { providerProfile } · 400 VALIDATION_FAILED · 403 NOT_PROVIDER (a
    client account) · 409 ALREADY_PROVIDER (this account already has one) */
-export async function createMyProvider(input: NewProviderProfile): Promise<{ providerProfile: MyProviderProfile }> {
+async function fakeCreateMyProvider(input: NewProviderProfile): Promise<{ providerProfile: MyProviderProfile }> {
   await wait(800);
   const userId = currentUserId();
   if (fakeUserById(userId)?.role !== "provider") throw new ApiError(403, "NOT_PROVIDER");
@@ -421,7 +421,7 @@ export async function createMyProvider(input: NewProviderProfile): Promise<{ pro
 
 /* GET /api/v1/providers/me
    200 { providerProfile, stats } · 403 NOT_PROVIDER (no cleaner profile yet) */
-export async function getMyProvider(): Promise<{ providerProfile: MyProviderProfile }> {
+async function fakeGetMyProvider(): Promise<{ providerProfile: MyProviderProfile }> {
   await wait(250);
   const userId = currentUserId();
   if (!readOwned()[userId]) throw new ApiError(403, "NOT_PROVIDER");
@@ -431,7 +431,7 @@ export async function getMyProvider(): Promise<{ providerProfile: MyProviderProf
 /* PATCH /api/v1/providers/me — body { cityId?, hourlyRate?, bio?, isAvailable? }
    200 { providerProfile } · 400 VALIDATION_FAILED · 403 NOT_PROVIDER
    A new rate only applies to new bookings: existing ones keep their price. */
-export async function updateMyProvider(patch: ProviderPatch): Promise<{ providerProfile: MyProviderProfile }> {
+async function fakeUpdateMyProvider(patch: ProviderPatch): Promise<{ providerProfile: MyProviderProfile }> {
   await wait(600);
   const userId = currentUserId();
   const current = readOwned()[userId];
@@ -590,4 +590,55 @@ export async function listReviews(id: string, page: number, perPage: number): Pr
     perPage: result.pagination.limit,
     total: result.pagination.total,
   };
+}
+
+/* ---------------- my own cleaner profile: the real endpoints (Iman) ---------------- */
+
+/* The server's validation details all say INVALID_FIELD: the field tells us
+   which rule failed, so the form shows the same messages as with the fake. */
+function withProfileCodes(error: unknown): unknown {
+  if (!(error instanceof ApiError) || error.code !== "VALIDATION_FAILED") return error;
+  const rules: Record<string, Pick<ErrorDetail, "code" | "params">> = {
+    cityId: { code: "REQUIRED" },
+    hourlyRate: { code: "RATE_OUT_OF_RANGE", params: { min: RATE_MIN, max: RATE_MAX } },
+    bio: { code: "TOO_LONG", params: { max: BIO_MAX } },
+  };
+  const details = error.details.map((detail) =>
+    detail.code === "INVALID_FIELD" && rules[detail.field] ? { ...detail, ...rules[detail.field] } : detail,
+  );
+  return new ApiError(error.status, error.code, error.message, details);
+}
+
+/* POST /api/v1/providers — 201 { providerProfile } · 400 VALIDATION_FAILED
+   · 403 NOT_PROVIDER (a client account) · 409 ALREADY_PROVIDER */
+export async function createMyProvider(input: NewProviderProfile): Promise<{ providerProfile: MyProviderProfile }> {
+  if (USE_FAKE_API) return fakeCreateMyProvider(input);
+  try {
+    return await api.post<{ providerProfile: MyProviderProfile }>("/providers", {
+      cityId: input.cityId,
+      hourlyRate: input.hourlyRate,
+      bio: input.bio?.trim() || null,
+    });
+  } catch (error) {
+    throw withProfileCodes(error);
+  }
+}
+
+/* GET /api/v1/providers/me — 200 { providerProfile, stats }
+   · 403 NOT_PROVIDER: no cleaner profile yet, the app sends to onboarding. */
+export async function getMyProvider(): Promise<{ providerProfile: MyProviderProfile }> {
+  if (USE_FAKE_API) return fakeGetMyProvider();
+  const { providerProfile } = await api.get<{ providerProfile: MyProviderProfile }>("/providers/me");
+  return { providerProfile };
+}
+
+/* PATCH /api/v1/providers/me — body { cityId?, hourlyRate?, bio?, isAvailable? }
+   200 { providerProfile } · 400 VALIDATION_FAILED · 403 NOT_PROVIDER */
+export async function updateMyProvider(patch: ProviderPatch): Promise<{ providerProfile: MyProviderProfile }> {
+  if (USE_FAKE_API) return fakeUpdateMyProvider(patch);
+  try {
+    return await api.patch<{ providerProfile: MyProviderProfile }>("/providers/me", patch);
+  } catch (error) {
+    throw withProfileCodes(error);
+  }
 }
