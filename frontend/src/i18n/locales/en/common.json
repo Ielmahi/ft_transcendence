@@ -176,14 +176,6 @@
       "headingHighlight": "trust",
       "text": "Every cleaner is independent: you choose them, talk to them and pay them directly. The site takes care of the rest."
     },
-    "byCity": {
-      "title": "Explore by city",
-      "subtitle": "Home cleaners in Morocco's main cities.",
-      "count_one": "{{count}} cleaner",
-      "count_other": "{{count}} cleaners",
-      "from": "from {{rate}} MAD/h",
-      "soon": "Coming soon"
-    },
     "howSubtitle": "Four steps, from search to review.",
     "pros": {
       "title": "Are you a home cleaner?",
@@ -227,7 +219,34 @@
       "title3": "we have",
       "title4": "answers"
     },
-    "chooseCity": "Choose a city"
+    "chooseCity": "Choose a city",
+    "services": {
+      "eyebrow": "Our services",
+      "title1": "Two ways to make",
+      "title2": "your home",
+      "title3": "shine",
+      "regular": {
+        "tagline": "Keeping your home tidy, week after week.",
+        "items": [
+          "Kitchen: worktops, sink, hob",
+          "Bathroom and toilet",
+          "Floors vacuumed and mopped",
+          "Dusting and tidying every room"
+        ]
+      },
+      "deep": {
+        "tagline": "A thorough clean, from floor to ceiling.",
+        "items": [
+          "Everything in a regular clean",
+          "Windows and frames",
+          "Oven, fridge and hood",
+          "Cupboards and tops of furniture"
+        ]
+      },
+      "popular": "Most complete",
+      "from": "From {{hours}} h for a 2-room flat",
+      "cta": "Find a cleaner"
+    }
   },
   "status": {
     "requested": "Requested",
