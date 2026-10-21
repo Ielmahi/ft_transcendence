@@ -1,21 +1,25 @@
 import { fakeUserFromToken } from "./auth";
+import { api } from "./client";
+import { USE_FAKE_API } from "./config";
 import { ApiError } from "./errors";
 import { deleteFriendship, friendshipBetween, readFriendships, saveFriendship } from "./friendStore";
 import { fakeNotify } from "./notificationStore";
 import { getAccessToken } from "./token";
 import { fakeIsOnline, fakePerson } from "./users";
 
-/* The friends API (Iman). Fake for now, shaped after the blueprint: her
-   routes don't exist yet. Only these bodies change when the backend is
-   wired. */
+/* The friends API (Iman): real routes (backend/src/modules/friends), or the
+   in-browser fake when VITE_USE_FAKE_API=true (see config.ts). Her routes
+   follow the same contract: same paths, same codes. */
 
 export type FriendPerson = { id: string; fullName: string; avatarUrl: string | null };
 
 export type Friend = FriendPerson & { isOnline: boolean; since: string };
 
+/* createdAt: when the request was sent. The server doesn't send it yet
+   (asked to Iman), so the page shows the date only when it is there. */
 export type FriendRequests = {
-  incoming: { id: string; from: FriendPerson; createdAt: string }[];
-  outgoing: { id: string; to: FriendPerson; createdAt: string }[];
+  incoming: { id: string; from: FriendPerson; createdAt?: string }[];
+  outgoing: { id: string; to: FriendPerson; createdAt?: string }[];
 };
 
 function wait(ms: number): Promise<void> {
@@ -36,7 +40,7 @@ function personOf(id: string): FriendPerson {
 /* GET /api/v1/friends — my friends, online first, then by name.
    200 { data: [{ id, fullName, avatarUrl, isOnline, since }] }
    isOnline comes from the open WebSockets (Boxee's presence), not the database. */
-export async function getFriends(): Promise<{ data: Friend[] }> {
+async function fakeGetFriends(): Promise<{ data: Friend[] }> {
   await wait(400);
   const myId = me();
   const data = readFriendships()
@@ -50,7 +54,7 @@ export async function getFriends(): Promise<{ data: Friend[] }> {
 }
 
 /* GET /api/v1/friends/requests — 200 { incoming, outgoing }, newest first. */
-export async function getFriendRequests(): Promise<FriendRequests> {
+async function fakeGetFriendRequests(): Promise<FriendRequests> {
   await wait(350);
   const myId = me();
   const pending = readFriendships()
@@ -71,7 +75,7 @@ export async function getFriendRequests(): Promise<FriendRequests> {
    400 CANNOT_FRIEND_SELF · 404 USER_NOT_FOUND · 409 ALREADY_FRIENDS · 409 REQUEST_ALREADY_SENT
    If the other person already asked me, this accepts their request instead
    of creating a second one: one row per pair, never two (A→B and B→A). */
-export async function sendFriendRequest(userId: string): Promise<{ id: string; status: "pending" | "accepted" }> {
+async function fakeSendFriendRequest(userId: string): Promise<{ id: string; status: "pending" | "accepted" }> {
   await wait(500);
   const myId = me();
   if (userId === myId) throw new ApiError(400, "CANNOT_FRIEND_SELF");
@@ -102,7 +106,7 @@ export async function sendFriendRequest(userId: string): Promise<{ id: string; s
 
 /* POST /api/v1/friends/requests/:id/accept — 200 { id, status: "accepted" }
    404 REQUEST_NOT_FOUND: only the person who received it can accept. */
-export async function acceptFriendRequest(id: string): Promise<{ id: string; status: "accepted" }> {
+async function fakeAcceptFriendRequest(id: string): Promise<{ id: string; status: "accepted" }> {
   await wait(450);
   const myId = me();
   const row = readFriendships().find((r) => r.id === id && r.status === "pending" && r.addresseeId === myId);
@@ -114,7 +118,7 @@ export async function acceptFriendRequest(id: string): Promise<{ id: string; sta
 
 /* DELETE /api/v1/friends/requests/:id — 204 · 404 REQUEST_NOT_FOUND
    The receiver declines, the sender cancels: same call. */
-export async function deleteFriendRequest(id: string): Promise<void> {
+async function fakeDeleteFriendRequest(id: string): Promise<void> {
   await wait(400);
   const myId = me();
   const row = readFriendships().find(
@@ -125,9 +129,54 @@ export async function deleteFriendRequest(id: string): Promise<void> {
 }
 
 /* DELETE /api/v1/friends/:userId — 204 · 404 NOT_FRIENDS */
-export async function removeFriend(userId: string): Promise<void> {
+async function fakeRemoveFriend(userId: string): Promise<void> {
   await wait(400);
   const row = friendshipBetween(me(), userId);
   if (row?.status !== "accepted") throw new ApiError(404, "NOT_FRIENDS");
   deleteFriendship(row.id);
+}
+
+/* ---------------- the real endpoints ---------------- */
+
+/* Online first, then by name: the server sorts by date of friendship. */
+function byOnlineThenName(a: Friend, b: Friend): number {
+  return Number(b.isOnline) - Number(a.isOnline) || a.fullName.localeCompare(b.fullName);
+}
+
+/* GET /api/v1/friends — 200 { data: [{ id, fullName, avatarUrl, isOnline, since }] } */
+export async function getFriends(): Promise<{ data: Friend[] }> {
+  if (USE_FAKE_API) return fakeGetFriends();
+  const { data } = await api.get<{ data: Friend[] }>("/friends");
+  return { data: [...data].sort(byOnlineThenName) };
+}
+
+/* GET /api/v1/friends/requests — 200 { incoming, outgoing }, newest first. */
+export async function getFriendRequests(): Promise<FriendRequests> {
+  if (USE_FAKE_API) return fakeGetFriendRequests();
+  return api.get<FriendRequests>("/friends/requests");
+}
+
+/* POST /api/v1/friends/requests — body { userId }. 201 { id, status: "pending" },
+   or 200 { id, status: "accepted" } when they had already asked me. */
+export async function sendFriendRequest(userId: string): Promise<{ id: string; status: "pending" | "accepted" }> {
+  if (USE_FAKE_API) return fakeSendFriendRequest(userId);
+  return api.post<{ id: string; status: "pending" | "accepted" }>("/friends/requests", { userId });
+}
+
+/* POST /api/v1/friends/requests/:id/accept — 200 { id, status: "accepted" } */
+export async function acceptFriendRequest(id: string): Promise<{ id: string; status: "accepted" }> {
+  if (USE_FAKE_API) return fakeAcceptFriendRequest(id);
+  return api.post<{ id: string; status: "accepted" }>(`/friends/requests/${encodeURIComponent(id)}/accept`);
+}
+
+/* DELETE /api/v1/friends/requests/:id — 204. Decline (receiver) or cancel (sender). */
+export async function deleteFriendRequest(id: string): Promise<void> {
+  if (USE_FAKE_API) return fakeDeleteFriendRequest(id);
+  await api.delete<void>(`/friends/requests/${encodeURIComponent(id)}`);
+}
+
+/* DELETE /api/v1/friends/:userId — 204 · 404 NOT_FRIENDS */
+export async function removeFriend(userId: string): Promise<void> {
+  if (USE_FAKE_API) return fakeRemoveFriend(userId);
+  await api.delete<void>(`/friends/${encodeURIComponent(userId)}`);
 }
