@@ -19,6 +19,7 @@ import { ApiError } from "../lib/api/errors";
 import { createMyProvider, getMyProvider, type MyProviderProfile } from "../lib/api/providers";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { useCities } from "../lib/hooks/useCities";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 /* /onboarding: right after a cleaner signs up, one short form creates the
    profile clients search for. Next to it, the card exactly as it will appear
@@ -36,6 +37,7 @@ export function Onboarding() {
   const [serverErrors, setServerErrors] = useState<ProviderErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  usePageTitle(t("onboarding.title"));
 
   /* Already done (Back button, old link): nothing to set up. */
   if (providerProfile && !sending) return <Navigate to="/settings" replace />;

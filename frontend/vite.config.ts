@@ -4,6 +4,21 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    rollupOptions: {
+      output: {
+        /* The libraries in files of their own: they change far less often
+           than our code, so browsers keep them cached between deployments,
+           and no single file grows past the 500 kB warning. */
+        manualChunks: {
+          react: ["react", "react-dom", "react-dom/client"],
+          router: ["react-router"],
+          i18n: ["i18next", "react-i18next"],
+          motion: ["motion"],
+        },
+      },
+    },
+  },
   server: {
     // Development talks to the backend directly; nginx does this in production.
     proxy: {

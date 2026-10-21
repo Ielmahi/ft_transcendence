@@ -588,7 +588,8 @@
     "notYet": {
       "title": "Not finished yet",
       "message": "You can review once {{name}} marks the job as done."
-    }
+    },
+    "pageTitle": "Leave a review"
   },
   "dashboard": {
     "title": {

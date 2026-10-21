@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, NavLink, Outlet, useLocation } from "react-router";
 import { buttonClasses } from "../components/ui/Button";
@@ -8,6 +8,7 @@ import { Skeleton } from "../components/ui/Skeleton";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { NotificationBell } from "./NotificationBell";
+import { PageFallback } from "./PageFallback";
 import { ServicesMenu } from "./ServicesMenu";
 import { UserMenu } from "./UserMenu";
 
@@ -184,7 +185,9 @@ export function AppShell() {
       {/* No width limit here: pages decide, so a hero can reach the screen
           edges while text sections stay inside a Container. */}
       <main className="flex-1">
-        <Outlet />
+        <Suspense fallback={<PageFallback />}>
+          <Outlet />
+        </Suspense>
       </main>
 
       {/* Brand, links for clients, for cleaners, the legal pages: Privacy and

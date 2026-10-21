@@ -12,6 +12,7 @@ import { ApiError } from "../lib/api/errors";
 import i18n from "../i18n";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { safeNext } from "../lib/auth/safeNext";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 type Field = "fullName" | "email" | "password";
 type Errors = Partial<Record<Field, string>>;
@@ -45,6 +46,7 @@ export function Register() {
   const [serverErrors, setServerErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  usePageTitle(t("auth.register.title"));
 
   /* A new cleaner goes on to create the profile clients search for. */
   if (auth.status === "user") return <Navigate to={auth.needsOnboarding ? "/onboarding" : next} replace />;

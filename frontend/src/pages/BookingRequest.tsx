@@ -25,6 +25,7 @@ import { ApiError, isNotFound } from "../lib/api/errors";
 import { getProvider, type ProviderProfile } from "../lib/api/providers";
 import { CLEANING_TYPES, HOME_SIZES, MINIMUM_HOURS, type CleaningType, type HomeSize } from "../lib/booking/homeRules";
 import { formatDateTime } from "../lib/format";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 type ProviderState =
   | { status: "loading" }
@@ -56,6 +57,7 @@ export function BookingRequest() {
 
   const [state, setState] = useState<ProviderState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  usePageTitle(t("booking.title"));
 
   useEffect(() => {
     let current = true;

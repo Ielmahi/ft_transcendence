@@ -1,9 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { buttonClasses } from "../components/ui/Button";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 export function NotFound() {
   const { t } = useTranslation();
+  usePageTitle(t("notFound.title"));
 
   return (
     <div className="mx-auto max-w-md space-y-4 px-4 py-24 text-center">

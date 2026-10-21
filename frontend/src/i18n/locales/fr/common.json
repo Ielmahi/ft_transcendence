@@ -588,7 +588,8 @@
     "notYet": {
       "title": "Pas encore terminé",
       "message": "Vous pourrez donner votre avis quand {{name}} aura marqué la mission comme terminée."
-    }
+    },
+    "pageTitle": "Laisser un avis"
   },
   "dashboard": {
     "title": {

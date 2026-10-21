@@ -12,6 +12,7 @@ import { isNotFound } from "../lib/api/errors";
 import { getUser, type PublicUser } from "../lib/api/users";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { formatMonthYear } from "../lib/format";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 type State =
   | { status: "loading" }
@@ -28,6 +29,7 @@ export function UserProfile() {
   const { user: me } = useAuth();
   const [state, setState] = useState<State>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  usePageTitle(state.status === "done" ? state.user.fullName : undefined);
 
   useEffect(() => {
     let current = true;

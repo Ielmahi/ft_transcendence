@@ -34,6 +34,7 @@ import {
 import { useAuth } from "../lib/auth/AuthProvider";
 import { useChangeLanguage } from "../lib/hooks/useChangeLanguage";
 import { useCities } from "../lib/hooks/useCities";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 /* /settings: edit your own account. Independent sections, each saved on its
    own, so a failed photo upload never loses a name being typed. Cleaner
@@ -41,6 +42,7 @@ import { useCities } from "../lib/hooks/useCities";
 export function Settings() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  usePageTitle(t("settings.title"));
 
   /* RequireAuth only lets a logged-in user reach this page. */
   if (!user) return null;

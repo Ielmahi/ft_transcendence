@@ -10,6 +10,7 @@ import { Tabs } from "../components/ui/Tabs";
 import { useToast } from "../components/ui/Toast";
 import { getNotifications, type AppNotification } from "../lib/api/notifications";
 import { useNotifications } from "../lib/notifications/NotificationsProvider";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 /* /notifications: everything that happened (bookings, messages, reviews,
    friends), newest first, with an Unread tab. The tab lives in the URL. */
@@ -34,6 +35,7 @@ export function Notifications() {
   const [markingAll, setMarkingAll] = useState(false);
   /* Blocks a second click at once (disabled only applies at the next render). */
   const inFlight = useRef(false);
+  usePageTitle(t("notifications.title"));
 
   useEffect(() => {
     let current = true;
