@@ -27,6 +27,7 @@ import {
 import { isNotFound } from "../lib/api/errors";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { formatDate, formatDateTime } from "../lib/format";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 type State =
   | { status: "loading" }
@@ -49,6 +50,7 @@ export function BookingDetail() {
 
   const [state, setState] = useState<State>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  usePageTitle(t("nav.myBookings"));
 
   useEffect(() => {
     let current = true;

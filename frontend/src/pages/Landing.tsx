@@ -11,6 +11,7 @@ import { Reveal } from "../components/ui/Reveal";
 import { RotatingWord } from "../components/ui/RotatingWord";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { useCities } from "../lib/hooks/useCities";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 /* What makes the service trustworthy, each backed by a real rule of the app. */
 const TRUST: { key: string; icon: IconName }[] = [
@@ -27,6 +28,8 @@ export function Landing() {
   const { status } = useAuth();
   const navigate = useNavigate();
   const cityOptions = useCities();
+  /* The home page: the brand alone, "M3allem.ma". */
+  usePageTitle();
   /* No city until the visitor picks one: the headline then cycles through
      example cities, and the search box says "Choose a city" instead of
      showing a city the headline doesn't name. */

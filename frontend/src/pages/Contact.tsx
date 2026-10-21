@@ -4,6 +4,7 @@ import { buttonClasses } from "../components/ui/Button";
 import { Container } from "../components/ui/Container";
 import { Icon } from "../components/ui/Icon";
 import { useAuth } from "../lib/auth/AuthProvider";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 /* /contact: how to reach the team. An email address (the same one as in the
    privacy policy) rather than a form, since nothing on the server receives
@@ -11,6 +12,7 @@ import { useAuth } from "../lib/auth/AuthProvider";
 export function Contact() {
   const { t } = useTranslation();
   const { status } = useAuth();
+  usePageTitle(t("contact.title"));
 
   return (
     <Container className="py-12 sm:py-16">

@@ -25,6 +25,7 @@ import {
 import { getMyProvider } from "../lib/api/providers";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { formatDateTime } from "../lib/format";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 /* /dashboard: a client's bookings, or a cleaner's jobs. One page, one
    endpoint (GET /bookings?as=), a tab per status. The tab and the page live
@@ -43,6 +44,7 @@ export function Dashboard() {
   const { user, providerProfile, needsOnboarding, setProviderProfile } = useAuth();
   const [params, setParams] = useSearchParams();
   const role = user?.role;
+  usePageTitle(t(user?.role === "provider" ? "nav.myJobs" : "nav.myBookings"));
 
   /* A cleaner's rating changes when clients review: read it fresh each time
      the dashboard opens, not only at login. */
@@ -362,8 +364,10 @@ function ProviderStats({
         </div>
       )}
 
-      <dl className="grid gap-4 sm:grid-cols-3">
-        <Stat label={t("dashboard.stats.rating")}>
+      {/* Phones: the rating on its own row, the two counts side by side
+          beneath it, so the three take two short rows instead of a screen. */}
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        <Stat label={t("dashboard.stats.rating")} className="col-span-2 sm:col-span-1">
           <Rating value={ratingAvg} count={reviewCount} />
         </Stat>
         <Stat label={t("dashboard.stats.completed")}>{counts ? counts.completed : "—"}</Stat>
@@ -373,9 +377,9 @@ function ProviderStats({
   );
 }
 
-function Stat({ label, children }: { label: string; children: ReactNode }) {
+function Stat({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <div className="rounded-card border border-line bg-surface p-4">
+    <div className={`rounded-card border border-line bg-surface p-4 ${className}`}>
       <dt className="text-sm text-muted">{label}</dt>
       <dd className="mt-1 text-2xl font-semibold tracking-tight">{children}</dd>
     </div>

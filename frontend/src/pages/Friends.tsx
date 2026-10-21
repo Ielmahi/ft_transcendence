@@ -21,6 +21,7 @@ import {
   type FriendRequests,
 } from "../lib/api/friends";
 import { formatDate } from "../lib/format";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 /* /friends: my friends with their online status, and the requests waiting
    (received and sent). The tab lives in the URL (?tab=received), so a link
@@ -54,6 +55,7 @@ export function Friends() {
   const [removing, setRemoving] = useState<Friend | null>(null);
   /* Blocks a second click at once (disabled only applies at the next render). */
   const inFlight = useRef(false);
+  usePageTitle(t("friendsPage.title"));
 
   useEffect(() => {
     let current = true;

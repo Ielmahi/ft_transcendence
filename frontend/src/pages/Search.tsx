@@ -17,6 +17,7 @@ import {
   type ProviderSort,
 } from "../lib/api/providers";
 import { useCities } from "../lib/hooks/useCities";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 const PER_PAGE = 12;
 const SORTS: ProviderSort[] = ["rating", "price_asc", "price_desc"];
@@ -62,6 +63,7 @@ export function Search() {
   const query = params.toString();
   const filters = useMemo(() => readFilters(new URLSearchParams(query)), [query]);
   const locale = i18n.language as "fr" | "ar" | "en";
+  usePageTitle(t("search.title"));
 
   useEffect(() => {
     /* A slow answer for old filters must not overwrite a newer one. */

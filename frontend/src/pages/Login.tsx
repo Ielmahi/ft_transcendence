@@ -11,6 +11,7 @@ import { ApiError } from "../lib/api/errors";
 import i18n from "../i18n";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { safeNext } from "../lib/auth/safeNext";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 type Errors = { email?: string; password?: string };
 
@@ -28,6 +29,7 @@ export function Login() {
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  usePageTitle(t("auth.login.title"));
 
   /* Already logged in (or just did): go where the user was heading. */
   /* A cleaner who never finished onboarding finishes it first. */

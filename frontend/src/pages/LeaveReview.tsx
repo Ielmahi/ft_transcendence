@@ -13,6 +13,7 @@ import { getBooking, type BookingDetail } from "../lib/api/bookings";
 import { ApiError, isNotFound } from "../lib/api/errors";
 import { COMMENT_MAX, createReview } from "../lib/api/reviews";
 import { formatDate } from "../lib/format";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 type State =
   | { status: "loading" }
@@ -38,6 +39,7 @@ export function LeaveReview() {
   const [submitted, setSubmitted] = useState(false);
   const [serverErrors, setServerErrors] = useState<Errors>({});
   const [sending, setSending] = useState(false);
+  usePageTitle(t("review.pageTitle"));
 
   useEffect(() => {
     let current = true;

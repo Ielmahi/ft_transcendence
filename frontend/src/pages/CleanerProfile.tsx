@@ -20,6 +20,7 @@ import {
   type Review,
 } from "../lib/api/providers";
 import { formatDate, formatMonthYear } from "../lib/format";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 const REVIEWS_PER_PAGE = 5;
 
@@ -42,6 +43,7 @@ export function CleanerProfile() {
 
   const [profile, setProfile] = useState<ProfileState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  usePageTitle(profile.status === "done" ? profile.profile.fullName : undefined);
 
   /* The profile: reloads when the id changes (another cleaner) or the language
      changes (the city name comes translated). Same stale-answer guard as the
