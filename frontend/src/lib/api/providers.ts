@@ -1,13 +1,15 @@
 import { fakeUserById, fakeUserFromToken } from "./auth";
+import { api } from "./client";
+import { USE_FAKE_API } from "./config";
 import { ApiError, type ErrorDetail } from "./errors";
 import { readReviews, type StoredReview } from "./reviewStore";
 import { getAccessToken } from "./token";
 
-/* The cleaners API, as the screens see it. Today it answers from fake data
-   after a short delay, so loading states are visible. When the backend routes
-   exist, only the bodies of these functions change: they become fetch calls
-   to the routes named above each function, and no screen is touched.
-   The shapes below follow the API contract in the blueprint. */
+/* The cleaners API, as the screens see it: cities, search, a cleaner's public
+   profile and reviews (Oumaima's routes), and my own cleaner profile (Iman's).
+   Real routes, or the in-browser fake when VITE_USE_FAKE_API=true (see
+   config.ts). The server's shapes are mapped to the ones below, so the
+   screens never change. */
 
 /* One cleaner as the search endpoint returns it. */
 export type CleanerSummary = {
@@ -317,13 +319,13 @@ function cityName(slug: string, locale: Locale): string {
 /* ---------------- the functions the screens call ---------------- */
 
 /* GET /api/v1/cities */
-export async function listCities(locale: Locale): Promise<City[]> {
+async function fakeListCities(locale: Locale): Promise<City[]> {
   await wait(150);
   return Object.keys(FAKE_CITIES).map((slug) => ({ id: cityId(slug), slug, name: cityName(slug, locale) }));
 }
 
 /* GET /api/v1/providers?city=&maxRate=&minRating=&available=&sort=&page=&perPage= */
-export async function searchProviders(
+async function fakeSearchProviders(
   filters: ProviderFilters,
   locale: Locale,
 ): Promise<Page<CleanerSummary>> {
@@ -353,7 +355,7 @@ export async function searchProviders(
 }
 
 /* GET /api/v1/providers/:id — answers 404 NOT_FOUND for an unknown id. */
-export async function getProvider(id: string, locale: Locale): Promise<ProviderProfile> {
+async function fakeGetProvider(id: string, locale: Locale): Promise<ProviderProfile> {
   await wait(500);
   const cleaner = allCleaners().find((c) => c.id === id);
   if (!cleaner) throw new ApiError(404, "NOT_FOUND", "Provider not found");
@@ -369,7 +371,7 @@ export async function getProvider(id: string, locale: Locale): Promise<ProviderP
 }
 
 /* GET /api/v1/providers/:id/reviews?page=&perPage= — newest first. */
-export async function listReviews(
+async function fakeListReviews(
   id: string,
   page: number,
   perPage: number,
@@ -474,4 +476,118 @@ export function fakeCleanerCard(
    null for the demo cleaners that have no account. */
 export function fakeUserIdOfProvider(providerId: string): string | null {
   return Object.entries(readOwned()).find(([, profile]) => profile.id === providerId)?.[0] ?? null;
+}
+
+/* ---------------- the real endpoints (Oumaima) ---------------- */
+
+type ServerCity = { id: string; slug: string; nameFr: string; nameAr: string; nameEn: string };
+
+function cityLabel(city: ServerCity, locale: Locale): string {
+  return locale === "ar" ? city.nameAr : locale === "en" ? city.nameEn : city.nameFr;
+}
+
+/* GET /api/v1/cities — 200 { data: City[] } with the three names. Sorted by
+   name in the caller's language for the pickers. */
+export async function listCities(locale: Locale): Promise<City[]> {
+  if (USE_FAKE_API) return fakeListCities(locale);
+  const { data } = await api.get<{ data: ServerCity[] }>("/cities", { auth: false });
+  return data
+    .map((city) => ({ id: city.id, slug: city.slug, name: cityLabel(city, locale) }))
+    .sort((a, b) => a.name.localeCompare(b.name, locale));
+}
+
+/* One cleaner as the search sends it. user.phone is sent too, which a
+   public search must not (asked to Oumaima): it is never read here. */
+type ServerSummary = {
+  id: string;
+  bio: string | null;
+  hourlyRate: number | string;
+  isAvailable: boolean;
+  ratingAvg: number | string;
+  reviewCount: number;
+  user: { id: string; fullName: string; avatarPath?: string | null };
+  city: ServerCity;
+};
+
+/* GET /api/v1/providers?citySlug=&maxHourlyRate=&minRating=&isAvailable=&sortBy=&page=&limit=
+   200 { data, pagination: { page, limit, total, … } }. Our filter names
+   are translated to the server's. */
+export async function searchProviders(filters: ProviderFilters, locale: Locale): Promise<Page<CleanerSummary>> {
+  if (USE_FAKE_API) return fakeSearchProviders(filters, locale);
+  const query = new URLSearchParams({
+    sortBy: filters.sort,
+    page: String(filters.page),
+    limit: String(Math.min(filters.perPage, 50)),
+  });
+  if (filters.city) query.set("citySlug", filters.city);
+  if (filters.maxRate !== undefined) query.set("maxHourlyRate", String(filters.maxRate));
+  if (filters.minRating !== undefined) query.set("minRating", String(filters.minRating));
+  if (filters.available) query.set("isAvailable", "true");
+
+  const result = await api.get<{ data: ServerSummary[]; pagination: { page: number; limit: number; total: number } }>(
+    `/providers?${query}`,
+    { auth: false },
+  );
+  return {
+    data: result.data.map((cleaner) => ({
+      id: cleaner.id,
+      fullName: cleaner.user.fullName,
+      avatarUrl: cleaner.user.avatarPath ?? null,
+      city: cityLabel(cleaner.city, locale),
+      /* Prisma sends decimals as strings: numbers for the screens. */
+      hourlyRate: Number(cleaner.hourlyRate),
+      ratingAvg: Number(cleaner.ratingAvg),
+      reviewCount: cleaner.reviewCount,
+      bio: cleaner.bio,
+      isAvailable: cleaner.isAvailable,
+    })),
+    page: result.pagination.page,
+    perPage: result.pagination.limit,
+    total: result.pagination.total,
+  };
+}
+
+/* GET /api/v1/providers/:id?locale= — 200 the profile, the city already in
+   the asked language · 404. An id that isn't a UUID answers 400: for the
+   page it is simply "not found" too. */
+export async function getProvider(id: string, locale: Locale): Promise<ProviderProfile> {
+  if (USE_FAKE_API) return fakeGetProvider(id, locale);
+  try {
+    const cleaner = await api.get<
+      Omit<ProviderProfile, "hourlyRate" | "ratingAvg"> & { hourlyRate: number | string; ratingAvg: number | string }
+    >(`/providers/${encodeURIComponent(id)}?locale=${locale}`, { auth: false });
+    return { ...cleaner, hourlyRate: Number(cleaner.hourlyRate), ratingAvg: Number(cleaner.ratingAvg) };
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 400) throw new ApiError(404, "NOT_FOUND", "Provider not found");
+    throw error;
+  }
+}
+
+/* GET /api/v1/providers/:id/reviews?page=&limit= — newest first.
+   200 { reviews: [{ id, rating, comment, createdAt, customer }], pagination } */
+export async function listReviews(id: string, page: number, perPage: number): Promise<Page<Review>> {
+  if (USE_FAKE_API) return fakeListReviews(id, page, perPage);
+  type ServerReview = {
+    id: string;
+    rating: number;
+    comment: string | null;
+    createdAt: string;
+    customer: { fullName: string; avatarPath: string | null };
+  };
+  const result = await api.get<{ reviews: ServerReview[]; pagination: { page: number; limit: number; total: number } }>(
+    `/providers/${encodeURIComponent(id)}/reviews?page=${page}&limit=${Math.min(perPage, 50)}`,
+    { auth: false },
+  );
+  return {
+    data: result.reviews.map((review) => ({
+      id: review.id,
+      rating: review.rating,
+      comment: review.comment,
+      author: { fullName: review.customer.fullName, avatarUrl: review.customer.avatarPath },
+      createdAt: review.createdAt,
+    })),
+    page: result.pagination.page,
+    perPage: result.pagination.limit,
+    total: result.pagination.total,
+  };
 }
