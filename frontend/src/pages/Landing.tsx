@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router";
-import { CityGrid } from "../components/landing/CityGrid";
+import { ServicesSection } from "../components/landing/ServicesSection";
 import { Faq } from "../components/landing/Faq";
 import { HowItWorks } from "../components/landing/HowItWorks";
 import { Button, buttonClasses } from "../components/ui/Button";
@@ -173,17 +173,21 @@ export function Landing() {
         </div>
       </Container>
 
-      {/* ---------- explore by city ---------- */}
+      {/* ---------- the two services: what each one includes ---------- */}
       <section className="border-y border-line bg-surface">
-        <Container className="py-16">
+        <Container className="py-16 sm:py-20">
           <Reveal>
-            <h2 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-              {t("landing.byCity.title")}
+            <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-brand-600">
+              <Icon name="sparkle" className="h-4 w-4" />
+              {t("landing.services.eyebrow")}
+            </p>
+            <h2 className="mt-3 max-w-2xl font-display text-3xl font-semibold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+              {t("landing.services.title1")} <span className="text-brand-600">{t("landing.services.title2")}</span>{" "}
+              {t("landing.services.title3")}
             </h2>
-            <p className="mt-2 text-muted">{t("landing.byCity.subtitle")}</p>
           </Reveal>
-          <div className="mt-8">
-            <CityGrid cities={cityOptions} />
+          <div className="mt-10">
+            <ServicesSection />
           </div>
         </Container>
       </section>

@@ -176,14 +176,6 @@
       "headingHighlight": "en toute confiance",
       "text": "Chaque professionnel est indépendant : vous le choisissez, vous lui parlez et vous le payez directement. Le site s'occupe du reste."
     },
-    "byCity": {
-      "title": "Explorer par ville",
-      "subtitle": "Des pros du ménage dans les grandes villes du Maroc.",
-      "count_one": "{{count}} professionnel",
-      "count_other": "{{count}} professionnels",
-      "from": "dès {{rate}} MAD/h",
-      "soon": "Bientôt disponible"
-    },
     "howSubtitle": "Quatre étapes, de la recherche à l'avis.",
     "pros": {
       "title": "Vous êtes professionnel du ménage ?",
@@ -227,7 +219,34 @@
       "title3": "nous avons",
       "title4": "les réponses"
     },
-    "chooseCity": "Choisissez une ville"
+    "chooseCity": "Choisissez une ville",
+    "services": {
+      "eyebrow": "Nos services",
+      "title1": "Deux façons de",
+      "title2": "faire briller",
+      "title3": "votre maison",
+      "regular": {
+        "tagline": "L'entretien courant de la maison.",
+        "items": [
+          "Cuisine : plans de travail, évier, plaques",
+          "Salle de bain et toilettes",
+          "Sols aspirés et lavés",
+          "Poussière et rangement des pièces"
+        ]
+      },
+      "deep": {
+        "tagline": "Un nettoyage complet, du sol au plafond.",
+        "items": [
+          "Tout le ménage régulier",
+          "Vitres et encadrements",
+          "Four, frigo et hotte",
+          "Placards et dessus des meubles"
+        ]
+      },
+      "popular": "Le plus complet",
+      "from": "À partir de {{hours}} h pour un 2 pièces",
+      "cta": "Trouver un pro"
+    }
   },
   "status": {
     "requested": "Demandée",
