@@ -68,7 +68,7 @@ export function BookingDetail() {
         <div role="status" className="space-y-8">
           <span className="sr-only">{t("search.loading")}</span>
           <Skeleton className="h-10 w-72" />
-          <div className="grid gap-8 lg:grid-cols-[1fr_22rem]">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[1fr_22rem]">
             <Skeleton className="h-[28rem] w-full rounded-card" />
             <Skeleton className="h-64 w-full rounded-card" />
           </div>
@@ -158,7 +158,7 @@ export function BookingDetail() {
 
       {/* minmax(0, 1fr): the main column never grows wider than its share,
           whatever text is inside. */}
-      <div className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-8">
           <Reveal>
             <section className="rounded-card border border-line bg-surface p-6">

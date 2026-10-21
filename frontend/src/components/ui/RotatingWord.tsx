@@ -25,7 +25,7 @@ export function RotatingWord({ words, intervalMs = 2400, className = "" }: Rotat
   return (
     /* Every word sits invisibly in the same grid cell, so the box is always as
        wide as the longest one and the headline never reflows between words. */
-    <span className={`inline-grid justify-items-center ${className}`}>
+    <span className={`inline-grid justify-items-start ${className}`}>
       {words.map((w) => (
         <span key={w} aria-hidden="true" className="invisible col-start-1 row-start-1">
           {w}

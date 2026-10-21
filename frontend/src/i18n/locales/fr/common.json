@@ -12,7 +12,26 @@
     "myProfile": "Mon profil",
     "friends": "Amis",
     "friendRequests_one": "demande en attente",
-    "friendRequests_other": "demandes en attente"
+    "friendRequests_other": "demandes en attente",
+    "language": "Langue",
+    "menu": "Menu",
+    "becomePro": "Devenir professionnel",
+    "howItWorks": "Comment ça marche",
+    "faq": "Questions fréquentes",
+    "home": "Accueil",
+    "services": "Services",
+    "contact": "Contact",
+    "servicesMenu": {
+      "regular": {
+        "title": "Ménage régulier",
+        "text": "L'entretien de la maison, chaque semaine ou quand vous voulez."
+      },
+      "deep": {
+        "title": "Grand ménage",
+        "text": "Un nettoyage en profondeur : vitres, four, placards…"
+      },
+      "all": "Voir tous les professionnels"
+    }
   },
   "auth": {
     "panel": {
@@ -85,8 +104,11 @@
     "terms": "Conditions",
     "designSystem": "Design system",
     "tagline": "Réservez un pro du ménage de confiance, partout au Maroc.",
-    "becomePro": "Devenir professionnel",
-    "legal": "Informations"
+    "legal": "Informations",
+    "clients": "Clients",
+    "pros": "Professionnels",
+    "proLogin": "Espace professionnel",
+    "madeIn": "Fait au Maroc 🇲🇦"
   },
   "common": {
     "perHour": "MAD/h",
@@ -105,8 +127,6 @@
   "landing": {
     "subtitle": "De vrais avis, des tarifs horaires clairs, des professionnels près de chez vous. Réservez en une minute.",
     "search": "Trouver un pro du ménage",
-    "featured": "Pros du ménage à {{city}}",
-    "featuredEmpty": "Pas encore de professionnel disponible à {{city}}. Voyez les autres villes.",
     "howItWorks": "Comment ça marche",
     "steps": {
       "city": {
@@ -134,11 +154,80 @@
       "Marrakech",
       "Tanger"
     ],
-    "cta": {
-      "title": "Votre maison, impeccable cette semaine.",
-      "text": "Choisissez un professionnel, réservez vos heures, c'est fait.",
-      "button": "Trouver un pro du ménage"
-    }
+    "trust": {
+      "title": "Pourquoi M3allem.ma",
+      "reviews": {
+        "title": "Des avis vérifiés",
+        "text": "Seul un client dont la mission est terminée peut laisser un avis."
+      },
+      "price": {
+        "title": "Un prix clair",
+        "text": "Tarif horaire affiché et total calculé avant de réserver. Aucun frais de réservation."
+      },
+      "chat": {
+        "title": "Une messagerie intégrée",
+        "text": "Échangez avec le pro dès que la réservation est acceptée, sans donner votre numéro."
+      },
+      "cancel": {
+        "title": "Annulation libre",
+        "text": "Annulez gratuitement tant que la mission n'a pas commencé."
+      },
+      "headingBefore": "Le ménage chez vous,",
+      "headingHighlight": "en toute confiance",
+      "text": "Chaque professionnel est indépendant : vous le choisissez, vous lui parlez et vous le payez directement. Le site s'occupe du reste."
+    },
+    "byCity": {
+      "title": "Explorer par ville",
+      "subtitle": "Des pros du ménage dans les grandes villes du Maroc.",
+      "count_one": "{{count}} professionnel",
+      "count_other": "{{count}} professionnels",
+      "from": "dès {{rate}} MAD/h",
+      "soon": "Bientôt disponible"
+    },
+    "howSubtitle": "Quatre étapes, de la recherche à l'avis.",
+    "pros": {
+      "title": "Vous êtes professionnel du ménage ?",
+      "text": "Créez votre profil gratuitement et recevez des demandes près de chez vous.",
+      "rate": "Vous fixez votre tarif horaire",
+      "choose": "Vous acceptez ou refusez chaque demande",
+      "chat": "Vous échangez avec le client avant la mission",
+      "reviews": "Vos avis construisent votre réputation",
+      "cta": "Créer mon profil professionnel",
+      "eyebrow": "Pour les professionnels"
+    },
+    "faq": {
+      "title": "Questions fréquentes",
+      "pay": {
+        "q": "Comment se passe le paiement ?",
+        "a": "Vous payez le professionnel directement après la mission, pour le temps réellement travaillé. Le site ne prend aucun frais de réservation."
+      },
+      "duration": {
+        "q": "Comment est calculée la durée ?",
+        "a": "Selon la taille de votre logement et le type de ménage. Vous pouvez ajouter des heures, jamais réserver moins que le minimum."
+      },
+      "rebook": {
+        "q": "Puis-je retrouver un professionnel que j'ai aimé ?",
+        "a": "Oui. Ajoutez-le en ami : vous voyez quand il est en ligne et vous le retrouvez dans votre liste d'amis."
+      },
+      "pros": {
+        "q": "Je suis professionnel du ménage, comment recevoir des demandes ?",
+        "a": "Créez un compte professionnel, indiquez votre ville et votre tarif horaire. Vous apparaissez dans la recherche et vous acceptez ou refusez chaque demande."
+      },
+      "cities": {
+        "q": "Dans quelles villes le service est-il disponible ?",
+        "a": "Casablanca, Rabat, Marrakech, Tanger, Fès et Agadir. D'autres villes arrivent bientôt."
+      },
+      "languages": {
+        "q": "Le site est-il disponible en arabe ?",
+        "a": "Oui, en arabe, en français et en anglais. Changez de langue à tout moment avec le bouton en haut de la page."
+      },
+      "eyebrow": "Questions fréquentes",
+      "title1": "Vous avez des",
+      "title2": "questions,",
+      "title3": "nous avons",
+      "title4": "les réponses"
+    },
+    "chooseCity": "Choisissez une ville"
   },
   "status": {
     "requested": "Demandée",
@@ -174,7 +263,8 @@
       "anyRating": "Toutes les notes",
       "atLeast": "{{rating}} ★ et plus",
       "available": "Disponibles uniquement",
-      "clear": "Effacer les filtres"
+      "clear": "Effacer les filtres",
+      "toggle": "Filtres"
     },
     "sort": {
       "label": "Trier par",
@@ -626,5 +716,16 @@
     "UNKNOWN_FIELD": "Ce champ ne se modifie pas ici.",
     "RATE_OUT_OF_RANGE": "Entre {{min}} et {{max}} MAD.",
     "RATING_REQUIRED": "Choisissez de 1 à 5 étoiles."
+  },
+  "contact": {
+    "title": "Contactez-nous",
+    "text": "Une question sur une réservation, votre compte ou le site ? Écrivez-nous, nous répondons par e-mail.",
+    "emailLabel": "Écrivez-nous",
+    "faqTitle": "Questions fréquentes",
+    "faqText": "Paiement, durée, annulation : la réponse est peut-être déjà là.",
+    "faqLink": "Voir les questions",
+    "proTitle": "Vous êtes professionnel ?",
+    "proText": "Créez votre profil gratuitement et recevez des demandes près de chez vous.",
+    "proLink": "Devenir professionnel"
   }
 }

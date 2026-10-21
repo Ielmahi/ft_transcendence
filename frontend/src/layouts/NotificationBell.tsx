@@ -93,7 +93,7 @@ export function NotificationBell() {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="relative flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-sand hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+        className="relative flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-sand hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 group-data-[hero=true]/header:text-white group-data-[hero=true]/header:hover:bg-white/10 group-data-[hero=true]/header:hover:text-white"
       >
         <Icon name="bell" className="h-5 w-5" />
         {unread > 0 && (
@@ -112,7 +112,7 @@ export function NotificationBell() {
       {open && (
         <div
           id={panelId}
-          className="absolute end-0 top-full mt-3 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-card border border-line bg-surface shadow-xl"
+          className="fixed inset-x-4 top-[4.25rem] overflow-hidden sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-3 sm:w-[22rem] rounded-card border border-line bg-surface shadow-xl"
         >
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
             <p className="text-sm font-semibold">{t("notifications.title")}</p>

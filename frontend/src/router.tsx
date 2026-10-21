@@ -6,6 +6,7 @@ import { useAuth } from "./lib/auth/AuthProvider";
 import { BookingDetail } from "./pages/BookingDetail";
 import { BookingRequest } from "./pages/BookingRequest";
 import { CleanerProfile } from "./pages/CleanerProfile";
+import { Contact } from "./pages/Contact";
 import { Friends } from "./pages/Friends";
 import { Dashboard } from "./pages/Dashboard";
 import { Landing } from "./pages/Landing";
@@ -39,6 +40,7 @@ export function AppRoutes() {
           <Route path="/" element={<Home />} />
           <Route path="/cleaners" element={<Search />} />
           <Route path="/cleaners/:id" element={<CleanerProfile />} />
+          <Route path="/contact" element={<Contact />} />
           <Route element={<RequireAuth role="customer" />}>
             <Route path="/cleaners/:id/book" element={<BookingRequest />} />
             <Route path="/bookings/:id/review" element={<LeaveReview />} />
