@@ -358,6 +358,7 @@ export async function friendRoutes(
     const incoming = pendingRequests.map((friendRequest) => {
       return {
         id: friendRequest.id,
+        createdAt: friendRequest.createdAt.toISOString(),
         from: {
           id: friendRequest.requester.id,
           fullName: friendRequest.requester.fullName,
@@ -375,6 +376,7 @@ export async function friendRoutes(
       },
       select: {
         id: true,
+        createdAt: true,
         addressee: {
           select: {
             id: true,
@@ -388,6 +390,7 @@ export async function friendRoutes(
     const outgoing = sentRequests.map((friendRequest) => {
       return {
         id: friendRequest.id,
+        createdAt: friendRequest.createdAt.toISOString(),
         to: {
           id: friendRequest.addressee.id,
           fullName: friendRequest.addressee.fullName,

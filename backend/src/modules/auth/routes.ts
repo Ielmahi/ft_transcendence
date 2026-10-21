@@ -14,15 +14,12 @@ import {
 } from "../../lib/auth/tokens.ts";
 import { decodeJwt, errors } from "jose";
 import {
-    createGoogleLoginAttempt,
-    buildGoogleAuthorizationUrl,
-    authenticateGoogleCallback,
+  createGoogleLoginAttempt,
+  buildGoogleAuthorizationUrl,
+  authenticateGoogleCallback,
 } from "../../lib/auth/google.ts";
 import { createLoginSession } from "../../lib/auth/session.ts";
-import {
-    findUserByGoogleSub,
-    createGoogleUser,
-} from "./google-service.ts";
+import { findUserByGoogleSub, createGoogleUser } from "./google-service.ts";
 
 const blocklistText = readFileSync(
   new URL("./common-passwords.txt", import.meta.url),
@@ -49,9 +46,9 @@ const loginBodySchema = z.strictObject({
   password: z.string().min(1).max(128),
 });
 const googleCallbackQuerySchema = z.object({
-    state: z.string().min(1),
-    code: z.string().min(1).optional(),
-    error: z.string().min(1).optional(),
+  state: z.string().min(1),
+  code: z.string().min(1).optional(),
+  error: z.string().min(1).optional(),
 });
 
 export async function authRoutes(app: FastifyInstance) {
@@ -59,27 +56,30 @@ export async function authRoutes(app: FastifyInstance) {
     return { message: "Auth routes are working!" };
   });
 
-  app.get("/google",async (request,reply)=>{
-    const attempt=createGoogleLoginAttempt();
-    const authorizationUrl=buildGoogleAuthorizationUrl(attempt.state,attempt.nonce);
+  app.get("/google", async (request, reply) => {
+    const attempt = createGoogleLoginAttempt();
+    const authorizationUrl = buildGoogleAuthorizationUrl(
+      attempt.state,
+      attempt.nonce,
+    );
 
-    reply.setCookie("googleState",attempt.state,{
-      httpOnly:true,
-      secure:process.env.NODE_ENV!=="development",
-      sameSite:"lax",
-      signed:true,
-      path:"/api/v1/auth/google",
-      maxAge:600,
+    reply.setCookie("googleState", attempt.state, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV !== "development",
+      sameSite: "lax",
+      signed: true,
+      path: "/api/v1/auth/google",
+      maxAge: 600,
     });
-    reply.setCookie("googleNonce",attempt.nonce,{
-      httpOnly:true,
-      secure:process.env.NODE_ENV !== "development",
-      sameSite:"lax",
-      signed:true,
-      path:"/api/v1/auth/google",
-      maxAge:600
+    reply.setCookie("googleNonce", attempt.nonce, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV !== "development",
+      sameSite: "lax",
+      signed: true,
+      path: "/api/v1/auth/google",
+      maxAge: 600,
     });
-    reply.header("Cache-Control","no-store");
+    reply.header("Cache-Control", "no-store");
     return reply.redirect(authorizationUrl);
   });
   app.get("/google/callback", async (request, reply) => {
@@ -87,123 +87,119 @@ export async function authRoutes(app: FastifyInstance) {
     reply.header("Referrer-Policy", "no-referrer");
 
     reply.clearCookie("googleState", {
-        path: "/api/v1/auth/google",
+      path: "/api/v1/auth/google",
     });
     reply.clearCookie("googleNonce", {
-        path: "/api/v1/auth/google",
+      path: "/api/v1/auth/google",
     });
 
     const result = googleCallbackQuerySchema.safeParse(request.query);
 
     if (!result.success) {
-        return reply.code(400).send({
-            error: {
-                code: "INVALID_GOOGLE_CALLBACK",
-                message: "Google callback parameters are invalid.",
-            },
-        });
+      return reply.code(400).send({
+        error: {
+          code: "INVALID_GOOGLE_CALLBACK",
+          message: "Google callback parameters are invalid.",
+        },
+      });
     }
 
     if (result.data.error || !result.data.code) {
-        return reply.code(401).send({
-            error: {
-                code: "GOOGLE_LOGIN_FAILED",
-                message: "Google sign-in was not completed.",
-            },
-        });
+      return reply.code(401).send({
+        error: {
+          code: "GOOGLE_LOGIN_FAILED",
+          message: "Google sign-in was not completed.",
+        },
+      });
     }
 
     let identity;
 
     try {
-        identity = await authenticateGoogleCallback(
-            request,
-            result.data.code,
-            result.data.state,
-        );
+      identity = await authenticateGoogleCallback(
+        request,
+        result.data.code,
+        result.data.state,
+      );
     } catch {
-        return reply.code(401).send({
-            error: {
-                code: "GOOGLE_LOGIN_FAILED",
-                message: "Google sign-in could not be verified.",
-            },
-        });
+      return reply.code(401).send({
+        error: {
+          code: "GOOGLE_LOGIN_FAILED",
+          message: "Google sign-in could not be verified.",
+        },
+      });
     }
 
     if (!identity) {
-        return reply.code(401).send({
-            error: {
-                code: "INVALID_GOOGLE_STATE",
-                message: "Start Google sign-in again.",
-            },
-        });
+      return reply.code(401).send({
+        error: {
+          code: "INVALID_GOOGLE_STATE",
+          message: "Start Google sign-in again.",
+        },
+      });
     }
 
     let user = await findUserByGoogleSub(identity.sub);
 
     if (!user) {
-        let fullName = identity.email;
+      let fullName = identity.email;
 
-        if (identity.name) {
-            fullName = identity.name;
-        }
+      if (identity.name) {
+        fullName = identity.name;
+      }
 
-        try {
-            user = await createGoogleUser(
-                identity.sub,
-                identity.email,
-                fullName,
-            );
-        } catch (error) {
-            if (
-                error instanceof Prisma.PrismaClientKnownRequestError &&
-                error.code === "P2002"
-            ) {
-                user = await findUserByGoogleSub(identity.sub);
-            } else {
-                throw error;
-            }
+      try {
+        user = await createGoogleUser(identity.sub, identity.email, fullName);
+      } catch (error) {
+        if (
+          error instanceof Prisma.PrismaClientKnownRequestError &&
+          error.code === "P2002"
+        ) {
+          user = await findUserByGoogleSub(identity.sub);
+        } else {
+          throw error;
         }
+      }
     }
 
     if (!user) {
-        return reply.code(409).send({
-            error: {
-                code: "GOOGLE_ACCOUNT_CONFLICT",
-                message: "This email already has an account. Use its existing login.",
-            },
-        });
+      return reply.code(409).send({
+        error: {
+          code: "GOOGLE_ACCOUNT_CONFLICT",
+          message: "This email already has an account. Use its existing login.",
+        },
+      });
     }
 
     if (user.status !== UserStatus.active) {
-        return reply.code(403).send({
-            error: {
-                code: "ACCOUNT_DISABLED",
-                message: "This account cannot log in.",
-            },
-        });
+      return reply.code(403).send({
+        error: {
+          code: "ACCOUNT_DISABLED",
+          message: "This account cannot log in.",
+        },
+      });
     }
 
     const session = await createLoginSession(user.id);
 
     reply.setCookie("refreshToken", session.refreshToken, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV !== "development",
-        sameSite: "lax",
-        path: "/api/v1/auth",
-        expires: session.expiresAt,
+      httpOnly: true,
+      secure: process.env.NODE_ENV !== "development",
+      sameSite: "lax",
+      path: "/api/v1/auth",
+      expires: session.expiresAt,
     });
 
     return reply.code(200).send({
-        accessToken: session.accessToken,
-        user: {
-            id: user.id,
-            fullName: user.fullName,
-            email: user.email,
-            role: user.role,
-        },
+      accessToken: session.accessToken,
+      user: {
+        id: user.id,
+        fullName: user.fullName,
+        email: user.email,
+        role: user.role,
+      },
     });
-});
+  });
 
   // ** /REGISTER. **
 
@@ -479,8 +475,22 @@ export async function authRoutes(app: FastifyInstance) {
         email: true,
         role: true,
         status: true,
+        phone: true,
+        locale: true,
+        avatarPath: true,
+        providerProfile: {
+          select: {
+            id: true,
+            cityId: true,
+            hourlyRate: true,
+            bio: true,
+            isAvailable: true,
+            ratingAvg: true,
+            reviewCount: true,
+          },},
       },
     });
+    
     if (!user) {
       return reply
         .header("WWW-Authenticate", "Bearer")
@@ -500,13 +510,32 @@ export async function authRoutes(app: FastifyInstance) {
         },
       });
     }
+    let providerProfile = null;
+
+    if (user.providerProfile) {
+      const profile = user.providerProfile;
+
+      providerProfile = {
+        id: profile.id,
+        cityId: profile.cityId,
+        hourlyRate: Number(profile.hourlyRate),
+        bio: profile.bio,
+        isAvailable: profile.isAvailable,
+        ratingAvg: Number(profile.ratingAvg),
+        reviewCount: profile.reviewCount,
+      };
+    }
     return reply.code(200).send({
       user: {
         id: user.id,
         fullName: user.fullName,
         email: user.email,
         role: user.role,
+        phone: user.phone,
+        locale: user.locale,
+        avatarUrl: user.avatarPath,
       },
+      providerProfile: providerProfile,
     });
   });
 
@@ -668,8 +697,4 @@ export async function authRoutes(app: FastifyInstance) {
     });
     return reply.code(204).send();
   });
-
-  
 }
-
-
