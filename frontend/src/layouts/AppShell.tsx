@@ -7,6 +7,7 @@ import { Logo } from "../components/ui/Logo";
 import { Skeleton } from "../components/ui/Skeleton";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { LanguageSwitcher } from "./LanguageSwitcher";
+import { MessagesMenu } from "./MessagesMenu";
 import { NotificationBell } from "./NotificationBell";
 import { PageFallback } from "./PageFallback";
 import { ServicesMenu } from "./ServicesMenu";
@@ -130,6 +131,7 @@ export function AppShell() {
             )}
             {user && (
               <div className="flex items-center gap-2">
+                <MessagesMenu />
                 <NotificationBell />
                 <UserMenu user={user} />
               </div>

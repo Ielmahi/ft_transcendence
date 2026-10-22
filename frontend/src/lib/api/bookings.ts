@@ -206,6 +206,16 @@ export function fakeBookingFor(id: string): { booking: StoredBooking; side: Role
   return booking ? { booking, side: sideOf(booking, viewer()) } : null;
 }
 
+/* Fake only, for the conversation list: every booking of this user, with their side. */
+export function fakeBookingsOf(userId: string): { booking: StoredBooking; side: Role }[] {
+  const me = viewer();
+  if (me.userId !== userId) return [];
+  return readStore().flatMap((booking) => {
+    const side = sideOf(booking, me);
+    return side ? [{ booking, side }] : [];
+  });
+}
+
 export function fakeCustomerOf(id: string): Person {
   return customerOf(id);
 }

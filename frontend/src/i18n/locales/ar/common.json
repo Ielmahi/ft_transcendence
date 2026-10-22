@@ -611,6 +611,29 @@
     "loadOlder": "عرض الرسائل السابقة",
     "loadingOlder": "جارٍ التحميل…"
   },
+  "inbox": {
+    "title": "الرسائل",
+    "buttonUnread_zero": "الرسائل، لا محادثات غير مقروءة",
+    "buttonUnread_one": "الرسائل، محادثة واحدة غير مقروءة",
+    "buttonUnread_two": "الرسائل، محادثتان غير مقروءتين",
+    "buttonUnread_few": "الرسائل، {{count}} محادثات غير مقروءة",
+    "buttonUnread_many": "الرسائل، {{count}} محادثة غير مقروءة",
+    "buttonUnread_other": "الرسائل، {{count}} محادثة غير مقروءة",
+    "unread_zero": "لا رسائل غير مقروءة",
+    "unread_one": "رسالة واحدة غير مقروءة",
+    "unread_two": "رسالتان غير مقروءتين",
+    "unread_few": "{{count}} رسائل غير مقروءة",
+    "unread_many": "{{count}} رسالة غير مقروءة",
+    "unread_other": "{{count}} رسالة غير مقروءة",
+    "fromYou": "أنت: {{text}}",
+    "noMessage": "تم قبول الحجز: قل مرحباً!",
+    "error": "تعذّر تحميل محادثاتك.",
+    "empty": {
+      "title": "لا توجد محادثات بعد",
+      "text": "تُفتح المراسلة بمجرد قبول الحجز."
+    },
+    "seeBookings": "عرض حجوزاتي"
+  },
   "review": {
     "title": "كيف كان التنظيف مع {{name}}؟",
     "jobOn": "تنظيف يوم {{date}}",

@@ -579,6 +579,21 @@
     "loadOlder": "Load earlier messages",
     "loadingOlder": "Loading…"
   },
+  "inbox": {
+    "title": "Messages",
+    "buttonUnread_one": "Messages, {{count}} unread conversation",
+    "buttonUnread_other": "Messages, {{count}} unread conversations",
+    "unread_one": "{{count}} unread message",
+    "unread_other": "{{count}} unread messages",
+    "fromYou": "You: {{text}}",
+    "noMessage": "Booking accepted: say hello!",
+    "error": "Couldn't load your conversations.",
+    "empty": {
+      "title": "No conversations yet",
+      "text": "Chat opens as soon as a booking is accepted."
+    },
+    "seeBookings": "See my bookings"
+  },
   "review": {
     "title": "How was the cleaning with {{name}}?",
     "jobOn": "Cleaning on {{date}}",
