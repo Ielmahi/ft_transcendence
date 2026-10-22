@@ -1,24 +1,112 @@
+*This project has been created as part of the 42 curriculum by ielmahi, imiqor, oukadir, otouayri, TODO-chaka-login.*
+
+<!-- TODO(team): check every login above against your 42 intra login. -->
+
 # M3allem.ma
 
-Book a home cleaner (ménage) near you — search, booking, chat, reviews.
+Book a trusted home cleaner (ménage) in Morocco: search, booking, chat, reviews.
 
-We start with **one service: ménage**. Other trades (plombier, beauté…) come
-only if the core is finished before the deadline.
+## Description
 
-## Run it
+**M3allem.ma** connects people who need their home cleaned with independent
+cleaners in their city. "M3allem" is the Moroccan word for a skilled
+professional you trust.
 
-Run everything from the repo root — `docker-compose.yml` lives there, and
+We start with **one service: ménage** (regular or deep cleaning). Other trades
+(plumbing, beauty…) come only if the core is finished before the deadline.
+
+The core loop:
+
+1. Sign up / log in as a customer or as a cleaner
+2. A cleaner fills in a profile: city, hourly rate, bio, availability
+3. A customer searches cleaners by city, price and rating, then books a date
+   and a number of hours
+4. The cleaner accepts or declines; both sides see it live
+5. Customer and cleaner chat on the booking, without sharing phone numbers
+6. After the job, the customer leaves a review
+
+### Key features
+
+- Search with filters (city, max hourly rate, minimum rating, available now),
+  sorting and pagination
+- Booking flow with live status updates (requested → accepted → completed)
+- Real-time chat per booking, with unread counts and a conversation list in
+  the header
+- Real-time notifications (bell) for bookings, reviews and friends
+- Friends, public profiles and online status
+- Accounts with avatar upload, profile editing and Google sign-in
+- Three languages (French, Arabic, English) with full right-to-left layout
+  in Arabic
+- A custom design system, responsive from phone to desktop
+
+## Instructions
+
+### Prerequisites
+
+| Tool | Version | Why |
+|---|---|---|
+| Docker + Docker Compose v2 | recent | runs the whole stack |
+| Node.js | **>= 22.6** | only for local development (type stripping runs `.ts` directly; Node 20 fails with `bad option: --experimental-strip-types`) |
+| make | any | optional shortcuts |
+
+**Linux**: the engine only, no desktop application:
+
+```bash
+sudo apt install docker.io docker-compose-v2      # or the distribution equivalent
+sudo usermod -aG docker $USER                     # then log out and back in
+systemctl --user start docker                     # rootless, or: sudo systemctl start docker
+```
+
+**macOS**: Docker Desktop, because macOS cannot run containers natively:
+
+```bash
+brew install --cask docker
+```
+
+Open it once and let it finish starting.
+
+### Configuration (.env)
+
+Run everything from the repo root: `docker-compose.yml` lives there, and
 Compose reads `.env` from the directory you run it in.
 
 ```bash
-cp .env.example .env      # then put real JWT secrets in it (see below)
-docker compose up -d --build        # or: make / npm run up
+cp .env.example .env
 ```
 
-Open https://localhost. The browser warns about the self-signed certificate
-on first visit — that's expected, click through.
+Then fill in `.env`:
 
-The stack is three containers:
+| Variable | What to put |
+|---|---|
+| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | two different random values, at least 32 bytes: `openssl rand -hex 32`. Left at `change_me`, login fails with a 500. |
+| `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | database credentials |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Google OAuth app (optional: only for "Sign in with Google") |
+| `RESEND_API_KEY`, `MAIL_FROM` | e-mail sending (optional) |
+
+<!-- TODO(Chaka): describe how secrets are loaded from Vault once it holds them. -->
+
+### Run
+
+```bash
+make            # or: docker compose up -d --build
+```
+
+Open **https://localhost**. The browser warns about the self-signed
+certificate on first visit: that's expected, click through.
+
+<!-- TODO(Chaka): the seed (cities + demo cleaner) must run automatically on
+     first start, or document the command here. Without it the city list is
+     empty. -->
+
+| Command | What it does |
+|---|---|
+| `make down` / `docker compose down` | stops the stack |
+| `make logs` / `docker compose logs -f` | follows the output |
+| `docker compose down -v` | also wipes the database |
+| `make studio` | opens Prisma Studio on the running database |
+| `make psql` | lists the tables, then opens `psql` |
+
+The stack:
 
 | Service | What it does |
 |---|---|
@@ -26,15 +114,26 @@ The stack is three containers:
 | `backend` | Applies pending migrations, then starts the API on port 3000. |
 | `nginx` | Serves the built frontend, proxies `/api`, `/ws` and `/health` to the backend, redirects HTTP to HTTPS. |
 
-The JWT secrets must be at least 32 bytes and not `change_me`, or login fails
-with a 500. Generate them with:
+<!-- TODO(Chaka): add the WAF and Vault services. -->
+
+### Local development
 
 ```bash
-openssl rand -hex 32
+npm install
+npm run db                # postgres only
+npm run dev               # backend + frontend natively, fast reload
 ```
 
-`docker compose down` stops it, `docker compose logs -f` follows the output.
-`docker compose down -v` also wipes the database.
+The frontend dev server runs on http://localhost:5173 and proxies `/api`,
+`/ws` and `/uploads` to the backend.
+
+The frontend can also run **with no backend at all**: copy
+`frontend/.env.example` to `frontend/.env.local` and set
+`VITE_USE_FAKE_API=true`. Every screen then runs on in-browser fake data with
+two demo accounts. This is how the frontend was built before the API existed.
+
+Run the full stack with `npm run up` before every push: that's what gets
+evaluated.
 
 ### Calling the API
 
@@ -44,143 +143,334 @@ openssl rand -hex 32
 | Postman / curl | `http://localhost:3000/api/v1/...` (or `https://localhost`, with SSL verification off) |
 | psql / GUI client | `localhost:5432` |
 
-Ports 3000 and 5432 are bound to `127.0.0.1` only — reachable from your
+Ports 3000 and 5432 are bound to `127.0.0.1` only: reachable from your
 machine, not from the network.
 
-Day to day you probably want:
+## Team Information
 
-```bash
-npm run db                # postgres only
-npm run dev               # backend + frontend natively, fast reload
+<!-- TODO(team): confirm the roles (PO, PM, Tech Lead, Developers). -->
+
+| Member | GitHub | Role(s) | Responsibilities |
+|---|---|---|---|
+| Ilias (ielmahi) | `@Ielmahi` | Frontend lead, TODO | The whole frontend: design system, every screen, i18n and RTL, wiring the frontend to the API and WebSockets |
+| Iman (imiqor) | `@iman-iqor` | TODO | Database schema, authentication (JWT, Google OAuth), users, cleaner profiles, friends |
+| Oumaima (oukadir) | `@Ouuuumyy` | TODO | Bookings, reviews, search and cities |
+| Boxee (otouayri) | `@ossamatouayri` | TODO | Chat, WebSockets, presence, notifications |
+| Chaka (TODO) | `@ismailchaka1` | TODO | Docker, nginx, CI, WAF, Vault, health checks and backups |
+
+## Project Management
+
+<!-- TODO(team): fill in meetings and channels. -->
+
+- **Work split**: by feature. Each person owns one area (table above) and the
+  backend has one folder per feature, so people rarely edit the same file.
+  Ownership is by convention: anyone can open a PR anywhere; the owner is the
+  person to ask.
+- **Contracts first**: before a feature is built, its API contract (paths,
+  fields, error codes) is agreed and written in the module's README, so the
+  frontend and the backend can be built in parallel.
+- **Git workflow**: small branches merged within a few days through pull
+  requests on GitHub, one approval, CI green. `main` always runs. See
+  `CONTRIBUTING.md`.
+- **Tools**: GitHub (repository, pull requests, code review, Actions CI),
+  TODO.
+- **Communication**: TODO (Discord / WhatsApp…), meetings TODO.
+
+## Technical Stack
+
+| Layer | Choice | Why |
+|---|---|---|
+| Frontend | React 19 · Vite 6 · TypeScript (strict) | The most widely used component library, with a large ecosystem; Vite gives instant reloads; strict TypeScript catches contract mismatches with the API at compile time |
+| Routing | React Router | Lazy-loaded routes: each page is downloaded only when visited |
+| Styling | Tailwind CSS v4 with `@theme` design tokens | One place for colors, radii and fonts; logical properties (`ms-`, `me-`, `start-`, `end-`) make the RTL layout mirror itself |
+| Animation | Motion | Small entrance animations; respects "reduce motion" |
+| i18n | i18next · react-i18next | Plurals for French, English and Arabic (6 forms), interpolation, language detection |
+| Backend | Fastify · TypeScript | TODO(backend team) |
+| Validation | Zod | TODO(backend team) |
+| Database | PostgreSQL | TODO(Iman): why PostgreSQL |
+| ORM | Prisma | TODO(Iman) |
+| Real-time | @fastify/websocket | TODO(Boxee) |
+| Authentication | JWT (short access token + rotating refresh token) · argon2 · Google OAuth 2.0 | TODO(Iman) |
+| Testing | Vitest | |
+| Infrastructure | Docker Compose · nginx · TLS · TODO WAF · TODO Vault | TODO(Chaka) |
+| Email | Resend | |
+
+## Database Schema
+
+`backend/prisma/schema.prisma` is the source of truth. PostgreSQL, every id is
+a UUID, every date a `timestamptz`.
+
+```
+users ─┬─< refresh_tokens
+       ├─< friendships (requester_id, addressee_id) >─ users
+       ├── provider_profiles >── cities
+       ├─< bookings (customer_id) >── provider_profiles, cities
+       │      ├─< messages (booking_id, sender_id → users)
+       │      └── reviews (one per booking) >── provider_profiles
+       └─< notifications
 ```
 
-Run the full stack with `npm run up` before every push — that's what gets
-evaluated.
+| Table | Key fields | Relations |
+|---|---|---|
+| `users` | `email` (citext, unique), `password_hash` (null for Google-only accounts), `google_sub`, `full_name`, `phone`, `avatar_path`, `role` (customer · provider · admin), `locale` (fr · ar · en), `status` (active · banned) | has one `provider_profiles` row when the user is a cleaner |
+| `refresh_tokens` | `token_hash` (unique), `expires_at`, `revoked_at` | belongs to a user |
+| `friendships` | `requester_id`, `addressee_id`, `status` (pending · accepted), `accepted_at` | two users; unique per pair |
+| `cities` | `slug`, `name_fr`, `name_ar`, `name_en` | cleaners and bookings |
+| `provider_profiles` | `hourly_rate` (decimal), `bio`, `is_available`, `rating_avg`, `review_count` | one user, one city |
+| `bookings` | `address`, `scheduled_at`, `hours`, `price` (decimal), `notes`, `status` (requested · accepted · declined · completed · cancelled) | a customer, a cleaner, a city |
+| `messages` | `body`, `read_at` | a booking and its sender |
+| `reviews` | `rating` (1–5), `comment` | one per booking; the customer and the cleaner |
+| `notifications` | `type`, `payload` (jsonb), `read_at` | belongs to a user |
 
-## Requirements
-
-Docker, and **Node >= 22.6** — type stripping runs `.ts` directly with no build step.
-Node 20 fails with `bad option: --experimental-strip-types`.
-
-**Linux** — the engine only, no desktop application:
-
-```bash
-sudo apt install docker.io docker-compose-v2      # or the distribution equivalent
-sudo usermod -aG docker $USER                     # then log out and back in
-systemctl --user start docker                     # rootless, or: sudo systemctl start docker
-```
-
-**macOS** — Docker Desktop, because macOS cannot run containers natively:
-
-```bash
-brew install --cask docker
-```
-
-Open it once and let it finish starting.
-
-## Stack
-
-| Layer | Choice |
-|---|---|
-| Frontend | React · Vite · TypeScript |
-| Styling | Tailwind CSS with design tokens |
-| Backend | Fastify · TypeScript |
-| Database | PostgreSQL |
-| ORM | Prisma |
-| Real-time | @fastify/websocket |
-| Validation | Zod |
-| i18n | react-i18next — AR / FR / EN |
-| Authentication | JWT · argon2 |
-| Testing | Vitest |
-| Infrastructure | Docker Compose · nginx · TLS |
-| Email | Resend |
-
-Every choice is recorded on the Stack page of the specification, with its owner
-and the module it earns. Changing one is a team decision.
-
-## Database
-
-`backend/prisma/schema.prisma` is the source of truth. After changing it:
+After changing the schema:
 
 ```bash
 npm run migrate:dev -- --name what_changed   # creates and applies a migration
 npm run prisma:generate                      # regenerates the typed client
-npm run studio                               # browse the data
 ```
 
-The backend applies pending migrations before it starts; a failure
-stops it rather than leaving a half-migrated schema. Never edit a
-migration that has already run — add a new one.
+The backend applies pending migrations before it starts; a failure stops it
+rather than leaving a half-migrated schema. Never edit a migration that has
+already run: add a new one.
 
-Prisma commands run from the repository root, where npm workspaces hoist the
-client package.
+## Features List
 
-## Backups
+| Feature | What it does | Who |
+|---|---|---|
+| Landing page | Hero with city search, services (regular / deep cleaning), how it works, why M3allem, become a cleaner, FAQ | Ilias |
+| Sign up / log in | Customer or cleaner accounts, field-by-field errors translated from the API's error codes, session kept with a refresh token | Ilias (UI), Iman (API) |
+| Google sign-in | OAuth 2.0 with Google | Iman (API), TODO frontend button |
+| Settings | Edit name, phone (Moroccan format), language; upload an avatar (JPG/PNG/WebP, 5 MB) with a default avatar made of initials | Ilias (UI), Iman (API) |
+| Cleaner onboarding | A cleaner sets city, hourly rate, bio and availability | Ilias (UI), Iman (API) |
+| Search | Filter by city, max hourly rate, minimum rating, available now; sort; paginate; filters kept in the URL | Ilias (UI), Oumaima (API) |
+| Cleaner profile | Public page with rating, reviews (paginated) and a booking panel | Ilias (UI), Oumaima (API) |
+| Booking | Pick a day, start time and number of hours, see the price, send the request; the cleaner accepts or declines; either side cancels; the cleaner marks it done | Ilias (UI), Oumaima (API) |
+| Dashboard | A customer's or cleaner's bookings, by status, with stats | Ilias (UI), Oumaima (API) |
+| Reviews | After a completed job, the customer rates 1–5 stars with a comment | Ilias (UI), Oumaima (API) |
+| Chat | Per-booking chat, live, with history, unread counts and reconnection | Ilias (UI), Boxee (API + WebSocket) |
+| Conversations menu | 💬 in the header: every booking chat with its last message and unread count, live | Ilias (UI), Boxee (API) |
+| Notifications | 🔔 in the header and a full page: live, unread count, mark one / all as read | Ilias (UI), Boxee (API + WebSocket) |
+| Friends | Send, accept, decline, cancel requests; remove a friend; online status | Ilias (UI), Iman (API), Boxee (presence) |
+| Public profiles | Any user's page: name, avatar, member since, online status, friend button | Ilias (UI), Iman (API) |
+| Languages | French, Arabic, English, switchable anywhere; Arabic mirrors the whole layout | Ilias |
+| Legal pages | Privacy policy and terms of service, in the three languages | Ilias |
+| Design system | 20 reusable components, colors, type and icons; living showcase at `/ui` | Ilias |
+| TODO | backend, DevOps and security features | TODO |
 
-```bash
-docker compose exec -T postgres pg_dump -U m3allem m3allem | gzip > backup.sql.gz
-gunzip -c backup.sql.gz | docker compose exec -T postgres psql -U m3allem -d m3allem
-```
+## Modules
 
-## Layout
+| Module | Type | Points | Who |
+|---|---|---|---|
+| Use a frontend framework (React) | Minor | 1 | Ilias |
+| Use a backend framework (Fastify) | Minor | 1 | TODO |
+| Use an ORM for the database (Prisma) | Minor | 1 | Iman |
+| Custom-made design system | Minor | 1 | Ilias |
+| Support for multiple languages | Minor | 1 | Ilias |
+| Right-to-left (RTL) language support | Minor | 1 | Ilias |
+| Real-time features using WebSockets | Major | 2 | Boxee, Ilias |
+| Standard user management and authentication | Major | 2 | Iman, Ilias |
+| Advanced search (filters, sorting, pagination) | Minor | 1 | Oumaima, Ilias |
+| Complete notification system | Minor | 1 | Boxee, Ilias |
+| Health check, status page, automated backups | Minor | 1 | Chaka |
+| WAF/ModSecurity + HashiCorp Vault | Major | 2 | Chaka |
+| **Total** | | **15** | |
+
+<!-- TODO(team): add bonus modules once they are done (OAuth 2.0, additional
+     browsers, user interaction…). -->
+
+### How the frontend modules were implemented
+
+**Frontend framework (React).** React 19 + Vite + strict TypeScript. One file
+per route in `pages/`, lazy-loaded (`router.tsx`) so the first page loads only
+what it needs; libraries are split into cached chunks (React, router, i18n,
+animation). Every API call goes through one client (`lib/api/client.ts`) that
+adds the access token, renews it once when it expires (a single shared refresh,
+even if ten requests fail at the same time), replays the request, and turns
+every error into an `ApiError` with a code the screens translate.
+
+**Custom-made design system.** Tokens on `:root` through Tailwind's `@theme`
+(`styles/`): a green brand palette, ink / muted / line neutrals, status colors,
+radii and fonts. 20 reusable components in `components/ui/` (Button, Input,
+PasswordInput, Textarea, Select, Modal, Tabs, Toast, Avatar, Rating,
+StarPicker, StatusPill, Pagination, Skeleton, EmptyState, Icon, Logo,
+Container, Reveal, RotatingWord) and an icon set drawn as SVG paths. All of
+them are shown at **`/ui`**.
+
+**Multiple languages.** i18next with one file per language
+(`i18n/locales/{fr,ar,en}`); no text is written in the components. Plurals use
+each language's rules (Arabic has six forms). The language switcher is in the
+header; the choice is saved to the account, so it follows the user to another
+device. Dates, prices and relative times are formatted with `Intl` for the
+current language. Errors come from the API as codes and are translated on
+screen.
+
+**Right-to-left.** Switching to Arabic sets `dir="rtl"` on `<html>` and the
+whole layout mirrors: the components use logical CSS (`ms-`, `pe-`, `start-`,
+`end-`) instead of left/right, so nothing is written twice. Icons that point
+somewhere (arrows) are flipped; numbers and phone numbers stay left-to-right.
+Arabic uses its own font.
+
+**Real-time (frontend side).** One WebSocket helper (`lib/ws/socket.ts`) used
+by the chat and the notifications: the token travels in the WebSocket
+protocol list, never in the URL (URLs end up in logs); when the server closes
+for an expired token (code 1008) the client renews it and reconnects; other
+drops reconnect with a growing wait (1 s, 2 s, 4 s… up to 30 s); after a
+reconnection the screen reloads what it may have missed.
+
+**User management (frontend side).** Sign-up and login forms, protected
+routes, settings with avatar upload, public profiles, friends page with
+online status.
+
+**Advanced search (frontend side).** Filters, sort and page live in the URL,
+so a search can be shared and the back button works.
+
+**Notification system (frontend side).** One provider shares the unread count
+between the bell and the notifications page, so reading one updates the other.
+The count always comes from the server, never from adding up what one tab saw.
+
+<!-- TODO(team): how each backend / DevOps module was implemented. -->
+
+## Individual Contributions
+
+### Ilias (ielmahi): frontend
+
+- **Design system and branding**: the logo (SVG), color palette, typography,
+  icons and the 20 `ui/` components.
+- **Every screen**: landing, search, cleaner profile, booking, dashboard,
+  booking detail with chat, reviews, onboarding, settings, friends, public
+  profiles, notifications, contact, legal pages, 404.
+- **Header**: transparent over the hero, a services menu, a language menu, the
+  🔔 notifications bell and the 💬 conversations menu, a mobile menu.
+- **i18n and RTL**: the three languages and the Arabic mirrored layout.
+- **API and real-time integration**: the API client with token renewal, every
+  screen wired to the real endpoints, WebSocket reconnection.
+- **Responsive and accessible**: phone to desktop; keyboard navigation,
+  visible focus, labels and screen-reader text for icons and color-only
+  information.
+
+**Challenges.**
+
+- *Building before the API existed.* The frontend started weeks before the
+  backend. Each API file has a fake that follows the agreed contract (same
+  paths, fields and error codes) behind one switch, `VITE_USE_FAKE_API`. When
+  an endpoint was ready, only the real function was added; the screens did not
+  change.
+- *Differences between the contract and the real API* (field names, error
+  formats, missing fields). Each was mapped in the API layer, so screens see
+  one shape, and reported to the owner to fix on the backend.
+- *Token expiry with many requests at once.* Several requests failing
+  together used to start several refreshes, and the refresh token is single
+  use. Fixed with one shared refresh that every failed request waits for.
+- *Arabic layout.* Using logical CSS properties everywhere from the start made
+  RTL a direction switch instead of a second stylesheet.
+- *Phones.* Long names and wide grids overflowed on small screens; fixed with
+  `minmax(0, 1fr)` grids, full-width dropdowns and a booking bar pinned to the
+  bottom on the cleaner profile.
+
+### Iman (imiqor)
+
+TODO
+
+### Oumaima (oukadir)
+
+TODO
+
+### Boxee (otouayri)
+
+TODO
+
+### Chaka (TODO)
+
+TODO
+
+## Resources
+
+**Frontend**
+
+- [React documentation](https://react.dev/)
+- [Vite guide](https://vite.dev/guide/)
+- [TypeScript handbook](https://www.typescriptlang.org/docs/handbook/)
+- [Tailwind CSS v4: theme variables](https://tailwindcss.com/docs/theme)
+- [React Router](https://reactrouter.com/)
+- [i18next](https://www.i18next.com/) and [react-i18next](https://react.i18next.com/)
+- [MDN: CSS logical properties](https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_logical_properties_and_values)
+- [W3C: structural markup and right-to-left text](https://www.w3.org/International/questions/qa-html-dir)
+- [MDN: WebSocket API](https://developer.mozilla.org/en-US/docs/Web/API/WebSocket)
+- [WAI-ARIA Authoring Practices](https://www.w3.org/WAI/ARIA/apg/) (disclosure, accordion, tabs, dialog)
+- [WCAG 2.1](https://www.w3.org/TR/WCAG21/)
+- [CLDR plural rules](https://cldr.unicode.org/index/cldr-spec/plural-rules)
+
+**Backend and infrastructure**
+
+- [Fastify](https://fastify.dev/docs/latest/)
+- [Prisma](https://www.prisma.io/docs)
+- [PostgreSQL](https://www.postgresql.org/docs/)
+- [Zod](https://zod.dev/)
+- [RFC 6455: The WebSocket Protocol](https://datatracker.ietf.org/doc/html/rfc6455)
+- [OWASP JSON Web Token cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html)
+- [Docker Compose](https://docs.docker.com/compose/)
+- [nginx](https://nginx.org/en/docs/)
+- TODO(team): add yours
+
+### How AI was used
+
+**Frontend (Ilias).** Claude Code (Anthropic) was used as a coding assistant
+for:
+
+- writing and refactoring React components and pages from the designs and
+  the API contracts;
+- the API layer, the fakes and the WebSocket client;
+- the translations (French, Arabic, English), checked by the team;
+- reviewing code for bugs, accessibility and responsive issues, and testing
+  pages in the browser.
+
+Every change was read, run and tested before being merged; design decisions
+(what to build, how it should look and behave) were made by us.
+
+**Images.** The photos on the landing page (`frontend/public/images/`) are
+AI-generated: TODO name the tool. No real person is shown.
+
+**Rest of the team.** TODO(each member): which AI tools, for which tasks and
+which parts.
+
+## Rules
+
+1. `main` always runs. If you break it, fixing it comes before your feature.
+2. Small branches, merged within a few days. One approval, CI green.
+3. Enums (`BookingStatus`, `Role`…) come from the Prisma client: no separate copy to maintain.
+4. Need a new table or field? Change `schema.prisma`, run `npm run migrate:dev`, say it in the PR.
+
+## Project layout
 
 ```
 backend/
-  prisma/                schema.prisma + migrations
+  prisma/                schema.prisma + migrations + seed
   src/
-    modules/<feature>/   one folder per feature
+    modules/<feature>/   one folder per feature, each with its README (the API contract)
     lib/                 auth · ws · mail · http helpers
 frontend/
   src/
     pages/               one file per route
-    layouts/             page shells
+    layouts/             header, footer, menus
     components/
       ui/                the design system
-      provider/ booking/ chat/ admin/
+      landing/ provider/ booking/ chat/ friends/ notifications/ auth/
     lib/
-      api/               fetch helpers and the types the frontend uses
-      ws/                socket client
+      api/               the API client, one file per backend module
+      ws/                WebSocket client
       hooks/             shared behaviour
+      notifications/     unread count and live feed
     i18n/locales/        fr · ar · en
     styles/              tokens and globals
 infra/
   nginx/                 Dockerfile (builds the frontend) + nginx config
 ```
 
-One folder per backend feature, so people rarely edit the same file. Frontend components are grouped by the domain
-they serve, with `ui/` reserved for the design system.
+## Known limitations
 
-## Scope
+<!-- TODO(team): update before the evaluation. -->
 
-The core loop, in order:
-
-1. Sign up / log in (customer or cleaner)
-2. A cleaner fills in a profile: city, hourly rate, bio
-3. A customer searches cleaners by city and books a date + number of hours
-4. The cleaner accepts or declines — both sides see it live
-5. Chat on the booking
-6. After the job, the customer leaves a review
-
-Anything else waits until this works end to end.
-
-## Rules
-
-1. `main` always runs. If you break it, fixing it comes before your feature.
-2. Small branches, merged within a few days. One approval, CI green.
-3. Enums (`BookingStatus`, `Role`…) come from the Prisma client — no separate copy to maintain.
-4. Need a new table or field? Change `schema.prisma`, run `npm run migrate:dev`, say it in the PR.
-
-See `CONTRIBUTING.md`.
-
-## Who owns what
-
-| Area | Owner | GitHub |
-|---|---|---|
-| Full frontend: design system, every screen, i18n, integration | Ilias | `@Ielmahi` |
-| Database schema, auth, users, providers | Iman | `@iman-iqor` |
-| Bookings, reviews, search | Oumaima | `@Ouuuumyy` |
-| Chat, realtime, notifications | Boxee | `@ossamatouayri` |
-| Docker, nginx, CI, demo | Chaka | `@ismailchaka1` |
-
-Ownership is by convention: anyone can open a PR anywhere, the owner is just
-the person to ask.
+- One service only (ménage).
+- Payment happens directly between customer and cleaner, outside the site.
+- Chat and notification delivery is live on one backend instance; several
+  instances would need a shared message bus.
