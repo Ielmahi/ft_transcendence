@@ -283,9 +283,9 @@ already run: add a new one.
 |---|---|---|---|
 | Remote authentication with OAuth 2.0 (Google) | Minor | 1 | Iman, Ilias |
 | Support for additional browsers (Firefox, Safari) | Minor | 1 | Ilias |
+| Allow users to interact with other users (chat, public profiles, friends) | Major | 2 | Boxee, Iman, Ilias |
 
-<!-- TODO(team): add the other bonus modules once they are done (user
-     interaction…). -->
+With these, the total is 19 points: 14 mandatory + 5 bonus (the maximum).
 
 ### How the frontend modules were implemented
 
