@@ -94,6 +94,8 @@ make            # or: docker compose up -d --build
 Open **https://localhost**. The browser warns about the self-signed
 certificate on first visit: that's expected, click through.
 
+Tested on Chrome 155, Firefox (latest, October 2026) and Safari 27 (macOS).
+
 <!-- TODO(Chaka): the seed (cities + demo cleaner) must run automatically on
      first start, or document the command here. Without it the city list is
      empty. -->
@@ -280,9 +282,10 @@ already run: add a new one.
 | Module | Type | Points | Who |
 |---|---|---|---|
 | Remote authentication with OAuth 2.0 (Google) | Minor | 1 | Iman, Ilias |
+| Support for additional browsers (Firefox, Safari) | Minor | 1 | Ilias |
 
-<!-- TODO(team): add the other bonus modules once they are done (additional
-     browsers, user interaction…). -->
+<!-- TODO(team): add the other bonus modules once they are done (user
+     interaction…). -->
 
 ### How the frontend modules were implemented
 
@@ -339,6 +342,15 @@ new Google account as a customer.
 
 **Advanced search (frontend side).** Filters, sort and page live in the URL,
 so a search can be shared and the back button works.
+
+**Additional browsers.** Every feature was tested on Firefox (latest, October 2026) and
+Safari 27 as well as Chrome 155, on desktop and in each browser's responsive
+mode: sign-up, login (Google included), search, profiles, booking, settings
+and avatar upload, Arabic RTL, live chat and notifications. Nothing in the
+code is browser-specific: only standard web features, built by Vite for
+current browsers. The day and time pickers are our own components, not the
+browser's, so they look the same everywhere. Known difference: scrollbars
+keep each browser's native look.
 
 **Notification system (frontend side).** One provider shares the unread count
 between the bell and the notifications page, so reading one updates the other.
