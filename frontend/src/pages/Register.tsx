@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router";
 import { AuthLayout } from "../components/auth/AuthLayout";
+import { GoogleButton } from "../components/auth/GoogleButton";
 import { Button } from "../components/ui/Button";
 import { Icon, type IconName } from "../components/ui/Icon";
 import { Input } from "../components/ui/Input";
@@ -161,6 +162,9 @@ export function Register() {
             ))}
           </div>
         </fieldset>
+
+        {/* Google creates client accounts only: a cleaner signs up with the form. */}
+        {role === "customer" && <GoogleButton next={next} className="" />}
 
         <Input
           label={t("auth.register.fullName")}

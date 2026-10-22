@@ -96,6 +96,10 @@
       "hasAccount": "Déjà un compte ?",
       "login": "Se connecter",
       "welcome": "Bienvenue sur M3allem.ma, {{name}} !"
+    },
+    "google": {
+      "continue": "Continuer avec Google",
+      "or": "ou"
     }
   },
   "footer": {
@@ -751,7 +755,11 @@
     "FILE_TOO_LARGE": "L'image dépasse {{max}} Mo.",
     "UNKNOWN_FIELD": "Ce champ ne se modifie pas ici.",
     "RATE_OUT_OF_RANGE": "Entre {{min}} et {{max}} MAD.",
-    "RATING_REQUIRED": "Choisissez de 1 à 5 étoiles."
+    "RATING_REQUIRED": "Choisissez de 1 à 5 étoiles.",
+    "GOOGLE_LOGIN_FAILED": "La connexion avec Google n'a pas abouti. Réessayez.",
+    "INVALID_GOOGLE_STATE": "La connexion avec Google a expiré. Recommencez.",
+    "GOOGLE_ACCOUNT_CONFLICT": "Cet e-mail a déjà un compte. Connectez-vous avec votre mot de passe.",
+    "GOOGLE_UNAVAILABLE": "La connexion avec Google n'est pas disponible pour le moment."
   },
   "contact": {
     "title": "Contactez-nous",
