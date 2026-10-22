@@ -1,4 +1,5 @@
-import { fakeBookingFor, fakeOtherParticipant } from "./bookings";
+import { fakeBookingFor, fakeBookingsOf, fakeOtherParticipant } from "./bookings";
+import { fakePerson } from "./users";
 import { fakeNotify } from "./notificationStore";
 import { fakeUserFromToken } from "./auth";
 import { api } from "./client";
@@ -24,6 +25,15 @@ export type ChatMessage = {
 export type MessagePage = {
   messages: ChatMessage[]; // oldest first, ready to display
   nextCursor: string | null; // pass it back to load older messages; null = the start
+};
+
+/* One line of the conversation list: a booking with its chat. */
+export type Conversation = {
+  bookingId: string;
+  status: string;
+  otherUser: { id: string; fullName: string; avatarUrl: string | null };
+  unreadCount: number; // the other person's messages not read yet
+  lastMessage: ChatMessage | null;
 };
 
 export const MESSAGE_MAX = 2000;
@@ -144,7 +154,42 @@ async function fakeSendMessage(bookingId: string, text: string): Promise<{ messa
   return { message };
 }
 
+/* GET /api/v1/chat/conversations — 200 { conversations }
+   Accepted bookings, and older ones that have messages; newest activity first. */
+async function fakeGetConversations(): Promise<{ conversations: Conversation[] }> {
+  await wait(300);
+  const user = fakeUserFromToken(getAccessToken());
+  if (!user) throw new ApiError(401, "UNAUTHORIZED");
+  const messages = readAll();
+  const conversations = fakeBookingsOf(user.id).flatMap(({ booking, side }): Conversation[] => {
+    const mine = messages.filter((m) => m.bookingId === booking.id);
+    if (booking.status !== "accepted" && mine.length === 0) return [];
+    const otherId = fakeOtherParticipant(booking, side);
+    const other = otherId ? fakePerson(otherId) : null;
+    return [
+      {
+        bookingId: booking.id,
+        status: booking.status,
+        otherUser: { id: otherId ?? "", fullName: other?.fullName ?? "—", avatarUrl: other?.avatarUrl ?? null },
+        unreadCount: 0,
+        lastMessage: mine.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))[0] ?? null,
+      },
+    ];
+  });
+  conversations.sort(
+    (a, b) => Date.parse(b.lastMessage?.createdAt ?? "0") - Date.parse(a.lastMessage?.createdAt ?? "0"),
+  );
+  return { conversations };
+}
+
 /* ---------------- the real endpoints ---------------- */
+
+/* GET /api/v1/chat/conversations — 200 { conversations }, newest activity
+   first. Reading the list marks nothing as read. */
+export async function getConversations(): Promise<{ conversations: Conversation[] }> {
+  if (USE_FAKE_API) return fakeGetConversations();
+  return api.get<{ conversations: Conversation[] }>("/chat/conversations");
+}
 
 /* GET /api/v1/chat/bookings/:bookingId/messages?limit=&cursor=
    200 { messages (oldest first), nextCursor } · 403 CHAT_ACCESS_DENIED */

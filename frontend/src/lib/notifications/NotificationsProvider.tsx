@@ -20,6 +20,9 @@ export type NotificationChange =
   | { type: "deleted"; id: string };
 
 type Listener = (change: NotificationChange) => void;
+/* bookingId: a message was sent or read there. null: back online after a
+   drop, anything may have changed. */
+type ChatListener = (bookingId: string | null) => void;
 
 type NotificationsContextValue = {
   unread: number;
@@ -28,6 +31,8 @@ type NotificationsContextValue = {
   subscribe: (listener: Listener) => () => void;
   markRead: (notification: AppNotification) => Promise<void>;
   markAllRead: () => Promise<void>;
+  /* For the conversation list: the same socket also says when a chat moved. */
+  subscribeChat: (listener: ChatListener) => () => void;
 };
 
 const NotificationsContext = createContext<NotificationsContextValue | null>(null);
@@ -43,6 +48,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const userId = user?.id ?? null;
   const [unread, setUnread] = useState(0);
   const listeners = useRef(new Set<Listener>());
+  const chatListeners = useRef(new Set<ChatListener>());
 
   const refresh = useCallback(async () => {
     try {
@@ -69,8 +75,12 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         void refresh();
         listeners.current.forEach((listener) => listener({ type: "deleted", id }));
       },
-      /* Back online after a drop: the count may have changed meanwhile. */
-      onReconnect: () => void refresh(),
+      onChatUpdated: (bookingId) => chatListeners.current.forEach((listener) => listener(bookingId)),
+      /* Back online after a drop: the counts may have changed meanwhile. */
+      onReconnect: () => {
+        void refresh();
+        chatListeners.current.forEach((listener) => listener(null));
+      },
     });
   }, [userId, refresh]);
 
@@ -78,6 +88,13 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     listeners.current.add(listener);
     return () => {
       listeners.current.delete(listener);
+    };
+  }, []);
+
+  const subscribeChat = useCallback((listener: ChatListener) => {
+    chatListeners.current.add(listener);
+    return () => {
+      chatListeners.current.delete(listener);
     };
   }, []);
 
@@ -100,7 +117,10 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     setUnread(0);
   }, []);
 
-  const value = useMemo(() => ({ unread, subscribe, markRead, markAllRead }), [unread, subscribe, markRead, markAllRead]);
+  const value = useMemo(
+    () => ({ unread, subscribe, markRead, markAllRead, subscribeChat }),
+    [unread, subscribe, markRead, markAllRead, subscribeChat],
+  );
 
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;
 }

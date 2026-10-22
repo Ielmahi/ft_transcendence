@@ -7,8 +7,9 @@ import { openSocket } from "./socket";
    - { type: "notification.created", notification }: a new one, saved;
    - { type: "notification.deleted", notificationId }: a friend request was
      cancelled, its notification is gone;
-   - { type: "chat.updated", bookingId }: a hint for the conversation list,
-     not a notification (the bell ignores it).
+   - { type: "chat.updated", bookingId }: a message was sent or read in one
+     of my bookings; not a notification, only a hint for the conversation
+     list to reload.
 
    While this socket is open the user counts as online (Boxee's presence):
    that's what friends and profiles show.
@@ -19,11 +20,13 @@ import { openSocket } from "./socket";
 export type NotificationEvents = {
   onCreated: (notification: AppNotification) => void;
   onDeleted: (notificationId: string) => void;
+  onChatUpdated: (bookingId: string) => void;
   /* After a reconnection: reload what was missed. */
   onReconnect: () => void;
 };
 
 const CHANNEL = "m3allem.fakeNotifications";
+const CHAT_CHANNEL = "m3allem.fakeChat"; // see ws/chat.ts
 
 type FakeEvent = { type: "notification.created"; notification: AppNotification };
 
@@ -37,6 +40,7 @@ export function connectNotifications(userId: string, events: NotificationEvents)
     onEvent: (event) => {
       if (event.type === "notification.created") events.onCreated(event.notification as AppNotification);
       else if (event.type === "notification.deleted") events.onDeleted(String(event.notificationId));
+      else if (event.type === "chat.updated") events.onChatUpdated(String(event.bookingId));
     },
   });
 }
@@ -49,7 +53,15 @@ function connectFake(userId: string, events: NotificationEvents): () => void {
       events.onCreated(event.data.notification);
     }
   };
-  return () => channel.close();
+  /* Any new message: the list reloads and keeps only this user's bookings. */
+  const chat = new BroadcastChannel(CHAT_CHANNEL);
+  chat.onmessage = (event: MessageEvent<{ type?: string; bookingId?: string }>) => {
+    if (event.data?.type === "chat.message" && event.data.bookingId) events.onChatUpdated(event.data.bookingId);
+  };
+  return () => {
+    channel.close();
+    chat.close();
+  };
 }
 
 /* Fake only: what the server does after saving a notification. */

@@ -579,6 +579,21 @@
     "loadOlder": "Voir les messages précédents",
     "loadingOlder": "Chargement…"
   },
+  "inbox": {
+    "title": "Messages",
+    "buttonUnread_one": "Messages, {{count}} conversation non lue",
+    "buttonUnread_other": "Messages, {{count}} conversations non lues",
+    "unread_one": "{{count}} message non lu",
+    "unread_other": "{{count}} messages non lus",
+    "fromYou": "Vous : {{text}}",
+    "noMessage": "Réservation acceptée : dites bonjour !",
+    "error": "Impossible de charger vos conversations.",
+    "empty": {
+      "title": "Pas encore de conversation",
+      "text": "La messagerie s'ouvre dès qu'une réservation est acceptée."
+    },
+    "seeBookings": "Voir mes réservations"
+  },
   "review": {
     "title": "Comment s'est passé le ménage avec {{name}} ?",
     "jobOn": "Ménage du {{date}}",
