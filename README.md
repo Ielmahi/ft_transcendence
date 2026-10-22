@@ -239,7 +239,7 @@ already run: add a new one.
 |---|---|---|
 | Landing page | Hero with city search, services (regular / deep cleaning), how it works, why M3allem, become a cleaner, FAQ | Ilias |
 | Sign up / log in | Customer or cleaner accounts, field-by-field errors translated from the API's error codes, session kept with a refresh token | Ilias (UI), Iman (API) |
-| Google sign-in | OAuth 2.0 with Google | Iman (API), TODO frontend button |
+| Google sign-in | "Continue with Google" on login and customer sign-up; returns to the page the user was heading to; Google errors shown translated | Ilias (UI), Iman (API) |
 | Settings | Edit name, phone (Moroccan format), language; upload an avatar (JPG/PNG/WebP, 5 MB) with a default avatar made of initials | Ilias (UI), Iman (API) |
 | Cleaner onboarding | A cleaner sets city, hourly rate, bio and availability | Ilias (UI), Iman (API) |
 | Search | Filter by city, max hourly rate, minimum rating, available now; sort; paginate; filters kept in the URL | Ilias (UI), Oumaima (API) |
@@ -275,7 +275,13 @@ already run: add a new one.
 | WAF/ModSecurity + HashiCorp Vault | Major | 2 | Chaka |
 | **Total** | | **15** | |
 
-<!-- TODO(team): add bonus modules once they are done (OAuth 2.0, additional
+**Bonus modules** (counted only on top of a complete mandatory part):
+
+| Module | Type | Points | Who |
+|---|---|---|---|
+| Remote authentication with OAuth 2.0 (Google) | Minor | 1 | Iman, Ilias |
+
+<!-- TODO(team): add the other bonus modules once they are done (additional
      browsers, user interaction…). -->
 
 ### How the frontend modules were implemented
@@ -321,6 +327,16 @@ reconnection the screen reloads what it may have missed.
 routes, settings with avatar upload, public profiles, friends page with
 online status.
 
+**OAuth 2.0 with Google (frontend side).** "Continue with Google" is a plain
+link to `/api/v1/auth/google`, not a fetch: the browser goes to the server,
+then to Google, then back to the server, which sets the refresh cookie and
+redirects to `/login`. The app then finds the session as after any reload, so
+no token ever travels in a URL. The page the user was heading to waits in
+`sessionStorage` during the trip. Errors come back as `/login?error=CODE`; only
+known codes are shown (translated), so a crafted link cannot put text on the
+page. Shown on login and on customer sign-up only: the server creates every
+new Google account as a customer.
+
 **Advanced search (frontend side).** Filters, sort and page live in the URL,
 so a search can be shared and the back button works.
 
@@ -339,6 +355,8 @@ The count always comes from the server, never from adding up what one tab saw.
 - **Every screen**: landing, search, cleaner profile, booking, dashboard,
   booking detail with chat, reviews, onboarding, settings, friends, public
   profiles, notifications, contact, legal pages, 404.
+- **Google sign-in**: the button, the return to the requested page, the
+  translated error messages.
 - **Header**: transparent over the hero, a services menu, a language menu, the
   🔔 notifications bell and the 💬 conversations menu, a mobile menu.
 - **i18n and RTL**: the three languages and the Arabic mirrored layout.
