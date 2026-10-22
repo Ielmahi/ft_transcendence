@@ -51,6 +51,24 @@ const googleCallbackQuerySchema = z.object({
   error: z.string().min(1).optional(),
 });
 
+function getGoogleLoginUrl(errorCode?: string): string {
+    let frontendUrl: string;
+
+    if (process.env.PUBLIC_URL) {
+        frontendUrl = process.env.PUBLIC_URL;
+    } else {
+        frontendUrl = "https://localhost";
+    }
+
+    const loginUrl = new URL("/login", frontendUrl);
+
+    if (errorCode) {
+        loginUrl.searchParams.set("error", errorCode);
+    }
+
+    return loginUrl.toString();
+}
+
 export async function authRoutes(app: FastifyInstance) {
   app.get("/ping", async () => {
     return { message: "Auth routes are working!" };
@@ -96,22 +114,16 @@ export async function authRoutes(app: FastifyInstance) {
     const result = googleCallbackQuerySchema.safeParse(request.query);
 
     if (!result.success) {
-      return reply.code(400).send({
-        error: {
-          code: "INVALID_GOOGLE_CALLBACK",
-          message: "Google callback parameters are invalid.",
-        },
-      });
-    }
+    return reply.redirect(
+        getGoogleLoginUrl("GOOGLE_LOGIN_FAILED")
+    );
+}
 
-    if (result.data.error || !result.data.code) {
-      return reply.code(401).send({
-        error: {
-          code: "GOOGLE_LOGIN_FAILED",
-          message: "Google sign-in was not completed.",
-        },
-      });
-    }
+if (result.data.error || !result.data.code) {
+    return reply.redirect(
+        getGoogleLoginUrl("GOOGLE_LOGIN_FAILED")
+    );
+}
 
     let identity;
 
@@ -121,23 +133,13 @@ export async function authRoutes(app: FastifyInstance) {
         result.data.code,
         result.data.state,
       );
-    } catch {
-      return reply.code(401).send({
-        error: {
-          code: "GOOGLE_LOGIN_FAILED",
-          message: "Google sign-in could not be verified.",
-        },
-      });
-    }
+   } catch {
+    return reply.redirect(getGoogleLoginUrl("GOOGLE_LOGIN_FAILED"));
+}
 
     if (!identity) {
-      return reply.code(401).send({
-        error: {
-          code: "INVALID_GOOGLE_STATE",
-          message: "Start Google sign-in again.",
-        },
-      });
-    }
+    return reply.redirect(getGoogleLoginUrl("INVALID_GOOGLE_STATE"));
+}
 
     let user = await findUserByGoogleSub(identity.sub);
 
@@ -163,22 +165,12 @@ export async function authRoutes(app: FastifyInstance) {
     }
 
     if (!user) {
-      return reply.code(409).send({
-        error: {
-          code: "GOOGLE_ACCOUNT_CONFLICT",
-          message: "This email already has an account. Use its existing login.",
-        },
-      });
-    }
+    return reply.redirect(getGoogleLoginUrl("GOOGLE_ACCOUNT_CONFLICT"));
+}
 
     if (user.status !== UserStatus.active) {
-      return reply.code(403).send({
-        error: {
-          code: "ACCOUNT_DISABLED",
-          message: "This account cannot log in.",
-        },
-      });
-    }
+    return reply.redirect(getGoogleLoginUrl("ACCOUNT_DISABLED"));
+}
 
     const session = await createLoginSession(user.id);
 
@@ -190,15 +182,7 @@ export async function authRoutes(app: FastifyInstance) {
       expires: session.expiresAt,
     });
 
-    return reply.code(200).send({
-      accessToken: session.accessToken,
-      user: {
-        id: user.id,
-        fullName: user.fullName,
-        email: user.email,
-        role: user.role,
-      },
-    });
+   return reply.redirect(getGoogleLoginUrl());
   });
 
   // ** /REGISTER. **
@@ -487,10 +471,11 @@ export async function authRoutes(app: FastifyInstance) {
             isAvailable: true,
             ratingAvg: true,
             reviewCount: true,
-          },},
+          },
+        },
       },
     });
-    
+
     if (!user) {
       return reply
         .header("WWW-Authenticate", "Bearer")
