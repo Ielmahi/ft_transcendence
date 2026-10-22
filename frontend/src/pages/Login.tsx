@@ -1,7 +1,8 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, Navigate, useSearchParams } from "react-router";
 import { AuthLayout } from "../components/auth/AuthLayout";
+import { GOOGLE_ERRORS, GOOGLE_NEXT_KEY, GoogleButton } from "../components/auth/GoogleButton";
 import { Button } from "../components/ui/Button";
 import { Input } from "../components/ui/Input";
 import { PasswordInput } from "../components/ui/PasswordInput";
@@ -23,13 +24,19 @@ export function Login() {
   const auth = useAuth();
   const toast = useToast();
   const [params] = useSearchParams();
-  const next = safeNext(params.get("next"));
+  /* Back from Google, ?next= is gone: it waited in sessionStorage. Read once,
+     then forgotten, so a later login doesn't jump to an old page. */
+  const [next] = useState(() => safeNext(params.get("next") ?? googleNext()));
+  useEffect(() => forgetGoogleNext(), []);
+  const googleError = params.get("error");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [sending, setSending] = useState(false);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [formError, setFormError] = useState<string | null>(() =>
+    googleError && GOOGLE_ERRORS.includes(googleError) ? t(`errors.${googleError}`) : null,
+  );
   usePageTitle(t("auth.login.title"));
 
   /* Already logged in (or just did): go where the user was heading. */
@@ -81,7 +88,9 @@ export function Login() {
       <h1 className="font-display text-3xl font-semibold tracking-tight">{t("auth.login.title")}</h1>
       <p className="mt-2 text-muted">{t("auth.login.subtitle")}</p>
 
-      <form noValidate onSubmit={onSubmit} className="mt-8 space-y-5">
+      <GoogleButton next={next} />
+
+      <form noValidate onSubmit={onSubmit} className="mt-6 space-y-5">
         <Input
           label={t("auth.email")}
           type="email"
@@ -152,4 +161,20 @@ export function Login() {
       )}
     </AuthLayout>
   );
+}
+
+function googleNext(): string | null {
+  try {
+    return sessionStorage.getItem(GOOGLE_NEXT_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function forgetGoogleNext(): void {
+  try {
+    sessionStorage.removeItem(GOOGLE_NEXT_KEY);
+  } catch {
+    /* nothing to forget */
+  }
 }

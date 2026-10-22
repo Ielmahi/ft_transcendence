@@ -100,6 +100,10 @@
       "hasAccount": "لديك حساب بالفعل؟",
       "login": "تسجيل الدخول",
       "welcome": "مرحباً بك في M3allem.ma، {{name}}!"
+    },
+    "google": {
+      "continue": "المتابعة باستخدام Google",
+      "or": "أو"
     }
   },
   "footer": {
@@ -798,7 +802,11 @@
     "FILE_TOO_LARGE": "حجم الصورة أكبر من {{max}} ميغابايت.",
     "UNKNOWN_FIELD": "لا يمكن تغيير هذا الحقل هنا.",
     "RATE_OUT_OF_RANGE": "بين {{min}} و{{max}} درهم.",
-    "RATING_REQUIRED": "اختر من نجمة إلى 5 نجوم."
+    "RATING_REQUIRED": "اختر من نجمة إلى 5 نجوم.",
+    "GOOGLE_LOGIN_FAILED": "لم يكتمل تسجيل الدخول باستخدام Google. حاول مرة أخرى.",
+    "INVALID_GOOGLE_STATE": "انتهت مهلة تسجيل الدخول باستخدام Google. ابدأ من جديد.",
+    "GOOGLE_ACCOUNT_CONFLICT": "هذا البريد الإلكتروني لديه حساب بالفعل. سجّل الدخول بكلمة المرور.",
+    "GOOGLE_UNAVAILABLE": "تسجيل الدخول باستخدام Google غير متاح حالياً."
   },
   "contact": {
     "title": "اتصل بنا",

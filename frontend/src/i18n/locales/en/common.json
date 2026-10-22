@@ -96,6 +96,10 @@
       "hasAccount": "Already have an account?",
       "login": "Log in",
       "welcome": "Welcome to M3allem.ma, {{name}}!"
+    },
+    "google": {
+      "continue": "Continue with Google",
+      "or": "or"
     }
   },
   "footer": {
@@ -751,7 +755,11 @@
     "FILE_TOO_LARGE": "The image is larger than {{max}} MB.",
     "UNKNOWN_FIELD": "This field can't be changed here.",
     "RATE_OUT_OF_RANGE": "Between {{min}} and {{max}} MAD.",
-    "RATING_REQUIRED": "Choose from 1 to 5 stars."
+    "RATING_REQUIRED": "Choose from 1 to 5 stars.",
+    "GOOGLE_LOGIN_FAILED": "Signing in with Google didn't work. Please try again.",
+    "INVALID_GOOGLE_STATE": "Signing in with Google timed out. Please start again.",
+    "GOOGLE_ACCOUNT_CONFLICT": "This email already has an account. Log in with your password.",
+    "GOOGLE_UNAVAILABLE": "Signing in with Google isn't available right now."
   },
   "contact": {
     "title": "Contact us",
