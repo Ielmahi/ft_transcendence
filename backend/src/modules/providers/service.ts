@@ -15,7 +15,7 @@ const providerSummarySelect = {
   ratingAvg: true,
   reviewCount: true,
   createdAt: true,
-  user: { select: { id: true, fullName: true, phone: true } },
+  user: { select: { id: true, fullName: true ,avatarPath: true} },
   city: {
     select: { id: true, slug: true, nameFr: true, nameAr: true, nameEn: true },
   },
@@ -87,7 +87,11 @@ export async function searchProviders(query: SearchProvidersQuery) {
       ratingAvg: Number(p.ratingAvg),
       reviewCount: p.reviewCount,
       createdAt: p.createdAt,
-      user: p.user,
+      user: {
+        id: p.user.id,
+        fullName: p.user.fullName,
+        avatarUrl: p.user.avatarPath, 
+      },
       city: p.city,
     })),
     pagination: {
