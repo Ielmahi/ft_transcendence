@@ -23,9 +23,16 @@ export const providerRoutes: FastifyPluginAsync = async (app) => {
     const parseResult = searchProvidersQuerySchema.safeParse(request.query);
 
     if (!parseResult.success) {
-      return reply.status(400).send({
-        error: "Validation failed",
-        issues: parseResult.error.flatten().fieldErrors,
+        return reply.status(400).send({
+        error: {
+          code: "VALIDATION_FAILED",
+          message: "Check your query parameters.",
+          details: parseResult.error.issues.map((issue) => ({
+            field: issue.path.join("."),
+            code: "INVALID_QUERY",
+            message: issue.message,
+          })),
+        },
       });
     }
 
