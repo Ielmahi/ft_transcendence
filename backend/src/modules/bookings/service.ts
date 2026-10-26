@@ -19,7 +19,7 @@ const TRANSITIONS: TransitionTable = {
     },
     accepted: {
         completed: ["provider"],
-        cancelled: ["customer"],
+        cancelled: ["customer", "provider"],
     },
     declined: {},
     completed: {},
@@ -60,7 +60,6 @@ export class BookingService {
         try {
             await this.publishNotification(notification);
         } catch (error) {
-            // The transaction already committed; delivery must not undo success.
             this.onPublishError(error);
         }
     }
@@ -146,7 +145,7 @@ export class BookingService {
         const allowedActions: string[] = [];
 
         if (booking.status === "requested") {
-            if (isProvider) allowedActions.push("accept", "decline");
+            if (isProvider) allowedActions.push("accept", "decline", "cancel");
             if (isCustomer) allowedActions.push("cancel");
         } else if (booking.status === "accepted") {
             if (isProvider) allowedActions.push("complete");
@@ -172,14 +171,14 @@ export class BookingService {
             });
 
             if (!booking) {
-throw new BookingServiceError(404, "NOT_FOUND", "Booking not found");            }
+                throw new BookingServiceError(404, "NOT_FOUND", "Booking not found");            }
 
             let party: Party | null = null;
             if (booking.customerId === userId) party = "customer";
             if (booking.provider.userId === userId) party = "provider";
 
             if (!party) {
-throw new BookingServiceError(403, "FORBIDDEN", "You are not part of this booking");            }
+                throw new BookingServiceError(403, "FORBIDDEN", "You are not part of this booking");            }
 
             if (!canTransition(booking.status, targetstatus, party)) {
                throw new BookingServiceError(

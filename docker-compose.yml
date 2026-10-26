@@ -59,8 +59,8 @@ services:
       dockerfile: infra/nginx/Dockerfile
     restart: unless-stopped
     ports:
-      - "80:80"
-      - "443:443"
+      - "8080:80"
+      - "8443:443"
     volumes:
       - uploads_data:/var/www/uploads:ro
     depends_on:
