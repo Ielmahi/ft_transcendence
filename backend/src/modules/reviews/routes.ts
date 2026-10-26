@@ -60,7 +60,7 @@ export const reviewRoutes: FastifyPluginAsync<{ service?: ReviewService }> = asy
 
             try {
                 const review = await reviewService.createReview({
-                    bookingId: req.params.id,
+                    bookingId: paramResult.data.id,
                     userId,
                     rating: bodyResult.data.rating,
                     comment: bodyResult.data.comment,
