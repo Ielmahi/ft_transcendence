@@ -1,4 +1,4 @@
-# M3allem.ma - minimal stack: postgres + backend + nginx.
+# M3allem.ma - minimal stack: postgres + backend + nginx + vault.
 #
 #   docker compose up -d --build     -> https://localhost
 #
@@ -66,6 +66,27 @@ services:
     depends_on:
       - backend
 
+  vault:
+    build:
+      context: .
+      dockerfile: infra/vault/Dockerfile
+    restart: unless-stopped
+    cap_add:
+      - IPC_LOCK
+    environment:
+      VAULT_ADDR: http://127.0.0.1:8200
+    volumes:
+      - vault_data:/vault/file
+    ports:
+      - "127.0.0.1:8200:8200"   # localhost only, for the vault CLI / UI
+    healthcheck:
+      # exit 0 = unsealed, 2 = sealed; both mean the server is up
+      test: ["CMD-SHELL", "vault status >/dev/null 2>&1; [ $$? -ne 1 ]"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
 volumes:
   db_data:
   uploads_data:
+  vault_data:
