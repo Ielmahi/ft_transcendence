@@ -129,11 +129,6 @@ npm run dev               # backend + frontend natively, fast reload
 The frontend dev server runs on http://localhost:5173 and proxies `/api`,
 `/ws` and `/uploads` to the backend.
 
-The frontend can also run **with no backend at all**: copy
-`frontend/.env.example` to `frontend/.env.local` and set
-`VITE_USE_FAKE_API=true`. Every screen then runs on in-browser fake data with
-two demo accounts. This is how the frontend was built before the API existed.
-
 Run the full stack with `npm run up` before every push: that's what gets
 evaluated.
 
@@ -381,10 +376,10 @@ The count always comes from the server, never from adding up what one tab saw.
 **Challenges.**
 
 - *Building before the API existed.* The frontend started weeks before the
-  backend. Each API file has a fake that follows the agreed contract (same
-  paths, fields and error codes) behind one switch, `VITE_USE_FAKE_API`. When
-  an endpoint was ready, only the real function was added; the screens did not
-  change.
+  backend. Each API file first had a fake that followed the agreed contract
+  (same paths, fields and error codes) behind one switch, `VITE_USE_FAKE_API`.
+  When an endpoint was ready, only the real function was added; the screens did
+  not change. Once every module was wired, the fakes were removed.
 - *Differences between the contract and the real API* (field names, error
   formats, missing fields). Each was mapped in the API layer, so screens see
   one shape, and reported to the owner to fix on the backend.

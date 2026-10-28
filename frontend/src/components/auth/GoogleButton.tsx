@@ -1,5 +1,4 @@
 import { useTranslation } from "react-i18next";
-import { USE_FAKE_API } from "../../lib/api/config";
 
 /* "Continue with Google", then an "or" line above the email form.
 
@@ -10,8 +9,7 @@ import { USE_FAKE_API } from "../../lib/api/config";
    URL.
 
    Where the user was heading (?next=) would be lost on the way: it waits in
-   sessionStorage, read back by the login page. Hidden with fake data: the
-   fake has no Google. */
+   sessionStorage, read back by the login page. */
 
 export const GOOGLE_NEXT_KEY = "m3allem.googleNext";
 
@@ -27,7 +25,6 @@ export const GOOGLE_ERRORS = [
 
 export function GoogleButton({ next, className = "mt-8" }: { next: string; className?: string }) {
   const { t } = useTranslation();
-  if (USE_FAKE_API) return null;
 
   function rememberNext() {
     try {

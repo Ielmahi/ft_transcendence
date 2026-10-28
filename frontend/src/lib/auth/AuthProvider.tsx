@@ -65,7 +65,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .refresh()
       .then(({ accessToken }) => {
         setAccessToken(accessToken);
-        return api.me(accessToken);
+        return api.me();
       })
       .then(
         ({ user }) => current && void startSession(user),

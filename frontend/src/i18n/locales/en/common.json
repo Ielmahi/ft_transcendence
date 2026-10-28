@@ -59,11 +59,6 @@
     "hidePassword": "Hide password",
     "loggedOut": "You're logged out.",
     "failed": "We couldn't reach the server. Check your connection and try again.",
-    "demo": {
-      "title": "Demo accounts (fake data)",
-      "customer": "Client",
-      "provider": "Cleaner"
-    },
     "wrongRole": {
       "customer": {
         "title": "This page is for clients",

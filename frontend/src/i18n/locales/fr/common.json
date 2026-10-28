@@ -59,11 +59,6 @@
     "hidePassword": "Masquer le mot de passe",
     "loggedOut": "Vous êtes déconnecté.",
     "failed": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
-    "demo": {
-      "title": "Comptes de démo (fausses données)",
-      "customer": "Client",
-      "provider": "Professionnel"
-    },
     "wrongRole": {
       "customer": {
         "title": "Cette page est réservée aux clients",

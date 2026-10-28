@@ -1,5 +1,4 @@
 import type { AppNotification } from "../api/notifications";
-import { USE_FAKE_API } from "../api/config";
 import { openSocket } from "./socket";
 
 /* Live notifications for the logged-in user (Boxee's /ws/notifications):
@@ -12,10 +11,7 @@ import { openSocket } from "./socket";
      list to reload.
 
    While this socket is open the user counts as online (Boxee's presence):
-   that's what friends and profiles show.
-
-   With VITE_USE_FAKE_API=true, a BroadcastChannel carries the same events
-   between the tabs of this browser. */
+   that's what friends and profiles show. */
 
 export type NotificationEvents = {
   onCreated: (notification: AppNotification) => void;
@@ -25,14 +21,8 @@ export type NotificationEvents = {
   onReconnect: () => void;
 };
 
-const CHANNEL = "m3allem.fakeNotifications";
-const CHAT_CHANNEL = "m3allem.fakeChat"; // see ws/chat.ts
-
-type FakeEvent = { type: "notification.created"; notification: AppNotification };
-
 /* Returns the function that closes the connection. */
-export function connectNotifications(userId: string, events: NotificationEvents): () => void {
-  if (USE_FAKE_API) return connectFake(userId, events);
+export function connectNotifications(events: NotificationEvents): () => void {
   return openSocket({
     path: "/ws/notifications",
     protocol: "notifications",
@@ -43,31 +33,4 @@ export function connectNotifications(userId: string, events: NotificationEvents)
       else if (event.type === "chat.updated") events.onChatUpdated(String(event.bookingId));
     },
   });
-}
-
-function connectFake(userId: string, events: NotificationEvents): () => void {
-  if (typeof BroadcastChannel === "undefined") return () => {};
-  const channel = new BroadcastChannel(CHANNEL);
-  channel.onmessage = (event: MessageEvent<FakeEvent>) => {
-    if (event.data?.type === "notification.created" && event.data.notification.userId === userId) {
-      events.onCreated(event.data.notification);
-    }
-  };
-  /* Any new message: the list reloads and keeps only this user's bookings. */
-  const chat = new BroadcastChannel(CHAT_CHANNEL);
-  chat.onmessage = (event: MessageEvent<{ type?: string; bookingId?: string }>) => {
-    if (event.data?.type === "chat.message" && event.data.bookingId) events.onChatUpdated(event.data.bookingId);
-  };
-  return () => {
-    channel.close();
-    chat.close();
-  };
-}
-
-/* Fake only: what the server does after saving a notification. */
-export function fakeBroadcastNotification(notification: AppNotification): void {
-  if (typeof BroadcastChannel === "undefined") return;
-  const channel = new BroadcastChannel(CHANNEL);
-  channel.postMessage({ type: "notification.created", notification } satisfies FakeEvent);
-  channel.close();
 }

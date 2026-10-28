@@ -65,7 +65,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       return;
     }
     void refresh();
-    return connectNotifications(userId, {
+    return connectNotifications({
       onCreated: (notification) => {
         setUnread((n) => n + 1);
         listeners.current.forEach((listener) => listener({ type: "created", notification }));
