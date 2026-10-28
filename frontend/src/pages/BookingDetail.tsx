@@ -191,7 +191,7 @@ export function BookingDetail() {
           )}
 
           <Reveal delay={0.05}>
-            <BookingDetails booking={booking} />
+            <BookingDetails booking={booking} as={as} />
           </Reveal>
         </div>
 
@@ -357,7 +357,7 @@ function ReviewCard({ review, as, name }: { review: BookingReview; as: Role; nam
 
 /* ---------- what was booked ---------- */
 
-function BookingDetails({ booking }: { booking: Booking }) {
+function BookingDetails({ booking, as }: { booking: Booking; as: Role }) {
   const { t, i18n } = useTranslation();
 
   return (
@@ -384,7 +384,10 @@ function BookingDetails({ booking }: { booking: Booking }) {
           <dd className="text-2xl font-semibold tracking-tight">{booking.price} MAD</dd>
         </div>
       </dl>
-      <p className="mt-3 text-xs text-muted">{t("booking.priceNote")}</p>
+      {/* The client pays, the cleaner is paid: each reads their own side. */}
+      <p className="mt-3 text-xs text-muted">
+        {t(as === "customer" ? "booking.priceNote" : "booking.priceNoteProvider")}
+      </p>
     </section>
   );
 }

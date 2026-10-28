@@ -349,6 +349,7 @@
     "rate": "Rate",
     "total": "Total",
     "priceNote": "You pay the cleaner directly after the job, for the time actually worked — never less than the minimum for your home.",
+    "priceNoteProvider": "The client pays you directly after the job, for the time actually worked — never less than the minimum for their home.",
     "unavailable": {
       "title": "This cleaner isn't taking bookings",
       "message": "They are unavailable right now. Pick another cleaner."

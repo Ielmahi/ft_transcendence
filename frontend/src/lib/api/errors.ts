@@ -27,3 +27,15 @@ export class ApiError extends Error {
 export function isNotFound(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404;
 }
+
+/* The same error with some codes renamed: where a module's own codes differ
+   from the ones the screens translate, its API file renames them, so the
+   screens keep one vocabulary. Anything else passes through unchanged. */
+export function renamed(
+  error: unknown,
+  codes: Record<string, string>,
+  detail: (d: ErrorDetail) => ErrorDetail = (d) => d,
+): unknown {
+  if (!(error instanceof ApiError)) return error;
+  return new ApiError(error.status, codes[error.code] ?? error.code, error.message, error.details.map(detail));
+}

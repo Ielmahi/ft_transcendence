@@ -349,6 +349,7 @@
     "rate": "Tarif",
     "total": "Total",
     "priceNote": "Vous payez le professionnel directement après la mission, pour le temps réellement travaillé — jamais moins que le minimum de votre logement.",
+    "priceNoteProvider": "Le client vous paie directement après la mission, pour le temps réellement travaillé — jamais moins que le minimum de son logement.",
     "unavailable": {
       "title": "Ce professionnel ne prend pas de réservations",
       "message": "Indisponible pour le moment. Choisissez-en un autre."
