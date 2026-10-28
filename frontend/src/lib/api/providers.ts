@@ -480,9 +480,9 @@ export function fakeUserIdOfProvider(providerId: string): string | null {
 
 /* ---------------- the real endpoints (Oumaima) ---------------- */
 
-type ServerCity = { id: string; slug: string; nameFr: string; nameAr: string; nameEn: string };
+export type ServerCity = { id: string; slug: string; nameFr: string; nameAr: string; nameEn: string };
 
-function cityLabel(city: ServerCity, locale: Locale): string {
+export function cityLabel(city: ServerCity, locale: Locale): string {
   return locale === "ar" ? city.nameAr : locale === "en" ? city.nameEn : city.nameFr;
 }
 

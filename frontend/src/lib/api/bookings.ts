@@ -1,13 +1,23 @@
 import { fakeUserById, fakeUserFromToken, type Role } from "./auth";
-import { ApiError, type ErrorDetail } from "./errors";
+import { api } from "./client";
+import { USE_FAKE_API } from "./config";
+import { ApiError, renamed, type ErrorDetail } from "./errors";
 import { fakeNotify } from "./notificationStore";
-import { fakeCleanerCard, fakeProviderIdOf, fakeUserIdOfProvider, getProvider, type Page } from "./providers";
+import {
+  cityLabel,
+  fakeCleanerCard,
+  fakeProviderIdOf,
+  fakeUserIdOfProvider,
+  getProvider,
+  type Page,
+  type ServerCity,
+} from "./providers";
 import { readReviews } from "./reviewStore";
 import { getAccessToken } from "./token";
 
-/* The bookings API (Oumaima), as the screens see it. Fake for now, in the
-   shape of the blueprint contract; only these bodies change when the backend
-   is wired. */
+/* The bookings API (Oumaima): real routes (backend/src/modules/bookings), or
+   the in-browser fake when VITE_USE_FAKE_API=true (see config.ts). The
+   screens see one shape; the real calls translate the server's into it. */
 
 export type BookingStatus = "requested" | "accepted" | "declined" | "completed" | "cancelled";
 
@@ -73,6 +83,8 @@ export type BookingSummary = {
   counterpart: Person;
   allowedActions: BookingAction[];
 };
+
+export type BookingQuery = { as: Role; status: BookingStatus; page: number; perPage: number };
 
 /* counts: how many bookings in each status, for the numbers on the tabs. */
 export type BookingList = Page<BookingSummary> & { counts: Record<BookingStatus, number> };
@@ -181,14 +193,17 @@ function sideOf(booking: StoredBooking, me: Viewer): Role | null {
   return null;
 }
 
-/* The status rules, in one place (on the real server, too):
+function actionsFor(booking: StoredBooking, side: Role): BookingAction[] {
+  return rulesFor(booking.status, side, reviewOf(booking.id) !== null);
+}
+
+/* The status rules, as the server applies them:
    - the client can cancel until the job is done, then review it once;
    - the cleaner accepts or declines a request, then completes or cancels. */
-function actionsFor(booking: StoredBooking, side: Role): BookingAction[] {
-  const { status } = booking;
+function rulesFor(status: BookingStatus, side: Role, reviewed: boolean): BookingAction[] {
   if (side === "customer") {
     if (status === "requested" || status === "accepted") return ["cancel"];
-    return status === "completed" && !reviewOf(booking.id) ? ["review"] : [];
+    return status === "completed" && !reviewed ? ["review"] : [];
   }
   if (status === "requested") return ["accept", "decline"];
   if (status === "accepted") return ["complete", "cancel"];
@@ -239,7 +254,7 @@ function providerOf(id: string, locale: Locale): Person & { city: string } {
   return fakeCleanerCard(id, locale) ?? { id, fullName: "—", avatarUrl: null, city: "" };
 }
 
-/* ---------------- the endpoints ---------------- */
+/* ---------------- the fake endpoints ---------------- */
 
 /* POST /api/v1/bookings
    201 { booking: { id, status: "requested", price } }
@@ -247,7 +262,7 @@ function providerOf(id: string, locale: Locale): Person & { city: string } {
 
    The fake re-checks everything, like the real server will: the browser's
    checks are a convenience, the server's are the ones that count. */
-export async function createBooking(input: NewBooking): Promise<CreatedBooking> {
+async function fakeCreateBooking(input: NewBooking): Promise<CreatedBooking> {
   const me = viewer();
   const provider = await getProvider(input.providerId, "en").catch(() => null);
   await wait(800);
@@ -306,12 +321,7 @@ export async function createBooking(input: NewBooking): Promise<CreatedBooking> 
 /* GET /api/v1/bookings?as=customer|provider&status=&page=&perPage=
    200 { data, page, perPage, total, counts } · 400 BAD_PARAMS
    One endpoint for both dashboards; as= picks the side. */
-export async function listBookings(query: {
-  as: Role;
-  status: BookingStatus;
-  page: number;
-  perPage: number;
-}): Promise<BookingList> {
+async function fakeListBookings(query: BookingQuery): Promise<BookingList> {
   await wait(500);
   const me = viewer();
   if (query.as !== me.role) throw new ApiError(400, "BAD_PARAMS");
@@ -345,7 +355,7 @@ export async function listBookings(query: {
    200 { booking, as, allowedActions } · 404 NOT_FOUND
    Someone else's booking also answers 404, not 403: a stranger can't even
    learn that this booking id exists. */
-export async function getBooking(id: string, locale: Locale): Promise<BookingDetail> {
+async function fakeGetBooking(id: string, locale: Locale): Promise<BookingDetail> {
   await wait(400);
   const me = viewer();
   const stored = readStore().find((b) => b.id === id);
@@ -372,7 +382,7 @@ const NEXT_STATUS: Record<BookingTransition, BookingStatus> = {
    200 { booking: { status } } · 404 NOT_FOUND · 409 INVALID_TRANSITION
    The real server updates "where status = the expected one", so two clicks
    (or the client cancelling while the cleaner accepts) can't both win. */
-export async function runBookingAction(id: string, action: BookingTransition): Promise<{ status: BookingStatus }> {
+async function fakeRunBookingAction(id: string, action: BookingTransition): Promise<{ status: BookingStatus }> {
   await wait(600);
   const me = viewer();
   const stored = readStore().find((b) => b.id === id);
@@ -398,4 +408,151 @@ export async function runBookingAction(id: string, action: BookingTransition): P
    person on a booking. */
 export function fakeOtherParticipant(booking: StoredBooking, side: Role): string | null {
   return side === "customer" ? fakeUserIdOfProvider(booking.providerId) : booking.customerId;
+}
+
+/* ---------------- the real endpoints (Oumaima) ---------------- */
+
+type ServerPerson = { id: string; fullName: string; avatarPath: string | null };
+
+/* A booking as the server sends it (Prisma's rows): price is a Decimal, so a
+   string in JSON. The detail puts the city on the provider, the list on the
+   booking. */
+type ServerBooking = {
+  id: string;
+  status: BookingStatus;
+  address: string;
+  scheduledAt: string;
+  hours: number;
+  notes: string | null;
+  price: string | number;
+  createdAt: string;
+  customer: ServerPerson;
+  provider: { id: string; city?: ServerCity; user: ServerPerson };
+  city?: ServerCity;
+  review: { rating: number; comment: string | null; createdAt: string } | null;
+};
+
+type ServerList = { data: ServerBooking[]; total: number; page: number; perPage: number };
+
+function toPerson({ id, fullName, avatarPath }: ServerPerson): Person {
+  return { id, fullName, avatarUrl: avatarPath ?? null };
+}
+
+function toBooking(b: ServerBooking, locale: Locale): Booking {
+  const city = b.provider.city ?? b.city;
+  return {
+    id: b.id,
+    status: b.status,
+    provider: { ...toPerson(b.provider.user), id: b.provider.id, city: city ? cityLabel(city, locale) : "" },
+    customer: toPerson(b.customer),
+    address: b.address,
+    scheduledAt: b.scheduledAt,
+    hours: b.hours,
+    notes: b.notes ?? undefined,
+    price: Number(b.price),
+    createdAt: b.createdAt,
+  };
+}
+
+function toReview(review: ServerBooking["review"]): BookingReview | null {
+  return review && { rating: review.rating, comment: review.comment, createdAt: review.createdAt };
+}
+
+/* The server's validation codes are Zod's (TOO_SMALL, TOO_BIG): the form
+   translates ours, with the limits it shows. */
+function bookingDetail(detail: ErrorDetail): ErrorDetail {
+  if (detail.field === "address" && detail.code === "TOO_SMALL") {
+    return { ...detail, code: "ADDRESS_TOO_SHORT", params: { min: ADDRESS_MIN } };
+  }
+  if (detail.field === "address" && detail.code === "TOO_BIG") {
+    return { ...detail, code: "TOO_LONG", params: { max: ADDRESS_MAX } };
+  }
+  if (detail.field === "hours") {
+    return { ...detail, code: "HOURS_OUT_OF_RANGE", params: { min: MIN_HOURS, max: MAX_HOURS } };
+  }
+  return detail;
+}
+
+/* POST /api/v1/bookings
+   201 the new booking · 400 VALIDATION_FAILED · 403 FORBIDDEN (a cleaner)
+   404 PROVIDER_NOT_FOUND · 409 PROVIDER_UNAVAILABLE */
+export async function createBooking(input: NewBooking): Promise<CreatedBooking> {
+  if (USE_FAKE_API) return fakeCreateBooking(input);
+  try {
+    const booking = await api.post<ServerBooking>("/bookings", {
+      providerId: input.providerId,
+      address: input.address.trim(),
+      scheduledAt: input.scheduledAt,
+      hours: input.hours,
+      ...(input.notes && { notes: input.notes }),
+    });
+    return { id: booking.id, status: booking.status, price: Number(booking.price) };
+  } catch (error) {
+    throw renamed(error, { FORBIDDEN: "NOT_CUSTOMER" }, bookingDetail);
+  }
+}
+
+/* GET /api/v1/bookings?role=customer|provider&status=&page=&perPage=
+   200 { data, total, page, perPage, totalPages }, latest date first.
+   The server sends neither the counts per status nor the actions per row:
+   one small request per status gives its total, and the row actions come
+   from the same rules as the server's (it still checks each one). */
+export async function listBookings(query: BookingQuery): Promise<BookingList> {
+  if (USE_FAKE_API) return fakeListBookings(query);
+  const pageOf = (status: BookingStatus, page: number, perPage: number) =>
+    api.get<ServerList>(
+      `/bookings?${new URLSearchParams({ role: query.as, status, page: String(page), perPage: String(perPage) })}`,
+    );
+  const [list, totals] = await Promise.all([
+    pageOf(query.status, query.page, query.perPage),
+    Promise.all(
+      BOOKING_STATUSES.filter((s) => s !== query.status).map(async (s) => [s, (await pageOf(s, 1, 1)).total] as const),
+    ),
+  ]);
+
+  const counts = Object.fromEntries([...totals, [query.status, list.total]]) as Record<BookingStatus, number>;
+  const data = list.data.map((b) => ({
+    id: b.id,
+    status: b.status,
+    scheduledAt: b.scheduledAt,
+    hours: b.hours,
+    price: Number(b.price),
+    counterpart: query.as === "customer" ? { ...toPerson(b.provider.user), id: b.provider.id } : toPerson(b.customer),
+    allowedActions: rulesFor(b.status, query.as, b.review !== null),
+  }));
+  return { data, page: list.page, perPage: list.perPage, total: list.total, counts };
+}
+
+/* GET /api/v1/bookings/:id
+   200 { booking, as, allowedActions, review } · 403 FORBIDDEN · 404 NOT_FOUND
+   Someone else's booking, or a malformed id, is shown as "not found" too. */
+export async function getBooking(id: string, locale: Locale): Promise<BookingDetail> {
+  if (USE_FAKE_API) return fakeGetBooking(id, locale);
+  try {
+    const detail = await api.get<{
+      booking: ServerBooking;
+      as: Role;
+      allowedActions: BookingAction[];
+      review: ServerBooking["review"];
+    }>(`/bookings/${encodeURIComponent(id)}`);
+    return {
+      booking: toBooking(detail.booking, locale),
+      as: detail.as,
+      allowedActions: detail.allowedActions,
+      review: toReview(detail.review),
+    };
+  } catch (error) {
+    if (error instanceof ApiError && (error.status === 403 || error.status === 400)) {
+      throw new ApiError(404, "NOT_FOUND", "Booking not found");
+    }
+    throw error;
+  }
+}
+
+/* POST /api/v1/bookings/:id/accept | decline | complete | cancel
+   200 the updated booking · 403 FORBIDDEN · 404 NOT_FOUND · 409 INVALID_TRANSITION */
+export async function runBookingAction(id: string, action: BookingTransition): Promise<{ status: BookingStatus }> {
+  if (USE_FAKE_API) return fakeRunBookingAction(id, action);
+  const booking = await api.post<ServerBooking>(`/bookings/${encodeURIComponent(id)}/${action}`);
+  return { status: booking.status };
 }

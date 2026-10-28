@@ -1,11 +1,13 @@
 import { fakeBookingFor, fakeCustomerOf, fakeOtherParticipant, reviewOf, type BookingReview } from "./bookings";
-import { ApiError, type ErrorDetail } from "./errors";
+import { api } from "./client";
+import { USE_FAKE_API } from "./config";
+import { ApiError, renamed, type ErrorDetail } from "./errors";
 import { fakeNotify } from "./notificationStore";
 import { saveReview } from "./reviewStore";
 
-/* The reviews API (Oumaima). Fake for now, shaped after the blueprint and her
-   real route (backend/src/modules/reviews/routes.ts): same limits. Only this
-   body changes when the backend is wired. */
+/* The reviews API (Oumaima): her real route (backend/src/modules/reviews), or
+   the in-browser fake when VITE_USE_FAKE_API=true (see config.ts). Same
+   limits on both sides. A cleaner's reviews are read in providers.ts. */
 
 export const RATING_MIN = 1;
 export const RATING_MAX = 5;
@@ -26,7 +28,7 @@ function wait(ms: number): Promise<void> {
    One review per booking: the real database enforces it with a unique
    constraint, so even two clicks at the same time can't make two. The
    cleaner's rating and review count change in the same transaction. */
-export async function createReview(bookingId: string, input: NewReview): Promise<{ review: BookingReview }> {
+async function fakeCreateReview(bookingId: string, input: NewReview): Promise<{ review: BookingReview }> {
   await wait(700);
   const found = fakeBookingFor(bookingId);
   if (!found || !found.side) throw new ApiError(404, "NOT_FOUND");
@@ -68,4 +70,33 @@ export async function createReview(bookingId: string, input: NewReview): Promise
     actorName: customer.fullName,
   });
   return { review: { rating: review.rating, comment: review.comment, createdAt: review.createdAt } };
+}
+
+/* Her codes, renamed to the ones the screens know; her field codes are Zod's
+   (too_big, invalid_type), renamed to ours. */
+const REVIEW_CODES: Record<string, string> = {
+  BOOKING_NOT_COMPLETED: "NOT_COMPLETED",
+  REVIEW_ALREADY_EXISTS: "ALREADY_REVIEWED",
+  FORBIDDEN: "NOT_CUSTOMER",
+};
+
+function reviewDetail(detail: ErrorDetail): ErrorDetail {
+  if (detail.field === "rating") return { ...detail, code: "RATING_REQUIRED" };
+  if (detail.field === "comment" && detail.code.toUpperCase() === "TOO_BIG") {
+    return { ...detail, code: "TOO_LONG", params: { max: COMMENT_MAX } };
+  }
+  return detail;
+}
+
+export async function createReview(bookingId: string, input: NewReview): Promise<{ review: BookingReview }> {
+  if (USE_FAKE_API) return fakeCreateReview(bookingId, input);
+  try {
+    const review = await api.post<BookingReview>(`/bookings/${encodeURIComponent(bookingId)}/review`, {
+      rating: input.rating,
+      comment: input.comment?.trim() || null,
+    });
+    return { review: { rating: review.rating, comment: review.comment, createdAt: review.createdAt } };
+  } catch (error) {
+    throw renamed(error, REVIEW_CODES, reviewDetail);
+  }
 }
