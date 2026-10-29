@@ -27,10 +27,6 @@ import { useAuth } from "../lib/auth/AuthProvider";
 import { formatDateTime } from "../lib/format";
 import { usePageTitle } from "../lib/hooks/usePageTitle";
 
-/* /dashboard: a client's bookings, or a cleaner's jobs. One page, one
-   endpoint (GET /bookings?as=), a tab per status. The tab and the page live
-   in the URL, so a refresh or the Back button keeps them. */
-
 const PER_PAGE = 10;
 
 type ListState = { status: "loading" } | { status: "error" } | { status: "done"; list: BookingList };
@@ -46,8 +42,6 @@ export function Dashboard() {
   const role = user?.role;
   usePageTitle(t(user?.role === "provider" ? "nav.myJobs" : "nav.myBookings"));
 
-  /* A cleaner's rating changes when clients review: read it fresh each time
-     the dashboard opens, not only at login. */
   useEffect(() => {
     if (role !== "provider") return;
     let current = true;
@@ -60,7 +54,6 @@ export function Dashboard() {
     };
   }, [role, setProviderProfile]);
 
-  /* RequireAuth only lets a logged-in user reach this page. */
   if (!user) return null;
   const as = user.role;
 
@@ -79,7 +72,6 @@ export function Dashboard() {
         )}
       </div>
 
-      {/* A cleaner without a profile can't receive anything yet. */}
       {needsOnboarding ? (
         <div className="mt-10">
           <EmptyState
@@ -115,8 +107,6 @@ export function Dashboard() {
   );
 }
 
-/* ---------------- the list ---------------- */
-
 function BookingTabs({
   as,
   status,
@@ -134,7 +124,6 @@ function BookingTabs({
   const toast = useToast();
   const [state, setState] = useState<ListState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
-  /* The tab numbers stay on screen while another tab loads. */
   const [counts, setCounts] = useState<Record<BookingStatus, number> | null>(null);
   const [declining, setDeclining] = useState<BookingSummary | null>(null);
   const [running, setRunning] = useState<string | null>(null);
@@ -160,12 +149,8 @@ function BookingTabs({
 
   useEffect(() => load(false), [load, attempt]);
 
-  /* Blocks a second click at once (disabled only applies at the next
-     render, so a fast double click would send the action twice). */
   const inFlight = useRef(false);
 
-  /* Accept answers at once; decline asks first, since it's final. After
-     either, the list is read again quietly: the row moves to its new tab. */
   async function run(booking: BookingSummary, action: BookingTransition) {
     if (inFlight.current) return;
     inFlight.current = true;
@@ -295,8 +280,6 @@ function BookingRow({
   const canAnswer = booking.allowedActions.includes("accept");
 
   return (
-    /* The whole row opens the booking (the link's ::after covers it); the
-       buttons sit above that layer, so they stay separate controls. */
     <li className="relative flex flex-wrap items-center gap-4 p-4 transition-colors hover:bg-sand/60">
       <Avatar name={counterpart.fullName} src={counterpart.avatarUrl} size="md" />
       <div className="min-w-0 flex-1">
@@ -337,8 +320,6 @@ function BookingRow({
   );
 }
 
-/* ---------------- a cleaner's numbers ---------------- */
-
 function ProviderStats({
   ratingAvg,
   reviewCount,
@@ -354,7 +335,6 @@ function ProviderStats({
 
   return (
     <div className="mt-8 space-y-4">
-      {/* Not taking bookings: said first, with the way to change it. */}
       {!isAvailable && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-clay-500/30 bg-clay-50 p-4">
           <p className="text-sm text-clay-600">{t("dashboard.unavailable")}</p>
@@ -364,8 +344,6 @@ function ProviderStats({
         </div>
       )}
 
-      {/* Phones: the rating on its own row, the two counts side by side
-          beneath it, so the three take two short rows instead of a screen. */}
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
         <Stat label={t("dashboard.stats.rating")} className="col-span-2 sm:col-span-1">
           <Rating value={ratingAvg} count={reviewCount} />

@@ -9,12 +9,9 @@ type LegalSectionsProps = {
   namespaceKey: "privacy" | "terms";
 };
 
-/* Privacy and Terms have the same shape, so they share one renderer and differ
-   only by their key in legal.json. */
 export function LegalSections({ namespaceKey }: LegalSectionsProps) {
   const { t } = useTranslation("legal");
 
-  /* returnObjects gives the array itself instead of a string. */
   const sections = t(`${namespaceKey}.sections`, { returnObjects: true }) as Section[];
 
   return (

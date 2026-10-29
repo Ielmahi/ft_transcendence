@@ -6,9 +6,6 @@ import { Icon } from "../components/ui/Icon";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { usePageTitle } from "../lib/hooks/usePageTitle";
 
-/* /contact: how to reach the team. An email address (the same one as in the
-   privacy policy) rather than a form, since nothing on the server receives
-   messages; plus the two places that usually answer the question first. */
 export function Contact() {
   const { t } = useTranslation();
   const { status } = useAuth();
@@ -50,7 +47,6 @@ export function Contact() {
           </Link>
         </div>
 
-        {/* Only before signing up: /register sends a logged-in user home. */}
         {status === "guest" && (
           <div className="flex flex-col rounded-card border border-line bg-surface p-6 sm:p-8">
             <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600">

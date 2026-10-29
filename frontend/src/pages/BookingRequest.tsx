@@ -36,13 +36,11 @@ type ProviderState =
 type Field = "address" | "date" | "time" | "hours" | "notes";
 type Errors = Partial<Record<Field, string>>;
 
-/* Start times offered: every half hour from 08:00 to 18:00. */
 const TIMES = Array.from({ length: 21 }, (_, i) => {
   const minutes = 8 * 60 + i * 30;
   return `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 });
 
-/* The API field each server error belongs to, mapped onto our inputs. */
 const FIELD_FROM_API: Record<string, Field> = {
   address: "address",
   scheduledAt: "date",
@@ -137,8 +135,6 @@ export function BookingRequest() {
   return <BookingForm provider={state.provider} />;
 }
 
-/* ---------- the form, once the cleaner is known ---------- */
-
 function BookingForm({ provider }: { provider: ProviderProfile }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
@@ -151,20 +147,15 @@ function BookingForm({ provider }: { provider: ProviderProfile }) {
   const [hours, setHours] = useState(MINIMUM_HOURS.regular.rooms2);
   const [notes, setNotes] = useState("");
 
-  /* Errors appear only after a first submit attempt, then update live:
-     shouting "required" at an empty form before anyone typed is hostile. */
   const [submitted, setSubmitted] = useState(false);
   const [serverErrors, setServerErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
 
-  /* Not state: derived from the inputs on every render, so it is never stale. */
   const price = hours * provider.hourlyRate;
   const minimum = MINIMUM_HOURS[cleaningType][homeSize];
   const homeLine = `${t(`booking.homeSizes.${homeSize}`)} · ${t(`booking.cleaningTypes.${cleaningType}`)}`;
 
-  /* Answering a question about the home moves the duration to the suggestion;
-     the customer can still change it afterwards with − / +. */
   function chooseHome(size: HomeSize) {
     setHomeSize(size);
     setHours(MINIMUM_HOURS[cleaningType][size]);
@@ -195,7 +186,6 @@ function BookingForm({ provider }: { provider: ProviderProfile }) {
 
   const errors: Errors = submitted ? { ...serverErrors, ...validate() } : serverErrors;
 
-  /* Editing a field clears the server's complaint about it. */
   function edit<T>(field: Field, setter: (value: T) => void) {
     return (value: T) => {
       setter(value);
@@ -217,17 +207,10 @@ function BookingForm({ provider }: { provider: ProviderProfile }) {
         address: address.trim(),
         scheduledAt: scheduledAt.toISOString(),
         hours,
-        /* The API has no field for the home, so it travels at the top of the
-           notes: the cleaner knows what to expect. */
         notes: [homeLine, notes.trim()].filter(Boolean).join("\n"),
       });
-      /* The booking now has its own page. replace: the Back button skips the
-         filled form, so the request can't be sent twice by going back. */
       navigate(`/bookings/${created.id}`, { replace: true, state: { justSent: true } });
     } catch (error) {
-      /* The agreed contract: VALIDATION_FAILED carries one detail per field,
-         shown under its input and translated from its code, never from the
-         server's English message. */
       if (error instanceof ApiError && error.code === "VALIDATION_FAILED") {
         const next: Errors = {};
         for (const detail of error.details) {
@@ -262,7 +245,6 @@ function BookingForm({ provider }: { provider: ProviderProfile }) {
       </Reveal>
 
       <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
-        {/* ---------- the form ---------- */}
         <Reveal>
           <form
             noValidate
@@ -356,7 +338,6 @@ function BookingForm({ provider }: { provider: ProviderProfile }) {
           </form>
         </Reveal>
 
-        {/* ---------- the summary, following the scroll ---------- */}
         <aside className="h-fit lg:sticky lg:top-24">
           <Reveal delay={0.1}>
             <div className="rounded-card border border-line bg-surface p-6">
@@ -395,7 +376,6 @@ function BookingForm({ provider }: { provider: ProviderProfile }) {
                 </div>
                 <div className="flex items-baseline justify-between gap-4 border-t border-line pt-3">
                   <dt className="font-medium">{t("booking.estimatedTotal")}</dt>
-                  {/* Announced to screen readers when the hours change. */}
                   <dd aria-live="polite" className="text-2xl font-semibold tracking-tight">
                     {price} MAD
                   </dd>
@@ -414,8 +394,6 @@ function BookingForm({ provider }: { provider: ProviderProfile }) {
     </Container>
   );
 }
-
-/* ---------- the hours picker: − 3 + ---------- */
 
 function HoursStepper({
   value,
@@ -441,7 +419,6 @@ function HoursStepper({
         <button
           type="button"
           className={step}
-          /* Stops at the home's minimum, not at 1 hour. */
           disabled={value <= minimum}
           onClick={() => onChange(value - 1)}
           aria-label={t("booking.lessHours")}

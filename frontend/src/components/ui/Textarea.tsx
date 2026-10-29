@@ -1,8 +1,5 @@
 import type { TextareaHTMLAttributes } from "react";
 
-/* A multi-line field, styled and behaving like Input: label above, red border
-   and message below when there is an error. */
-
 type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   label: string;
   error?: string;

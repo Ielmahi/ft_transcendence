@@ -7,14 +7,6 @@ import { Container } from "../ui/Container";
 import { EmptyState } from "../ui/EmptyState";
 import { Skeleton } from "../ui/Skeleton";
 
-/* Guards the routes nested inside it. A guest is sent to /login with the page
-   they wanted in ?next=, and comes back to it after logging in.
-
-   This is comfort, not security: anyone can change the frontend's code. The
-   real protection is the server refusing requests without a valid token.
-
-   With a role, the page is also closed to the other role (a cleaner can't
-   book), with a clear message rather than a silent redirect. */
 export function RequireAuth({ role }: { role?: Role }) {
   const { status, user } = useAuth();
   const location = useLocation();
@@ -34,7 +26,6 @@ export function RequireAuth({ role }: { role?: Role }) {
 
   if (status === "guest") {
     const next = location.pathname + location.search;
-    /* replace: Back doesn't return to a page that would bounce again. */
     return <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />;
   }
 

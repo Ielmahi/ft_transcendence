@@ -4,14 +4,6 @@ import { Icon } from "../components/ui/Icon";
 import { LOCALES, type Locale } from "../i18n";
 import { useChangeLanguage } from "../lib/hooks/useChangeLanguage";
 
-/* The language picker: a globe button showing the current language, opening
-   a short list where each language is written in itself (Français, العربية,
-   English), so a visitor finds theirs even when they can't read the page.
-   Each entry carries its own lang, so a screen reader uses the right voice.
-   Logged in, the choice is also saved on the account; a failed save is
-   silent here, the language already changed on this screen.
-   A disclosure (button + panel), like the user menu. */
-
 const NATIVE_NAMES: Record<Locale, string> = {
   fr: "Français",
   ar: "العربية",
@@ -26,7 +18,6 @@ export function LanguageSwitcher() {
   const ref = useRef<HTMLDivElement>(null);
   const current = (LOCALES as readonly string[]).includes(i18n.language) ? (i18n.language as Locale) : "fr";
 
-  /* Closes on a click outside or on Escape. */
   useEffect(() => {
     if (!open) return;
     function onPointerDown(event: PointerEvent) {

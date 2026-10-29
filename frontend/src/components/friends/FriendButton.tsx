@@ -13,25 +13,11 @@ import { Icon } from "../ui/Icon";
 import { Modal } from "../ui/Modal";
 import { useToast } from "../ui/Toast";
 
-/* The friend button of a profile. What it offers depends on where the two
-   people stand (friendship, from the server):
-     none             → Add friend
-     pending_sent     → Request sent · Cancel
-     pending_received → Accept · Decline
-     friends          → Friends · Remove (asks first)
-   Each answer of the server says the new state, so it is shown at once,
-   with no "back to Add friend" blink while the page reads the profile again.
-   Only when the server refuses (things changed meanwhile: they accepted,
-   cancelled…) does the page read the profile again. */
-
 type FriendState = Pick<PublicUser, "friendship" | "friendRequestId">;
 
 type Props = {
   user: PublicUser;
-  /* The new state, straight from the server's answer. */
   onChange: (next: FriendState) => void;
-  /* Something changed elsewhere: read the profile again. The button stays
-     disabled until it's done, so it never offers a stale action. */
   onStale: () => Promise<void>;
 };
 
@@ -42,8 +28,6 @@ export function FriendButton({ user, onChange, onStale }: Props) {
   const toast = useToast();
   const [running, setRunning] = useState<Action | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
-  /* Blocks a second click at once. `disabled` only applies at the next
-     render, so a fast double click would otherwise send two requests. */
   const inFlight = useRef(false);
   const name = user.fullName;
   const requestId = user.friendRequestId;
@@ -55,7 +39,6 @@ export function FriendButton({ user, onChange, onStale }: Props) {
     try {
       if (action === "add") {
         const { id, status } = await sendFriendRequest(user.id);
-        /* They had already asked: adding them accepted their request. */
         if (status === "accepted") {
           onChange({ friendship: "friends", friendRequestId: null });
           toast(t("friends.toast.accepted", { name }), "success");
@@ -78,7 +61,6 @@ export function FriendButton({ user, onChange, onStale }: Props) {
         toast(t("friends.toast.removed", { name }), "info");
       }
     } catch (error) {
-      /* 404 / 409: things changed meanwhile (they accepted, cancelled…). */
       const changed = error instanceof ApiError && (error.status === 404 || error.status === 409);
       toast(t(changed ? "friends.toast.changed" : "friends.toast.failed"), changed ? "info" : "error");
       setConfirmRemove(false);

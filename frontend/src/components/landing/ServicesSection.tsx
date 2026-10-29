@@ -5,11 +5,6 @@ import { buttonClasses } from "../ui/Button";
 import { Icon, type IconName } from "../ui/Icon";
 import { Reveal } from "../ui/Reveal";
 
-/* The two kinds of cleaning the site offers, side by side: what each one
-   includes, and how long it takes for a 2-room flat (the same hour rules as
-   the booking form, so the page and the form never disagree). Answers the
-   question every client has: "what exactly will they do?". */
-
 const SERVICES: { key: "regular" | "deep"; icon: IconName; featured: boolean }[] = [
   { key: "regular", icon: "home", featured: false },
   { key: "deep", icon: "sparkle", featured: true },

@@ -1,16 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { Icon } from "./Icon";
 
-/* Page numbers under a list. Matches the API's list shape: page + total pages. */
-
 type PaginationProps = {
   page: number;
   totalPages: number;
   onPageChange: (page: number) => void;
 };
 
-/* First, last, and the current page with its neighbours; gaps become "…".
-   12 pages on page 6 -> [1, "gap", 5, 6, 7, "gap", 12] */
 function pageList(page: number, total: number): (number | "gap")[] {
   const wanted = new Set([1, total, page - 1, page, page + 1]);
   const pages = [...wanted].filter((p) => p >= 1 && p <= total).sort((a, b) => a - b);
@@ -42,8 +38,6 @@ export function Pagination({ page, totalPages, onPageChange }: PaginationProps) 
         onClick={() => onPageChange(page - 1)}
         className={`${itemBase} text-ink hover:bg-sand disabled:opacity-40`}
       >
-        {/* The arrow points forward; rotated, it points back. The Icon already
-            mirrors it in Arabic, so "back" stays correct in both directions. */}
         <Icon name="arrow" className="h-4 w-4 rotate-180" label={t("pagination.previous")} />
       </button>
 

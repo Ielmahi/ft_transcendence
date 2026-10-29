@@ -1,54 +1,38 @@
 @import "tailwindcss";
 
-/* Design tokens. Components reference these rather than literal values, so a
-   palette change is one edit. Arabic mirrors the layout, so spacing uses
-   logical properties throughout. */
 @theme {
-  /* --- surfaces --- */
-  --color-ground:    #fafafa;   /* the page background */
-  --color-surface:   #ffffff;   /* cards, bars, inputs */
-  --color-sand:      #f3f4f6;   /* quiet fills: hovers, skeletons, chips */
+  --color-ground:    #fafafa;
+  --color-surface:   #ffffff;
+  --color-sand:      #f3f4f6;
   --color-line:      #e5e7eb;
 
-  /* --- text --- */
   --color-ink:       #0b0b0f;
   --color-muted:     #6b7280;
 
-  /* --- brand: deep green, like fresh and clean. 500 is the bright accent
-         (highlighted words, icons, rings); 600 carries white text on
-         buttons (5.4:1, WCAG AA); 700 is for text on the light 50 tint
-         (7:1). --- */
   --color-brand-50:  #eaf7ee;
   --color-brand-100: #c9ecd4;
   --color-brand-500: #22c55e;
   --color-brand-600: #127a3a;
   --color-brand-700: #0e5f2d;
 
-  /* --- forest: the dark green of the full-colour panels, the same green as the studio background of the cleaner portrait so it blends in (white text 14:1). --- */
   --color-forest:    #0e2c23;
 
-  /* --- clay: kept as the name of the warm accent, now amber, used for
-         "waiting" states such as a requested booking. --- */
   --color-clay-50:   #fff7e6;
   --color-clay-500:  #f59e0b;
   --color-clay-600:  #b45309;
 
-  /* --- states --- */
   --color-star:      #f5a524;
   --color-ok:        #0b8457;
   --color-warn:      #b45309;
   --color-danger:    #dc2626;
 
-  /* --- shape --- */
   --radius-card:     1.25rem;
   --radius-field:    0.75rem;
 
-  /* --- type: one modern family; headlines differ by size and weight only --- */
   --font-display:    "Geist", system-ui, sans-serif;
   --font-sans:       "Geist", system-ui, sans-serif;
 }
 
-/* Arabic gets a modern family drawn for its script, in the same spirit. */
 :root:lang(ar) {
   --font-sans: "IBM Plex Sans Arabic", "Geist", system-ui, sans-serif;
   --font-display: "IBM Plex Sans Arabic", "Geist", system-ui, sans-serif;
@@ -61,8 +45,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Users who asked their system for less motion get none, everywhere: a
-   safety net under the per-component checks. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

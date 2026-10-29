@@ -1,16 +1,11 @@
 import { api } from "./client";
 import { ApiError, type ErrorDetail } from "./errors";
 
-/* The cleaners API, as the screens see it: cities, search, a cleaner's public
-   profile and reviews (Oumaima's routes), and my own cleaner profile (Iman's).
-   The server's shapes are mapped to the ones below. */
-
-/* One cleaner as the search endpoint returns it. */
 export type CleanerSummary = {
   id: string;
   fullName: string;
   avatarUrl?: string | null;
-  city: string; // the name, in the caller's language
+  city: string;
   hourlyRate: number;
   ratingAvg: number;
   reviewCount: number;
@@ -21,7 +16,7 @@ export type CleanerSummary = {
 export type ProviderSort = "rating" | "price_asc" | "price_desc";
 
 export type ProviderFilters = {
-  city?: string; // a city slug, e.g. "casablanca"
+  city?: string;
   maxRate?: number;
   minRating?: number;
   available?: boolean;
@@ -30,7 +25,6 @@ export type ProviderFilters = {
   perPage: number;
 };
 
-/* The list shape every paginated endpoint returns. */
 export type Page<T> = {
   data: T[];
   page: number;
@@ -39,13 +33,11 @@ export type Page<T> = {
 };
 
 export type City = {
-  id: string; // what POST/PATCH send as cityId
-  slug: string; // what the search URL uses: ?city=casablanca
-  name: string; // in the caller's language
+  id: string;
+  slug: string;
+  name: string;
 };
 
-/* My own cleaner profile, as GET /providers/me returns it: the raw values a
-   form edits (cityId, not the city's name). */
 export type MyProviderProfile = {
   id: string;
   cityId: string;
@@ -64,28 +56,23 @@ export type NewProviderProfile = {
 
 export type ProviderPatch = Partial<NewProviderProfile & { isAvailable: boolean }>;
 
-/* The rules of a cleaner profile, shared by onboarding and Settings. */
 export const RATE_MIN = 20;
 export const RATE_MAX = 500;
 export const BIO_MAX = 500;
 
-/* One cleaner's public profile: GET /providers/:id */
 export type ProviderProfile = CleanerSummary & {
-  memberSince: string; // ISO date
+  memberSince: string;
 };
 
-/* One review: GET /providers/:id/reviews */
 export type Review = {
   id: string;
   rating: number;
   comment: string | null;
   author: { fullName: string; avatarUrl: string | null };
-  createdAt: string; // ISO date
+  createdAt: string;
 };
 
 type Locale = "fr" | "ar" | "en";
-
-/* ---------------- cities and cleaners (Oumaima) ---------------- */
 
 export type ServerCity = { id: string; slug: string; nameFr: string; nameAr: string; nameEn: string };
 
@@ -93,8 +80,6 @@ export function cityLabel(city: ServerCity, locale: Locale): string {
   return locale === "ar" ? city.nameAr : locale === "en" ? city.nameEn : city.nameFr;
 }
 
-/* GET /api/v1/cities — 200 { data: City[] } with the three names. Sorted by
-   name in the caller's language for the pickers. */
 export async function listCities(locale: Locale): Promise<City[]> {
   const { data } = await api.get<{ data: ServerCity[] }>("/cities", { auth: false });
   return data
@@ -102,8 +87,6 @@ export async function listCities(locale: Locale): Promise<City[]> {
     .sort((a, b) => a.name.localeCompare(b.name, locale));
 }
 
-/* One cleaner as the search sends it. user.phone is sent too, which a
-   public search must not (asked to Oumaima): it is never read here. */
 type ServerSummary = {
   id: string;
   bio: string | null;
@@ -115,9 +98,6 @@ type ServerSummary = {
   city: ServerCity;
 };
 
-/* GET /api/v1/providers?citySlug=&maxHourlyRate=&minRating=&isAvailable=&sortBy=&page=&limit=
-   200 { data, pagination: { page, limit, total, … } }. Our filter names
-   are translated to the server's. */
 export async function searchProviders(filters: ProviderFilters, locale: Locale): Promise<Page<CleanerSummary>> {
   const query = new URLSearchParams({
     sortBy: filters.sort,
@@ -139,7 +119,6 @@ export async function searchProviders(filters: ProviderFilters, locale: Locale):
       fullName: cleaner.user.fullName,
       avatarUrl: cleaner.user.avatarPath ?? null,
       city: cityLabel(cleaner.city, locale),
-      /* Prisma sends decimals as strings: numbers for the screens. */
       hourlyRate: Number(cleaner.hourlyRate),
       ratingAvg: Number(cleaner.ratingAvg),
       reviewCount: cleaner.reviewCount,
@@ -152,9 +131,6 @@ export async function searchProviders(filters: ProviderFilters, locale: Locale):
   };
 }
 
-/* GET /api/v1/providers/:id?locale= — 200 the profile, the city already in
-   the asked language · 404. An id that isn't a UUID answers 400: for the
-   page it is simply "not found" too. */
 export async function getProvider(id: string, locale: Locale): Promise<ProviderProfile> {
   try {
     const cleaner = await api.get<
@@ -167,8 +143,6 @@ export async function getProvider(id: string, locale: Locale): Promise<ProviderP
   }
 }
 
-/* GET /api/v1/providers/:id/reviews?page=&limit= — newest first.
-   200 { reviews: [{ id, rating, comment, createdAt, customer }], pagination } */
 export async function listReviews(id: string, page: number, perPage: number): Promise<Page<Review>> {
   type ServerReview = {
     id: string;
@@ -195,10 +169,6 @@ export async function listReviews(id: string, page: number, perPage: number): Pr
   };
 }
 
-/* ---------------- my own cleaner profile (Iman) ---------------- */
-
-/* The server's validation details all say INVALID_FIELD: the field tells us
-   which rule failed, so the form shows the message for that rule. */
 function withProfileCodes(error: unknown): unknown {
   if (!(error instanceof ApiError) || error.code !== "VALIDATION_FAILED") return error;
   const rules: Record<string, Pick<ErrorDetail, "code" | "params">> = {
@@ -212,8 +182,6 @@ function withProfileCodes(error: unknown): unknown {
   return new ApiError(error.status, error.code, error.message, details);
 }
 
-/* POST /api/v1/providers — 201 { providerProfile } · 400 VALIDATION_FAILED
-   · 403 NOT_PROVIDER (a client account) · 409 ALREADY_PROVIDER */
 export async function createMyProvider(input: NewProviderProfile): Promise<{ providerProfile: MyProviderProfile }> {
   try {
     return await api.post<{ providerProfile: MyProviderProfile }>("/providers", {
@@ -226,15 +194,11 @@ export async function createMyProvider(input: NewProviderProfile): Promise<{ pro
   }
 }
 
-/* GET /api/v1/providers/me — 200 { providerProfile, stats }
-   · 403 NOT_PROVIDER: no cleaner profile yet, the app sends to onboarding. */
 export async function getMyProvider(): Promise<{ providerProfile: MyProviderProfile }> {
   const { providerProfile } = await api.get<{ providerProfile: MyProviderProfile }>("/providers/me");
   return { providerProfile };
 }
 
-/* PATCH /api/v1/providers/me — body { cityId?, hourlyRate?, bio?, isAvailable? }
-   200 { providerProfile } · 400 VALIDATION_FAILED · 403 NOT_PROVIDER */
 export async function updateMyProvider(patch: ProviderPatch): Promise<{ providerProfile: MyProviderProfile }> {
   try {
     return await api.patch<{ providerProfile: MyProviderProfile }>("/providers/me", patch);

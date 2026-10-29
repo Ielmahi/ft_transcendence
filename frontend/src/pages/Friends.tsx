@@ -23,10 +23,6 @@ import {
 import { formatDate } from "../lib/format";
 import { usePageTitle } from "../lib/hooks/usePageTitle";
 
-/* /friends: my friends with their online status, and the requests waiting
-   (received and sent). The tab lives in the URL (?tab=received), so a link
-   from a notification can open the right one. */
-
 type Tab = "friends" | "received" | "sent";
 const TABS: Tab[] = ["friends", "received", "sent"];
 
@@ -50,10 +46,8 @@ export function Friends() {
 
   const [state, setState] = useState<State>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
-  /* Which row is busy, so only its buttons turn grey. */
   const [busyId, setBusyId] = useState<string | null>(null);
   const [removing, setRemoving] = useState<Friend | null>(null);
-  /* Blocks a second click at once (disabled only applies at the next render). */
   const inFlight = useRef(false);
   usePageTitle(t("friendsPage.title"));
 
@@ -69,16 +63,11 @@ export function Friends() {
     };
   }, [attempt]);
 
-  /* After an action, everything is read again quietly: no skeleton flash.
-     The buttons stay grey until it's done, so a row never shows a stale
-     action. */
   const reload = useCallback(
     () => loadAll().then((data) => setState({ status: "done", data }), () => {}),
     [],
   );
 
-  /* Accepting is good news (green); declining, cancelling or removing is
-     neutral (blue), like on the profile. */
   async function run(id: string, action: () => Promise<unknown>, done: string, variant: "success" | "info") {
     if (inFlight.current) return;
     inFlight.current = true;
@@ -282,8 +271,6 @@ function List({ empty, tab, children }: { empty: boolean; tab: Tab; children: Re
   return <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">{children}</ul>;
 }
 
-/* One person. The whole row opens their profile (the link's ::after covers
-   it); the buttons sit above that layer, so they stay separate controls. */
 function Row({
   person,
   online,

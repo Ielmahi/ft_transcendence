@@ -1,20 +1,7 @@
 import { useTranslation } from "react-i18next";
 
-/* "Continue with Google", then an "or" line above the email form.
-
-   A plain link, not a fetch: the browser itself goes to the server, which
-   sends it on to Google; Google sends it back to the server, which sets the
-   refresh cookie and redirects to /login (or /login?error=CODE). There the
-   app finds the session like after any reload. No token ever travels in a
-   URL.
-
-   Where the user was heading (?next=) would be lost on the way: it waits in
-   sessionStorage, read back by the login page. */
-
 export const GOOGLE_NEXT_KEY = "m3allem.googleNext";
 
-/* The codes the server may send back in /login?error=. Anything else in the
-   URL is ignored, so a crafted link can't put random text on the page. */
 export const GOOGLE_ERRORS = [
   "GOOGLE_LOGIN_FAILED",
   "INVALID_GOOGLE_STATE",
@@ -30,7 +17,6 @@ export function GoogleButton({ next, className = "mt-8" }: { next: string; class
     try {
       sessionStorage.setItem(GOOGLE_NEXT_KEY, next);
     } catch {
-      /* storage unavailable: the user lands on the home page instead */
     }
   }
 
@@ -41,7 +27,6 @@ export function GoogleButton({ next, className = "mt-8" }: { next: string; class
         onClick={rememberNext}
         className="flex h-12 w-full items-center justify-center gap-3 rounded-field border border-line bg-surface px-4 font-medium text-ink transition-colors hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
       >
-        {/* Google's "G", in its own colours (as Google's guidelines ask). */}
         <svg aria-hidden="true" viewBox="0 0 48 48" className="h-5 w-5 shrink-0">
           <path
             fill="#EA4335"

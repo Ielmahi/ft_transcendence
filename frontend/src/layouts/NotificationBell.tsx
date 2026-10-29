@@ -7,9 +7,6 @@ import { Skeleton } from "../components/ui/Skeleton";
 import { getNotifications, type AppNotification } from "../lib/api/notifications";
 import { useNotifications } from "../lib/notifications/NotificationsProvider";
 
-/* The bell in the header: the unread count, and a panel with the latest
-   notifications. A disclosure (button + panel), like the account menu. */
-
 const PANEL_SIZE = 6;
 
 export function NotificationBell() {
@@ -20,10 +17,8 @@ export function NotificationBell() {
   const [failed, setFailed] = useState(false);
   const panelId = useId();
   const ref = useRef<HTMLDivElement>(null);
-  /* Blocks a second click on "Mark all as read" at once. */
   const inFlight = useRef(false);
 
-  /* The latest ones, read each time the panel opens. */
   useEffect(() => {
     if (!open) return;
     let current = true;
@@ -37,7 +32,6 @@ export function NotificationBell() {
     };
   }, [open]);
 
-  /* A new one while the panel is open goes on top; a deleted one goes. */
   useEffect(
     () =>
       subscribe((change) =>
@@ -52,7 +46,6 @@ export function NotificationBell() {
     [subscribe],
   );
 
-  /* Closes on a click outside or on Escape. */
   useEffect(() => {
     if (!open) return;
     function onPointerDown(event: PointerEvent) {
@@ -82,7 +75,6 @@ export function NotificationBell() {
       const now = new Date().toISOString();
       setItems((list) => list?.map((n) => (n.readAt ? n : { ...n, readAt: now })) ?? null);
     } catch {
-      /* the count stays as it was; the next open shows the truth */
     } finally {
       inFlight.current = false;
     }

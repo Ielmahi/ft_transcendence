@@ -23,8 +23,6 @@ type State =
 
 type Errors = { rating?: string; comment?: string };
 
-/* /bookings/:id/review: the client rates a finished job, once. Coming back a
-   second time (old link, Back button) shows a calm message, not an error. */
 export function LeaveReview() {
   const { id = "" } = useParams();
   const { t, i18n } = useTranslation();
@@ -106,7 +104,6 @@ export function LeaveReview() {
     </Link>
   );
 
-  /* Already reviewed, or not finished: nothing to fill in. */
   if (review || booking.status !== "completed") {
     return (
       <Container className="py-20">
@@ -141,8 +138,6 @@ export function LeaveReview() {
       navigate(`/bookings/${id}`, { replace: true });
     } catch (error) {
       if (error instanceof ApiError && (error.code === "ALREADY_REVIEWED" || error.code === "NOT_COMPLETED")) {
-        /* Reviewed in another tab meanwhile: read the booking again and
-           show the calm message above. */
         setAttempt((n) => n + 1);
       } else if (error instanceof ApiError && error.code === "VALIDATION_FAILED") {
         const next: Errors = {};

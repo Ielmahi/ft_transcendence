@@ -6,11 +6,6 @@ import { Icon } from "../ui/Icon";
 import { Rating } from "../ui/Rating";
 import { Reveal } from "../ui/Reveal";
 
-/* The four steps, each with a small piece of the real interface it refers
-   to (the city chips, a cleaner row, the price summary, the stars), built
-   from the same components as the app instead of screenshots. The pieces are
-   pictures of the step: hidden from screen readers, the text says it all. */
-
 const STEPS = ["city", "pick", "book", "review"] as const;
 
 export function HowItWorks({ cities }: { cities: City[] }) {

@@ -20,9 +20,6 @@ type State =
   | { status: "error" }
   | { status: "done"; user: PublicUser };
 
-/* /users/:id: a person's public profile, the page the User management module
-   asks for. Name, photo (initials when there is none), role, member since,
-   online status, and the friend button. Never the email or the phone. */
 export function UserProfile() {
   const { id = "" } = useParams();
   const { t, i18n } = useTranslation();
@@ -43,8 +40,6 @@ export function UserProfile() {
     };
   }, [id, attempt]);
 
-  /* When a friend action found things changed: read again quietly, no
-     skeleton flash. */
   function refresh(): Promise<void> {
     return getUser(id).then(
       (user) => setState({ status: "done", user }),
@@ -102,18 +97,12 @@ export function UserProfile() {
 
   return (
     <Container className="py-10">
-      {/* Flat header: avatar beside the name, no cover band. */}
       <article className="mx-auto max-w-3xl rounded-card border border-line bg-surface p-6 sm:p-8">
-        {/* Phones: avatar and name on one line, the button under them;
-            from sm, all three on one line. */}
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
           <div className="flex min-w-0 flex-1 items-center gap-5">
             <Avatar name={user.fullName} src={user.avatarUrl} size="lg" online={user.isOnline} />
 
             <div className="min-w-0 flex-1">
-              {/* <bdi>, not dir="auto" on the heading: the name keeps its own
-                  direction, while the line stays aligned with the page (right
-                  in Arabic). */}
               <h1 className="font-display text-3xl font-semibold tracking-tight">
                 <bdi>{user.fullName}</bdi>
               </h1>
@@ -143,7 +132,6 @@ export function UserProfile() {
             </div>
           </div>
 
-          {/* Your own profile: no friend button, a way to edit it instead. */}
           {isMe ? (
             <Link to="/settings" className={buttonClasses({ variant: "secondary" })}>
               {t("userProfile.edit")}

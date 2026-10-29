@@ -10,9 +10,6 @@ import {
 import { useTranslation } from "react-i18next";
 import { Icon, type IconName } from "./Icon";
 
-/* Short feedback after an action ("Booking sent"). Any component can raise
-   one with useToast(); a single provider near the root renders them all. */
-
 type Variant = "success" | "error" | "info";
 
 type ToastItem = {
@@ -63,7 +60,6 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastContext.Provider value={show}>
       {children}
 
-      {/* end-4 is a logical position: bottom-right in French, bottom-left in Arabic. */}
       <div className="pointer-events-none fixed bottom-4 end-4 z-50 flex w-[calc(100%-2rem)] max-w-sm flex-col gap-2">
         {toasts.map((toast) => (
           <ToastView key={toast.id} toast={toast} onDismiss={dismiss} />
@@ -76,15 +72,12 @@ export function ToastProvider({ children }: { children: ReactNode }) {
 function ToastView({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: number) => void }) {
   const { t } = useTranslation();
 
-  /* Each toast owns its timer, and clears it if it is closed early. */
   useEffect(() => {
     const timer = setTimeout(() => onDismiss(toast.id), DURATION_MS);
     return () => clearTimeout(timer);
   }, [toast.id, onDismiss]);
 
   return (
-    /* role="alert" interrupts the screen reader, so it is kept for errors;
-       anything else is a polite "status". */
     <div
       role={toast.variant === "error" ? "alert" : "status"}
       className="pointer-events-auto flex items-start gap-3 rounded-card border border-line bg-surface p-4 shadow-lg"

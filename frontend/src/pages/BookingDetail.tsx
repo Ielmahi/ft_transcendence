@@ -35,8 +35,6 @@ type State =
   | { status: "error" }
   | { status: "done"; detail: Detail };
 
-/* The booking form sends the user here with { justSent: true }, to show the
-   "Request sent" banner once. A visit from anywhere else has no state. */
 function arrivedFromForm(state: unknown): boolean {
   return typeof state === "object" && state !== null && "justSent" in state;
 }
@@ -113,15 +111,11 @@ export function BookingDetail() {
     );
   }
 
-  /* The same page for both sides: each sees the other person. */
   const { booking, as, allowedActions, review } = state.detail;
   const name = as === "customer" ? booking.provider.fullName : booking.customer.fullName;
   const justSent = as === "customer" && arrivedFromForm(location.state) && booking.status === "requested";
-  /* The chat opens once the cleaner accepts, and stays readable (not
-     writable) once the job is done. */
   const chatOpen = booking.status === "accepted" || booking.status === "completed";
   const other = as === "customer" ? booking.provider : booking.customer;
-  /* Re-read the booking quietly: no skeleton flash after an action. */
   const refresh = () => getBooking(id, locale).then((detail) => setState({ status: "done", detail }));
 
   return (
@@ -158,8 +152,6 @@ export function BookingDetail() {
         </p>
       </Reveal>
 
-      {/* minmax(0, 1fr): the main column never grows wider than its share,
-          whatever text is inside. */}
       <div className="mt-8 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="space-y-8">
           <Reveal>
@@ -210,14 +202,11 @@ export function BookingDetail() {
   );
 }
 
-/* ---------- where the booking is: a vertical timeline ---------- */
-
 type Step = "sent" | "response" | "cleaning" | "pay";
 type StepState = "done" | "current" | "upcoming";
 
 const STEPS: Step[] = ["sent", "response", "cleaning", "pay"];
 
-/* Which step the booking is at, read from its status. */
 const CURRENT_STEP: Partial<Record<BookingStatus, number>> = {
   requested: 1,
   accepted: 2,
@@ -236,17 +225,10 @@ function Progress({
   reviewed: boolean;
 }) {
   const { t, i18n } = useTranslation();
-  /* A finished job is over for the cleaner, and for the client once they
-     reviewed it: every step done. Until the review, "Pay and review" is
-     still the client's current step. */
   const finished = booking.status === "completed" && (as === "provider" || reviewed);
   const current = finished ? STEPS.length : CURRENT_STEP[booking.status];
-  /* The steps are worded for the reader: "Request sent" for the client,
-     "Request received" for the cleaner. */
   const steps = as === "customer" ? "bookingDetail.steps" : "bookingDetail.stepsProvider";
 
-  /* Declined and cancelled leave the normal path: no timeline, just what
-     happened and the way forward. */
   if (current === undefined) {
     return (
       <div className="rounded-field bg-sand p-4">
@@ -283,11 +265,9 @@ function Progress({
         return (
           <li
             key={step}
-            /* Screen readers announce "current step" on this item. */
             aria-current={stepState === "current" ? "step" : undefined}
             className="relative flex gap-4 pb-8 last:pb-0"
           >
-            {/* The line joining this dot to the next one. */}
             {!isLast && (
               <span
                 aria-hidden="true"
@@ -322,7 +302,6 @@ function StepDot({ state }: { state: StepState }) {
   if (state === "current") {
     return (
       <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full border-2 border-brand-600 bg-surface">
-        {/* A soft pulse: "this is where we are, waiting". */}
         <span className="absolute inset-0 animate-ping rounded-full bg-brand-500/30" />
         <span className="h-2.5 w-2.5 rounded-full bg-brand-600" />
       </span>
@@ -330,8 +309,6 @@ function StepDot({ state }: { state: StepState }) {
   }
   return <span className="relative h-8 w-8 shrink-0 rounded-full border-2 border-line bg-surface" />;
 }
-
-/* ---------- the client's review, once there is one ---------- */
 
 function ReviewCard({ review, as, name }: { review: BookingReview; as: Role; name: string }) {
   const { t, i18n } = useTranslation();
@@ -355,8 +332,6 @@ function ReviewCard({ review, as, name }: { review: BookingReview; as: Role; nam
   );
 }
 
-/* ---------- what was booked ---------- */
-
 function BookingDetails({ booking, as }: { booking: Booking; as: Role }) {
   const { t, i18n } = useTranslation();
 
@@ -373,7 +348,6 @@ function BookingDetails({ booking, as }: { booking: Booking; as: Role }) {
         <Row label={t("booking.duration")}>{t("booking.hoursCount", { count: booking.hours })}</Row>
         {booking.notes && (
           <Row label={t("bookingDetail.notes")}>
-            {/* Keeps the line breaks the customer typed. */}
             <span dir="auto" className="whitespace-pre-line [overflow-wrap:anywhere]">
               {booking.notes}
             </span>
@@ -384,7 +358,6 @@ function BookingDetails({ booking, as }: { booking: Booking; as: Role }) {
           <dd className="text-2xl font-semibold tracking-tight">{booking.price} MAD</dd>
         </div>
       </dl>
-      {/* The client pays, the cleaner is paid: each reads their own side. */}
       <p className="mt-3 text-xs text-muted">
         {t(as === "customer" ? "booking.priceNote" : "booking.priceNoteProvider")}
       </p>
@@ -401,12 +374,8 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   );
 }
 
-/* ---------- the other person and what the user can do ---------- */
-
-/* Actions that can't be undone ask first; accepting doesn't. */
 const NEEDS_CONFIRM: BookingTransition[] = ["decline", "complete", "cancel"];
 
-/* The order buttons appear in, main action first. */
 const ACTION_ORDER: BookingTransition[] = ["accept", "complete", "decline", "cancel"];
 
 function Actions({
@@ -431,8 +400,6 @@ function Actions({
   const open = booking.status === "requested" || booking.status === "accepted";
   const actions = ACTION_ORDER.filter((a) => allowedActions.includes(a));
 
-  /* Blocks a second click at once (disabled only applies at the next
-     render, so a fast double click would send the action twice). */
   const inFlight = useRef(false);
 
   async function run(action: BookingTransition) {
@@ -471,8 +438,6 @@ function Actions({
           )}
         </div>
       </div>
-      {/* The client sees the cleaner's public page; the cleaner sees the
-          client's user profile. */}
       <Link
         to={as === "customer" ? `/cleaners/${booking.provider.id}` : `/users/${booking.customer.id}`}
         className="mt-3 inline-block text-sm font-medium text-brand-600 hover:text-brand-700"
@@ -480,7 +445,6 @@ function Actions({
         {t("common.viewProfile")}
       </Link>
 
-      {/* The job is done and not reviewed yet: the next thing to do. */}
       {allowedActions.includes("review") && (
         <div className="mt-6 space-y-2 border-t border-line pt-6">
           <Link to={`/bookings/${booking.id}/review`} className={buttonClasses({ fullWidth: true })}>
@@ -493,8 +457,6 @@ function Actions({
 
       {open && (
         <div className="mt-6 space-y-3 border-t border-line pt-6">
-          {/* Takes the user to the conversation. Off while the request waits
-              for an answer: the chat opens once it's accepted. */}
           <Button
             fullWidth
             variant={actions.length > 0 && as === "provider" ? "secondary" : "primary"}

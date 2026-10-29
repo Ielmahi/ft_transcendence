@@ -25,8 +25,6 @@ const ROLES: { role: Role; icon: IconName }[] = [
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-/* ?role=provider preselects "Work as a cleaner" (for a future "Become a
-   cleaner" link); anything else means client. */
 function initialRole(value: string | null): Role {
   return value === "provider" ? "provider" : "customer";
 }
@@ -49,11 +47,8 @@ export function Register() {
   const [sending, setSending] = useState(false);
   usePageTitle(t("auth.register.title"));
 
-  /* A new cleaner goes on to create the profile clients search for. */
   if (auth.status === "user") return <Navigate to={auth.needsOnboarding ? "/onboarding" : next} replace />;
 
-  /* The same rules as the server, checked here only to answer faster. The
-     blocklist of common passwords stays on the server. */
   function validate(): Errors {
     const errors: Errors = {};
     if (!fullName.trim()) errors.fullName = t("errors.REQUIRED");
@@ -67,7 +62,6 @@ export function Register() {
 
   const errors: Errors = submitted ? { ...serverErrors, ...validate() } : serverErrors;
 
-  /* Typing in a field clears what the server said about it. */
   function edit(field: Field, setter: (value: string) => void) {
     return (value: string) => {
       setter(value);
@@ -84,8 +78,6 @@ export function Register() {
     setSending(true);
     setFormError(null);
     try {
-      /* The password is sent exactly as typed: never trimmed or changed. */
-      /* The language the page is in becomes the account's language. */
       const user = await auth.register({
         role,
         fullName: fullName.trim(),
@@ -93,12 +85,8 @@ export function Register() {
         password,
         locale: i18n.language as Locale,
       });
-      /* i18n.t, not t: login may have just switched to the account's
-         language, and t still speaks the old one. */
       toast(i18n.t("auth.register.welcome", { name: user.fullName }), "success");
     } catch (error) {
-      /* Iman's contract: INVALID_REGISTRATION with one detail per field,
-         translated from its code. */
       if (error instanceof ApiError && error.code === "INVALID_REGISTRATION" && error.details.length > 0) {
         const next: Errors = {};
         for (const detail of error.details) {
@@ -127,8 +115,6 @@ export function Register() {
       <p className="mt-2 text-muted">{t("auth.register.subtitle")}</p>
 
       <form noValidate onSubmit={onSubmit} className="mt-8 space-y-5">
-        {/* Real radio buttons, drawn as cards: arrow keys, focus and screen
-            reader announcements all come from the browser. */}
         <fieldset>
           <legend className="text-sm font-medium text-ink">{t("auth.register.roleLegend")}</legend>
           <div className="mt-2 grid grid-cols-2 gap-3">
@@ -163,7 +149,6 @@ export function Register() {
           </div>
         </fieldset>
 
-        {/* Google creates client accounts only: a cleaner signs up with the form. */}
         {role === "customer" && <GoogleButton next={next} className="" />}
 
         <Input
@@ -182,7 +167,6 @@ export function Register() {
           error={errors.email}
           onChange={(e) => edit("email", setEmail)(e.target.value)}
         />
-        {/* new-password: password managers offer to generate a strong one. */}
         <PasswordInput
           label={t("auth.password")}
           autoComplete="new-password"

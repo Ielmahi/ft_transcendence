@@ -1,10 +1,6 @@
 import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
-/* Accessible tabs (the WAI-ARIA tabs pattern). Only the selected tab is in the
-   Tab order; the arrow keys move between tabs, and selecting one shows its
-   panel. Used for the dashboard's booking statuses. */
-
 export type TabItem<T extends string> = {
   id: T;
   label: string;
@@ -26,7 +22,6 @@ export function Tabs<T extends string>({ items, value, onChange, children }: Tab
   const tabId = (id: T) => `${baseId}-tab-${id}`;
   const panelId = `${baseId}-panel`;
 
-  /* Wraps around: "next" on the last tab goes back to the first. */
   function select(index: number) {
     const target = (index + items.length) % items.length;
     const item = items[target];
@@ -36,7 +31,6 @@ export function Tabs<T extends string>({ items, value, onChange, children }: Tab
   }
 
   function onKeyDown(event: KeyboardEvent, index: number) {
-    /* "Next" is to the right in French and to the left in Arabic. */
     const rtl = i18n.dir() === "rtl";
     const next = rtl ? "ArrowLeft" : "ArrowRight";
     const previous = rtl ? "ArrowRight" : "ArrowLeft";
@@ -71,8 +65,6 @@ export function Tabs<T extends string>({ items, value, onChange, children }: Tab
               onKeyDown={(event) => onKeyDown(event, index)}
               className={[
                 "relative -mb-px flex shrink-0 items-center gap-2 rounded-t-field border-b-2 px-1 py-3 text-sm",
-                /* ring-inset: the bar scrolls sideways (overflow-x-auto), which
-                   would cut a ring drawn outside the button. */
                 "focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500",
                 selected
                   ? "border-brand-600 font-medium text-ink"

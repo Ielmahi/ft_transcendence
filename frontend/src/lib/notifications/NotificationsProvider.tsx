@@ -8,30 +8,18 @@ import {
 import { useAuth } from "../auth/AuthProvider";
 import { connectNotifications } from "../ws/notifications";
 
-/* The unread count and the live feed, shared by the header bell and the
-   /notifications page, so marking something read in one updates the other.
-   The count comes from the server (unreadTotal), never from adding up what
-   this tab happened to see. */
-
-/* What the lists hear: a new notification on top, or one to take away (a
-   friend request that was cancelled). */
 export type NotificationChange =
   | { type: "created"; notification: AppNotification }
   | { type: "deleted"; id: string };
 
 type Listener = (change: NotificationChange) => void;
-/* bookingId: a message was sent or read there. null: back online after a
-   drop, anything may have changed. */
 type ChatListener = (bookingId: string | null) => void;
 
 type NotificationsContextValue = {
   unread: number;
-  /* Called for each live change: the page and the open bell panel put a new
-     one at the top of their list, and drop a deleted one. */
   subscribe: (listener: Listener) => () => void;
   markRead: (notification: AppNotification) => Promise<void>;
   markAllRead: () => Promise<void>;
-  /* For the conversation list: the same socket also says when a chat moved. */
   subscribeChat: (listener: ChatListener) => () => void;
 };
 
@@ -54,11 +42,9 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     try {
       setUnread((await getNotifications({ limit: 1 })).unreadTotal);
     } catch {
-      /* the badge keeps its last value */
     }
   }, []);
 
-  /* Logged in: read the count, then listen. Logged out: nothing to show. */
   useEffect(() => {
     if (!userId) {
       setUnread(0);
@@ -70,13 +56,11 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         setUnread((n) => n + 1);
         listeners.current.forEach((listener) => listener({ type: "created", notification }));
       },
-      /* Unread or not, we can't tell from the id alone: the server says. */
       onDeleted: (id) => {
         void refresh();
         listeners.current.forEach((listener) => listener({ type: "deleted", id }));
       },
       onChatUpdated: (bookingId) => chatListeners.current.forEach((listener) => listener(bookingId)),
-      /* Back online after a drop: the counts may have changed meanwhile. */
       onReconnect: () => {
         void refresh();
         chatListeners.current.forEach((listener) => listener(null));
@@ -98,7 +82,6 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  /* The badge drops at once; if the server refuses, the real count comes back. */
   const markRead = useCallback(
     async (notification: AppNotification) => {
       if (notification.readAt) return;

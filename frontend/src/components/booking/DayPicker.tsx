@@ -1,22 +1,14 @@
 import { useTranslation } from "react-i18next";
 import { formatDayParts } from "../../lib/format";
 
-/* The booking day, as a row of the next days to tap, in the site's language
-   ("lun. 20 oct." / "الإثنين 20 أكتوبر"). Replaces <input type="date">, whose
-   format follows the browser (mm/dd/yyyy on an English Chrome) instead of the
-   page. Each day is a real radio button: arrow keys move between days and
-   screen readers announce "1 of 14". The row scrolls sideways on phones. */
-
 type DayPickerProps = {
   label: string;
-  value: string; // YYYY-MM-DD, "" when nothing is picked yet
+  value: string;
   onChange: (value: string) => void;
   error?: string;
-  days?: number; // how far ahead a client can book
+  days?: number;
 };
 
-/* YYYY-MM-DD in the user's own timezone. toISOString() would give the UTC
-   date, which is already tomorrow after midnight UTC. */
 function localKey(date: Date): string {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
@@ -32,8 +24,6 @@ export function DayPicker({ label, value, onChange, error, days = 14 }: DayPicke
   );
 
   return (
-    /* min-w-0: a fieldset is as wide as its content by default, so the row
-       of days would push the page sideways instead of scrolling. */
     <fieldset className="min-w-0 space-y-1" aria-invalid={error ? true : undefined}>
       <legend className="text-sm font-medium text-ink">{label}</legend>
 

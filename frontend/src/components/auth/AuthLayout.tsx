@@ -7,9 +7,6 @@ import { Logo } from "../ui/Logo";
 import { Rating } from "../ui/Rating";
 import { Reveal } from "../ui/Reveal";
 
-/* The frame of /login and /register: the form on one side, a green panel
-   about the product on the other. No site header: nothing to click away to
-   while signing in. On phones the panel is hidden, the form stays. */
 export function AuthLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
 
@@ -69,7 +66,6 @@ function AuthPanel() {
           ))}
         </ul>
 
-        {/* A client's review: the product speaking through a client. */}
         <figure className="mt-12 rounded-card bg-surface p-5 text-ink">
           <Rating value={5} size="sm" />
           <blockquote className="mt-3 text-sm leading-relaxed">“{t("auth.panel.quote")}”</blockquote>

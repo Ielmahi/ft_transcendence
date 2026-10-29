@@ -2,9 +2,6 @@ import { useTranslation } from "react-i18next";
 import { Container } from "../components/ui/Container";
 import { Skeleton } from "../components/ui/Skeleton";
 
-/* Shown for the instant a page is being downloaded (pages load on first
-   visit, see router.tsx): a title and a few lines in the page's place, so
-   the screen never goes blank. */
 export function PageFallback() {
   const { t } = useTranslation();
 

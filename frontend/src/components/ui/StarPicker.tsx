@@ -1,13 +1,9 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-/* Choosing 1 to 5 stars. Five real radio buttons drawn as stars: Tab reaches
-   the group, the arrow keys change the rating, and a screen reader says
-   "4 stars, Very good, 4 of 5". Hovering previews a rating before the click. */
-
 type StarPickerProps = {
   label: string;
-  value: number; // 0 = nothing chosen yet
+  value: number;
   onChange: (rating: number) => void;
   error?: string;
 };
@@ -54,7 +50,6 @@ export function StarPicker({ label, value, onChange, error }: StarPickerProps) {
           ))}
         </div>
 
-        {/* The word for the rating, so the stars aren't the only signal. */}
         <span aria-hidden="true" className="text-sm font-medium text-muted">
           {shown > 0 ? t(`review.levels.${shown}`) : ""}
         </span>

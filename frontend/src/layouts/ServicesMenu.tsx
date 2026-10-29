@@ -3,11 +3,6 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Icon, type IconName } from "../components/ui/Icon";
 
-/* "Services ▾" in the header: the two kinds of cleaning the site offers,
-   each with one line saying what it is, and a link to all the cleaners.
-   A disclosure (button + panel) like the user menu: closes on a click
-   outside, on Escape, or when a link is followed. */
-
 const SERVICES: { key: "regular" | "deep"; icon: IconName }[] = [
   { key: "regular", icon: "home" },
   { key: "deep", icon: "sparkle" },
