@@ -1,8 +1,3 @@
-/* An error answered by the API, in the shape agreed with the backend:
-   { "error": { "code": "NOT_FOUND", "message": "…", "details": [...] } }.
-   Screens branch on `code`, never on the English `message`, so the text shown
-   to the user comes from our translation files. */
-
 export type ErrorDetail = {
   field: string;
   code: string;
@@ -28,9 +23,6 @@ export function isNotFound(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404;
 }
 
-/* The same error with some codes renamed: where a module's own codes differ
-   from the ones the screens translate, its API file renames them, so the
-   screens keep one vocabulary. Anything else passes through unchanged. */
 export function renamed(
   error: unknown,
   codes: Record<string, string>,

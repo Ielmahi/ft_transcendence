@@ -1,9 +1,6 @@
 import type { ReactNode } from "react";
 import { Icon, type IconName } from "./Icon";
 
-/* Shown when a list comes back empty. It says what happened and what to do
-   next, so an empty result never looks like a broken page. */
-
 type EmptyStateProps = {
   icon?: IconName;
   title: string;

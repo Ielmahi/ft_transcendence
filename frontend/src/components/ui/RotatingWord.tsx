@@ -1,9 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 
-/* Cycles through a list of words in place: the current one slides out, the
-   next slides in. Used for the city in the hero headline. */
-
 type RotatingWordProps = {
   words: string[];
   intervalMs?: number;
@@ -23,8 +20,6 @@ export function RotatingWord({ words, intervalMs = 2400, className = "" }: Rotat
   const word = words[index] ?? words[0] ?? "";
 
   return (
-    /* Every word sits invisibly in the same grid cell, so the box is always as
-       wide as the longest one and the headline never reflows between words. */
     <span className={`inline-grid justify-items-start ${className}`}>
       {words.map((w) => (
         <span key={w} aria-hidden="true" className="invisible col-start-1 row-start-1">
@@ -32,9 +27,6 @@ export function RotatingWord({ words, intervalMs = 2400, className = "" }: Rotat
         </span>
       ))}
 
-      {/* mode="wait": the old word leaves before the new one enters.
-          No blur filter: a filter clips to the word's box, and Arabic letters
-          reach beyond it, which cut the word during the first frames. */}
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={word}

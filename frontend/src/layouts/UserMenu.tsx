@@ -8,17 +8,12 @@ import type { User } from "../lib/api/auth";
 import { getFriendRequests } from "../lib/api/friends";
 import { useAuth } from "../lib/auth/AuthProvider";
 
-/* The avatar in the header, opening a small panel: who you are, bookings
-   or jobs, settings, log out.
-   A "disclosure" (a button that shows/hides a panel, aria-expanded), not an
-   ARIA menu: a real menu promises arrow-key navigation, a disclosure doesn't. */
 export function UserMenu({ user }: { user: User }) {
   const { t } = useTranslation();
   const { logout } = useAuth();
   const navigate = useNavigate();
   const toast = useToast();
   const [open, setOpen] = useState(false);
-  /* Friend requests waiting for an answer, read each time the menu opens. */
   const [incoming, setIncoming] = useState(0);
   const panelId = useId();
   const ref = useRef<HTMLDivElement>(null);
@@ -35,7 +30,6 @@ export function UserMenu({ user }: { user: User }) {
     };
   }, [open]);
 
-  /* Closes on a click outside or on Escape, like every menu people know. */
   useEffect(() => {
     if (!open) return;
     function onPointerDown(event: PointerEvent) {
@@ -109,7 +103,6 @@ export function UserMenu({ user }: { user: User }) {
               </span>
             )}
           </Link>
-          {/* Also here because the header links are hidden on phones. */}
           <Link
             to="/dashboard"
             onClick={() => setOpen(false)}

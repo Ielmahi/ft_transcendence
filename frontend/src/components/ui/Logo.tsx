@@ -1,9 +1,5 @@
 import { useTranslation } from "react-i18next";
 
-/* The brand: a house with a zellige star and a sparkle, then the name.
-   Redrawn in SVG from the logo image, so it stays sharp at any size, has no
-   white box around it, and takes the brand colours from the tokens.
-   public/favicon.svg is the same drawing with the colours written in. */
 export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
   return (
     <svg viewBox="4 2 57 57" aria-hidden="true" className={className}>
@@ -29,14 +25,10 @@ export function LogoMark({ className = "h-8 w-8" }: { className?: string }) {
 
 export function Logo({ className = "" }: { className?: string }) {
   const { t } = useTranslation();
-  /* The brand name only: ".ma" is the web address, it stays in the tab
-     title, the footer copyright and the legal pages. */
   const [name] = t("brand").split(".");
 
   return (
     <span dir="ltr" className={`inline-flex items-center gap-2 ${className}`}>
-      {/* The sparkle sits above the roof, so the drawing's box is taller
-          than the house: nudged up, the house itself lines up with the text. */}
       <LogoMark className="h-8 w-8 -translate-y-[9%]" />
       <span className="font-display text-xl font-semibold leading-none tracking-tight text-ink group-data-[hero=true]/header:text-white">
         {name}

@@ -9,11 +9,6 @@ import { useAuth } from "../lib/auth/AuthProvider";
 import { formatRelative } from "../lib/format";
 import { useNotifications } from "../lib/notifications/NotificationsProvider";
 
-/* The 💬 button in the header: how many conversations wait for a reply, and
-   a panel with each booking's chat (who, the last message, when). A row opens
-   the booking, where the chat is. The list is loaded once for the badge, then
-   again each time the server says a chat moved (chat.updated). */
-
 const SHOWN = 8;
 
 export function MessagesMenu() {
@@ -25,8 +20,6 @@ export function MessagesMenu() {
   const [failed, setFailed] = useState(false);
   const panelId = useId();
   const ref = useRef<HTMLDivElement>(null);
-  /* Several events in a row (send, then read): one request at a time, and
-     one more after it if something happened meanwhile. */
   const loading = useRef(false);
   const again = useRef(false);
 
@@ -56,12 +49,10 @@ export function MessagesMenu() {
     return subscribeChat(() => void load());
   }, [load, subscribeChat]);
 
-  /* Opening the panel shows the latest state. */
   useEffect(() => {
     if (open) void load();
   }, [open, load]);
 
-  /* Closes on a click outside or on Escape. */
   useEffect(() => {
     if (!open) return;
     function onPointerDown(event: PointerEvent) {
@@ -78,7 +69,6 @@ export function MessagesMenu() {
     };
   }, [open]);
 
-  /* Conversations with something unread, not messages: like most messengers. */
   const waiting = items?.filter((c) => c.unreadCount > 0).length ?? 0;
   const badge = waiting > 9 ? "9+" : String(waiting);
 

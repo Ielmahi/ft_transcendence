@@ -1,7 +1,5 @@
 import { Skeleton } from "../ui/Skeleton";
 
-/* The loading version of CleanerCard: same frame, same proportions, so the
-   grid keeps its shape when the real cards replace it. */
 export function CleanerCardSkeleton() {
   return (
     <div className="space-y-3 rounded-card border border-line bg-surface p-5">

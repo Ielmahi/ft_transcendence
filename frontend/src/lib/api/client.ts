@@ -1,33 +1,15 @@
 import { ApiError, type ErrorDetail } from "./errors";
 import { getAccessToken, setAccessToken } from "./token";
 
-/* Every call to the backend goes through here, so the rules live in one place:
-
-   - paths are relative to /api/v1 (Vite's proxy in development, nginx in
-     production, so the browser only ever talks to its own origin);
-   - the access token, kept in memory (token.ts), goes in the Authorization
-     header;
-   - the refresh token is an HttpOnly cookie the browser sends by itself on
-     /api/v1/auth/*; JavaScript never sees it;
-   - a 401 means the access token expired (they live ~15 minutes): we get a
-     new one from /auth/refresh and replay the request once;
-   - an error answer becomes an ApiError with the server's code, which the
-     screens translate. */
-
 const BASE = "/api/v1";
 
 type Method = "GET" | "POST" | "PATCH" | "PUT" | "DELETE";
 
 type Options = {
-  /* A plain object is sent as JSON; FormData (file upload) as is. */
   body?: unknown;
-  /* false for the calls that don't need a logged-in user (login, register…). */
   auth?: boolean;
 };
 
-/* One refresh at a time. The server rotates the refresh token on every use,
-   so two refreshes sent together would make the second one fail (its cookie
-   was just replaced) and log the user out. Everyone waits for the same one. */
 let refreshing: Promise<string | null> | null = null;
 
 export function refreshAccessToken(): Promise<string | null> {
@@ -61,7 +43,6 @@ async function send(method: Method, path: string, { body, auth = true }: Options
   try {
     response = await fetch(`${BASE}${path}`, { method, headers, body: payload, credentials: "same-origin" });
   } catch {
-    /* No answer at all: offline, or the server is down. */
     throw new ApiError(0, "NETWORK_ERROR", "The server could not be reached.");
   }
 
@@ -73,15 +54,11 @@ async function send(method: Method, path: string, { body, auth = true }: Options
   return response;
 }
 
-/* The error in the agreed shape { error: { code, message, details } }. Some
-   modules still answer { error: "text" }: those get a code from the status,
-   so the screens show a sensible message anyway. */
 async function toApiError(response: Response): Promise<ApiError> {
   let data: unknown = null;
   try {
     data = await response.json();
   } catch {
-    /* no JSON body */
   }
   const error = (data as { error?: unknown } | null)?.error;
   if (error && typeof error === "object" && "code" in error) {

@@ -12,9 +12,6 @@ import { getNotifications, type AppNotification } from "../lib/api/notifications
 import { useNotifications } from "../lib/notifications/NotificationsProvider";
 import { usePageTitle } from "../lib/hooks/usePageTitle";
 
-/* /notifications: everything that happened (bookings, messages, reviews,
-   friends), newest first, with an Unread tab. The tab lives in the URL. */
-
 type Filter = "all" | "unread";
 
 type State =
@@ -33,7 +30,6 @@ export function Notifications() {
   const [attempt, setAttempt] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [markingAll, setMarkingAll] = useState(false);
-  /* Blocks a second click at once (disabled only applies at the next render). */
   const inFlight = useRef(false);
   usePageTitle(t("notifications.title"));
 
@@ -49,8 +45,6 @@ export function Notifications() {
     };
   }, [filter, attempt]);
 
-  /* New ones arrive on top while the page is open (both tabs: new = unread);
-     a deleted one (cancelled friend request) disappears. */
   useEffect(
     () =>
       subscribe((change) =>
@@ -100,7 +94,6 @@ export function Notifications() {
     try {
       await markAllRead();
       const now = new Date().toISOString();
-      /* In Unread, they're all gone; in All, they just lose their dot. */
       setState((s) =>
         s.status === "done"
           ? filter === "unread"

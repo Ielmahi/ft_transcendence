@@ -1,8 +1,5 @@
 import type { ReactNode } from "react";
 
-/* The page width. Sections that must reach the screen edges (hero, bands)
-   stay outside it and put a Container around their own text instead. */
-
 type ContainerProps = {
   children: ReactNode;
   className?: string;

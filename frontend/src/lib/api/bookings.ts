@@ -3,9 +3,6 @@ import { api } from "./client";
 import { ApiError, renamed, type ErrorDetail } from "./errors";
 import { cityLabel, type Page, type ServerCity } from "./providers";
 
-/* The bookings API (Oumaima): backend/src/modules/bookings. The screens see
-   one shape; these calls translate the server's into it. */
-
 export type BookingStatus = "requested" | "accepted" | "declined" | "completed" | "cancelled";
 
 export const BOOKING_STATUSES: BookingStatus[] = ["requested", "accepted", "completed", "declined", "cancelled"];
@@ -15,15 +12,15 @@ type Locale = "fr" | "ar" | "en";
 export type NewBooking = {
   providerId: string;
   address: string;
-  scheduledAt: string; // ISO date-time
-  hours: number; // 1 to 8
+  scheduledAt: string;
+  hours: number;
   notes?: string;
 };
 
 export type CreatedBooking = {
   id: string;
   status: BookingStatus;
-  price: number; // computed by the server: hours × the cleaner's hourly rate
+  price: number;
 };
 
 export type Person = { id: string; fullName: string; avatarUrl: string | null };
@@ -41,26 +38,19 @@ export type Booking = {
   createdAt: string;
 };
 
-/* What the current user may do on this booking right now. The server decides
-   from the status and who is asking, so the screens never copy those rules. */
 export type BookingAction = "accept" | "decline" | "complete" | "cancel" | "review";
 
-/* The actions that change the status; "review" has its own endpoint. */
 export type BookingTransition = Exclude<BookingAction, "review">;
 
-/* The client's review of a finished job, shown to both sides. */
 export type BookingReview = { rating: number; comment: string | null; createdAt: string };
 
 export type BookingDetail = {
   booking: Booking;
-  /* Which side the viewer is on: the page shows the other person. */
   as: Role;
   allowedActions: BookingAction[];
   review: BookingReview | null;
 };
 
-/* One row of a dashboard: GET /bookings. counterpart is the other person:
-   the cleaner for a client, the client for a cleaner. */
 export type BookingSummary = {
   id: string;
   status: BookingStatus;
@@ -73,7 +63,6 @@ export type BookingSummary = {
 
 export type BookingQuery = { as: Role; status: BookingStatus; page: number; perPage: number };
 
-/* counts: how many bookings in each status, for the numbers on the tabs. */
 export type BookingList = Page<BookingSummary> & { counts: Record<BookingStatus, number> };
 
 export const MIN_HOURS = 1;
@@ -84,9 +73,6 @@ export const NOTES_MAX = 500;
 
 type ServerPerson = { id: string; fullName: string; avatarPath: string | null };
 
-/* A booking as the server sends it (Prisma's rows): price is a Decimal, so a
-   string in JSON. The detail puts the city on the provider, the list on the
-   booking. */
 type ServerBooking = {
   id: string;
   status: BookingStatus;
@@ -128,8 +114,6 @@ function toReview(review: ServerBooking["review"]): BookingReview | null {
   return review && { rating: review.rating, comment: review.comment, createdAt: review.createdAt };
 }
 
-/* The server's validation codes are Zod's (TOO_SMALL, TOO_BIG): the form
-   translates ours, with the limits it shows. */
 function bookingDetail(detail: ErrorDetail): ErrorDetail {
   if (detail.field === "address" && detail.code === "TOO_SMALL") {
     return { ...detail, code: "ADDRESS_TOO_SHORT", params: { min: ADDRESS_MIN } };
@@ -143,9 +127,6 @@ function bookingDetail(detail: ErrorDetail): ErrorDetail {
   return detail;
 }
 
-/* The status rules, as the server applies them:
-   - the client can cancel until the job is done, then review it once;
-   - the cleaner accepts or declines a request, then completes or cancels. */
 function rulesFor(status: BookingStatus, side: Role, reviewed: boolean): BookingAction[] {
   if (side === "customer") {
     if (status === "requested" || status === "accepted") return ["cancel"];
@@ -156,9 +137,6 @@ function rulesFor(status: BookingStatus, side: Role, reviewed: boolean): Booking
   return [];
 }
 
-/* POST /api/v1/bookings
-   201 the new booking · 400 VALIDATION_FAILED · 403 FORBIDDEN (a cleaner)
-   404 PROVIDER_NOT_FOUND · 409 PROVIDER_UNAVAILABLE */
 export async function createBooking(input: NewBooking): Promise<CreatedBooking> {
   try {
     const booking = await api.post<ServerBooking>("/bookings", {
@@ -174,11 +152,6 @@ export async function createBooking(input: NewBooking): Promise<CreatedBooking> 
   }
 }
 
-/* GET /api/v1/bookings?role=customer|provider&status=&page=&perPage=
-   200 { data, total, page, perPage, totalPages }, latest date first.
-   The server sends neither the counts per status nor the actions per row:
-   one small request per status gives its total, and the row actions come
-   from the same rules as the server's (it still checks each one). */
 export async function listBookings(query: BookingQuery): Promise<BookingList> {
   const pageOf = (status: BookingStatus, page: number, perPage: number) =>
     api.get<ServerList>(
@@ -204,9 +177,6 @@ export async function listBookings(query: BookingQuery): Promise<BookingList> {
   return { data, page: list.page, perPage: list.perPage, total: list.total, counts };
 }
 
-/* GET /api/v1/bookings/:id
-   200 { booking, as, allowedActions, review } · 403 FORBIDDEN · 404 NOT_FOUND
-   Someone else's booking, or a malformed id, is shown as "not found" too. */
 export async function getBooking(id: string, locale: Locale): Promise<BookingDetail> {
   try {
     const detail = await api.get<{
@@ -229,8 +199,6 @@ export async function getBooking(id: string, locale: Locale): Promise<BookingDet
   }
 }
 
-/* POST /api/v1/bookings/:id/accept | decline | complete | cancel
-   200 the updated booking · 403 FORBIDDEN · 404 NOT_FOUND · 409 INVALID_TRANSITION */
 export async function runBookingAction(id: string, action: BookingTransition): Promise<{ status: BookingStatus }> {
   const booking = await api.post<ServerBooking>(`/bookings/${encodeURIComponent(id)}/${action}`);
   return { status: booking.status };

@@ -13,11 +13,6 @@ import { Input } from "../ui/Input";
 import { Select } from "../ui/Select";
 import { Textarea } from "../ui/Textarea";
 
-/* The fields of a cleaner profile (city, hourly rate, bio), with their rules.
-   One component for onboarding and Settings, so the two can never ask for
-   different things. */
-
-/* What the inputs hold: text, as typed. Turned into numbers only when sent. */
 export type ProviderValues = {
   cityId: string;
   hourlyRate: string;
@@ -33,12 +28,10 @@ export function valuesFrom(profile: MyProviderProfile): ProviderValues {
   return { cityId: profile.cityId, hourlyRate: String(profile.hourlyRate), bio: profile.bio ?? "" };
 }
 
-/* What the API receives. An empty bio is sent as null: "no bio". */
 export function toApi(values: ProviderValues): NewProviderProfile {
   return { cityId: values.cityId, hourlyRate: Number(values.hourlyRate), bio: values.bio.trim() || null };
 }
 
-/* The server's rules, checked here only to answer faster. */
 export function validateProvider(values: ProviderValues, t: TFunction): ProviderErrors {
   const errors: ProviderErrors = {};
   if (!values.cityId) errors.cityId = t("errors.REQUIRED");
@@ -53,7 +46,6 @@ export function validateProvider(values: ProviderValues, t: TFunction): Provider
   return errors;
 }
 
-/* VALIDATION_FAILED details, translated from their code, onto our fields. */
 export function errorsFromDetails(details: ErrorDetail[], t: TFunction): ProviderErrors {
   const errors: ProviderErrors = {};
   for (const detail of details) {
@@ -96,8 +88,6 @@ export function ProviderFields({ values, errors, cities, onChange, rateHint }: P
         ))}
       </Select>
 
-      {/* type="number" brings the numeric keyboard on phones; min/max/step
-          match the server's rule. */}
       <Input
         label={t("provider.rate")}
         type="number"

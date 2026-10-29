@@ -13,7 +13,6 @@ import { useAuth } from "../lib/auth/AuthProvider";
 import { useCities } from "../lib/hooks/useCities";
 import { usePageTitle } from "../lib/hooks/usePageTitle";
 
-/* What makes the service trustworthy, each backed by a real rule of the app. */
 const TRUST: { key: string; icon: IconName }[] = [
   { key: "reviews", icon: "shield" },
   { key: "price", icon: "tag" },
@@ -28,16 +27,10 @@ export function Landing() {
   const { status } = useAuth();
   const navigate = useNavigate();
   const cityOptions = useCities();
-  /* The home page: the brand alone, "M3allem.ma". */
   usePageTitle();
-  /* No city until the visitor picks one: the headline then cycles through
-     example cities, and the search box says "Choose a city" instead of
-     showing a city the headline doesn't name. */
   const [city, setCity] = useState("");
   const cities = t("landing.cities", { returnObjects: true }) as string[];
 
-  /* The hero search is a real form: submitting it opens the results page with
-     the chosen city already in the URL, or every city if none was picked. */
   function onSearch(event: FormEvent) {
     event.preventDefault();
     navigate(city ? `/cleaners?city=${city}` : "/cleaners");
@@ -49,20 +42,6 @@ export function Landing() {
 
   return (
     <div>
-      {/* ---------- hero: a photo of the moment the site is for, the search on top ----------
-          A client welcoming an independent cleaner at the door. The photo
-          fills the section; a dark gradient on the text side keeps the white
-          text readable. In Arabic the text moves to the right, so the photo
-          is mirrored to keep the people on the side without text (it holds
-          no writing, so mirroring changes nothing else). */}
-      {/* From laptop width the hero is as tall as the photo would be, but never
-          taller than the screen minus a band, so the next section always peeks
-          out and the page invites a scroll. What doesn't fit is cut from the bottom (the floor),
-          never the heads. On phones the text needs the height, so the photo
-          covers instead. */}
-      {/* -mt-16/-mt-20: the hero slides under the sticky header (4rem, 5rem
-          from laptop width), which is
-          transparent here, so the photo reaches the top of the page. */}
       <section className="relative isolate -mt-16 overflow-hidden bg-ink lg:-mt-20 lg:h-[min(calc(56.25vw+5rem),calc(100svh-8rem))]">
         <img
           src="/images/hero.webp"
@@ -76,24 +55,15 @@ export function Landing() {
           aria-hidden="true"
           className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/90 via-ink/60 to-ink/10 rtl:bg-gradient-to-l"
         />
-        {/* A light shade at the top, so the white header text reads on the
-            bright part of the photo too. */}
         <div aria-hidden="true" className="absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-b from-ink/60 to-transparent" />
 
-        {/* No entrance animation up here: the first thing a visitor sees is on
-            screen at once, not fading in. Sections further down still reveal
-            as they scroll into view. */}
         <Container className="flex min-h-[38rem] flex-col justify-center pb-16 pt-32 sm:min-h-[42rem] sm:pb-24 sm:pt-36 lg:h-full lg:min-h-0 lg:pb-0 lg:pt-20">
           <div className="max-w-3xl">
             <p className="text-sm font-medium text-brand-100">{t("landing.badge")}</p>
 
             <h1 className="mt-4 font-display text-4xl font-semibold leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
               {t("landing.titleBefore")}
-              {/* The city on its own line: the box is as wide as the longest
-                  city, so on the same line it would push a lone word down. */}
               <br />
-              {/* Example cities, in turn, always: the headline says the service
-                  covers several cities; the search below picks one. */}
               <RotatingWord words={cities} className="text-brand-500" />
             </h1>
 
@@ -130,9 +100,6 @@ export function Landing() {
         </Container>
       </section>
 
-      {/* ---------- why trust it: a forest panel, the cleaner at work and the four guarantees ---------- */}
-      {/* No scroll animation here: the top of this panel is already on screen
-          under the hero, and hidden until scrolled it read as an empty block. */}
       <Container className="py-16">
         <div className="grid gap-10 rounded-card bg-forest p-6 text-white sm:p-10 lg:grid-cols-2 lg:items-center lg:gap-14 lg:p-14">
           <div>
@@ -145,8 +112,6 @@ export function Landing() {
               <span className="text-brand-500">{t("landing.trust.headingHighlight")}</span>
             </h2>
             <p className="mt-4 max-w-md text-white/75">{t("landing.trust.text")}</p>
-            {/* The same cleaner as in the hero, now at work: one person,
-                independent, which is what the site connects you with. */}
             <img
               src="/images/why.webp"
               srcSet="/images/why-700.webp 700w, /images/why.webp 1200w"
@@ -173,7 +138,6 @@ export function Landing() {
         </div>
       </Container>
 
-      {/* ---------- the two services: what each one includes ---------- */}
       <section className="border-y border-line bg-surface">
         <Container className="py-16 sm:py-20">
           <Reveal>
@@ -192,7 +156,6 @@ export function Landing() {
         </Container>
       </section>
 
-      {/* ---------- how it works (anchor for the footer link) ---------- */}
       <section id="how" className="scroll-mt-20">
         <Container className="py-16">
           <Reveal>
@@ -207,14 +170,9 @@ export function Landing() {
         </Container>
       </section>
 
-      {/* ---------- for cleaners: the other side of the marketplace ----------
-          Only for visitors: a logged-in client can't become a cleaner with the
-          same account, and a cleaner already is one. */}
       {status === "guest" && (
         <Container className="py-16">
           <Reveal>
-            {/* The portrait was shot on the panel's own green, so it sits on the
-                panel's bottom edge with no visible frame. */}
             <div className="grid overflow-hidden rounded-card bg-forest text-white lg:grid-cols-[1.4fr_1fr]">
               <div className="px-6 py-10 sm:px-12 sm:py-14">
                 <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-brand-500">
@@ -247,8 +205,6 @@ export function Landing() {
                   loading="lazy"
                   className="absolute inset-x-0 bottom-0 mx-auto h-full w-auto max-w-none object-contain object-bottom"
                 />
-                {/* The studio backdrop is not perfectly even: its sides and top
-                    fade into the panel's green, so no rectangle shows. */}
                 <div aria-hidden="true" className="absolute inset-y-0 start-0 w-1/3 bg-gradient-to-r from-forest to-transparent rtl:bg-gradient-to-l" />
                 <div aria-hidden="true" className="absolute inset-y-0 end-0 w-1/3 bg-gradient-to-l from-forest to-transparent rtl:bg-gradient-to-r" />
                 <div aria-hidden="true" className="absolute inset-x-0 top-0 h-1/4 bg-gradient-to-b from-forest to-transparent" />
@@ -258,9 +214,6 @@ export function Landing() {
         </Container>
       )}
 
-      {/* ---------- questions (anchor for the footer link): the big two-tone
-          title across the top, then a client booking from her sofa beside
-          the answers ---------- */}
       <section id="faq" className="scroll-mt-20">
         <Container className="pb-20">
           <Reveal>
@@ -276,7 +229,6 @@ export function Landing() {
           </Reveal>
 
           <div className="mt-10 grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
-            {/* The list sets the row's height; the photo fills that frame. */}
             <div className="relative hidden lg:block">
               <img
                 src="/images/faq.webp"

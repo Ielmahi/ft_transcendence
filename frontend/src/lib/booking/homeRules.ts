@@ -1,12 +1,3 @@
-/* Shared by the booking form and the price simulator on the home page, so
-   both always give the same hours.
-
-   Customers don't know how long a cleaning takes, so they don't guess: two
-   easy questions about the home set the duration. It is also the MINIMUM:
-   a client can add hours, never book less than the home needs, so the
-   cleaner is always paid for the real work. Payment happens directly after
-   the job, for the time actually worked and never below this minimum.
-   Rough figures from common practice, to tune with real bookings. */
 export type HomeSize = "studio" | "rooms2" | "rooms3" | "rooms4" | "house";
 export type CleaningType = "regular" | "deep";
 

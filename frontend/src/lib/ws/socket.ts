@@ -1,22 +1,8 @@
 import { refreshAccessToken } from "../api/client";
 import { getAccessToken } from "../api/token";
 
-/* One live connection to the server (chat of a booking, or notifications),
-   with the rules both need, in one place:
-
-   - the access token goes in the protocol list ["chat", "auth.<token>"],
-     never in the URL: URLs end up in server logs and browser history;
-   - the server closes with 1008 when the token expires: we get a new one
-     and reconnect at once;
-   - any other drop (server restart, network): we reconnect after a short
-     wait that grows each time (1 s, 2 s, 4 s… up to 30 s);
-   - after a reconnection, onReconnect lets the screen reload what it may
-     have missed while offline (live delivery is best effort).
-
-   Returns the function that closes the connection for good. */
-
 type Options = {
-  path: string; // "/ws/notifications", "/ws/chat/bookings/<id>"
+  path: string;
   protocol: "chat" | "notifications";
   onEvent: (event: { type?: string } & Record<string, unknown>) => void;
   onReconnect?: () => void;
@@ -31,8 +17,6 @@ export function openSocket({ path, protocol, onEvent, onReconnect }: Options): (
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   async function connect(isRetry: boolean) {
-    /* A retry after a failed handshake may be an expired token: get a fresh
-       one first. No session at all: nothing to connect to. */
     let token = isRetry && failures > 0 ? await refreshAccessToken() : getAccessToken();
     if (!token && !isRetry) token = await refreshAccessToken();
     if (stopped) return;
@@ -51,15 +35,12 @@ export function openSocket({ path, protocol, onEvent, onReconnect }: Options): (
       try {
         onEvent(JSON.parse(String(message.data)));
       } catch {
-        /* not JSON: ignored */
       }
     };
     current.onclose = (event) => {
       if (socket === current) socket = null;
       if (stopped) return;
       if (event.code === 1008) {
-        /* Token expired or account disabled: a new token reconnects; no new
-           token means the session is over, so we stay closed. */
         void refreshAccessToken().then((fresh) => fresh && !stopped && void connect(true));
         return;
       }
@@ -77,8 +58,6 @@ export function openSocket({ path, protocol, onEvent, onReconnect }: Options): (
     const current = socket;
     socket = null;
     if (!current) return;
-    /* Closing a socket that is still connecting prints a browser warning:
-       let it open, then close it straight away. */
     if (current.readyState === WebSocket.CONNECTING) current.onopen = () => current.close(1000);
     else current.close(1000);
   };

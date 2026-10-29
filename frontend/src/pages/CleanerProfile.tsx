@@ -45,9 +45,6 @@ export function CleanerProfile() {
   const [attempt, setAttempt] = useState(0);
   usePageTitle(profile.status === "done" ? profile.profile.fullName : undefined);
 
-  /* The profile: reloads when the id changes (another cleaner) or the language
-     changes (the city name comes translated). Same stale-answer guard as the
-     search page. */
   useEffect(() => {
     let current = true;
     setProfile({ status: "loading" });
@@ -99,7 +96,6 @@ export function CleanerProfile() {
   const cleaner = profile.profile;
 
   return (
-    /* pb-28 on phones: room for the pinned booking bar at the bottom. */
     <Container className="pb-28 pt-10 lg:py-10">
       <Link
         to="/cleaners"
@@ -113,13 +109,9 @@ export function CleanerProfile() {
       </Link>
 
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[1fr_20rem]">
-        {/* ---------- main column ---------- */}
         <div className="space-y-8">
           <Reveal>
-            {/* Flat header: avatar beside the name, no cover band. */}
             <header className="rounded-card border border-line bg-surface p-6">
-              {/* Phones: the availability badge goes above, so the name and
-                  its details get the full width next to the avatar. */}
               <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:gap-5">
                 <div className="flex min-w-0 flex-1 items-center gap-5">
                   <Avatar name={cleaner.fullName} src={cleaner.avatarUrl} size="lg" />
@@ -167,11 +159,9 @@ export function CleanerProfile() {
             </Reveal>
           )}
 
-          {/* key: another cleaner means a fresh section, back on page 1. */}
           <ReviewsSection key={cleaner.id} cleanerId={cleaner.id} total={cleaner.reviewCount} />
         </div>
 
-        {/* ---------- booking box: follows the scroll on desktop ---------- */}
         <aside className="h-fit lg:sticky lg:top-24">
           <Reveal delay={0.1}>
             <div className="rounded-card border border-line bg-surface p-6">
@@ -181,8 +171,6 @@ export function CleanerProfile() {
               </p>
               <p className="mt-2 text-sm text-muted">{t("profile.priceNote")}</p>
 
-              {/* Only clients book: the server refuses POST /bookings from a
-                  cleaner account, so the button isn't offered at all. */}
               {user?.role === "provider" ? (
                 <p className="mt-6 rounded-field bg-sand px-4 py-3 text-sm text-muted">
                   {t("profile.providerCantBook")}
@@ -220,8 +208,6 @@ export function CleanerProfile() {
         </aside>
       </div>
 
-      {/* Phones: the booking box sits under every review, so the price and the
-          button also stay pinned at the bottom of the screen. */}
       {user?.role !== "provider" && cleaner.isAvailable && (
         <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-line bg-surface px-4 py-3 shadow-[0_-4px_16px_rgb(0_0_0/0.06)] lg:hidden">
           <p className="text-xl font-semibold tracking-tight">
@@ -237,8 +223,6 @@ export function CleanerProfile() {
     </Container>
   );
 }
-
-/* ---------- the reviews section: its own loading, its own pages ---------- */
 
 function ReviewsSection({ cleanerId, total }: { cleanerId: string; total: number }) {
   const { t, i18n } = useTranslation();
@@ -324,8 +308,6 @@ function ReviewsSection({ cleanerId, total }: { cleanerId: string; total: number
     </section>
   );
 }
-
-/* ---------- loading version of the whole page ---------- */
 
 function ProfileSkeleton() {
   const { t } = useTranslation();

@@ -19,7 +19,6 @@ const variants: Record<Variant, string> = {
   primary: "bg-brand-600 text-white hover:bg-brand-700",
   secondary: "bg-surface text-ink border border-line hover:bg-sand",
   ghost: "bg-transparent text-brand-600 hover:bg-brand-50",
-  /* Only for confirming something destructive (cancel, delete). */
   danger: "bg-danger text-white hover:bg-danger/90",
 };
 
@@ -29,9 +28,6 @@ const sizes: Record<Size, string> = {
   lg: "h-13 px-7 text-lg",
 };
 
-/* Exported so a <Link> can look exactly like a button without duplicating
-   these classes. Use it only when the action is a navigation; anything that
-   performs an action stays a real <button>. */
 export function buttonClasses(
   options: {
     variant?: Variant;

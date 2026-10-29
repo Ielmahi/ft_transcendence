@@ -1,7 +1,3 @@
-/* The project's own icon set. Every icon is drawn on the same 24x24 grid with
-   the same stroke, so they read as one family, and takes its colour from the
-   surrounding text through currentColor. */
-
 const PATHS = {
   search: ["M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z", "M21 21l-4.35-4.35"],
   pin: [
@@ -54,15 +50,11 @@ const PATHS = {
 
 export type IconName = keyof typeof PATHS;
 
-/* Icons that point "forward". In Arabic forward is to the left, so these are
-   mirrored; a calendar or a bell must never be. */
 const DIRECTIONAL: IconName[] = ["arrow"];
 
 type IconProps = {
   name: IconName;
   className?: string;
-  /* Give a label only when the icon carries meaning on its own, e.g. a close
-     button with no text. Next to a word, it stays silent. */
   label?: string;
 };
 

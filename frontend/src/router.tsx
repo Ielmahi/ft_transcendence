@@ -7,10 +7,6 @@ import { ScrollToTop } from "./layouts/ScrollToTop";
 import { useAuth } from "./lib/auth/AuthProvider";
 import { Landing } from "./pages/Landing";
 
-/* Each page is downloaded the first time it is opened, not with the home
-   page: the first load stays small. The landing page is the exception, it is
-   what most visitors open first. While a page downloads, the frame (header,
-   footer) stays and a short placeholder shows (see PageFallback). */
 function page<K extends string>(load: () => Promise<Record<K, ComponentType>>, name: K) {
   return lazy(() => load().then((module) => ({ default: module[name] })));
 }
@@ -33,11 +29,6 @@ const Settings = page(() => import("./pages/Settings"), "Settings");
 const Terms = page(() => import("./pages/Terms"), "Terms");
 const UiKit = page(() => import("./pages/UiKit"), "UiKit");
 const UserProfile = page(() => import("./pages/UserProfile"), "UserProfile");
-
-/* Address -> page. Routes nested inside AppShell share the header and footer
-   (the page appears in its <Outlet />). Login and register have their own
-   full-screen layout.
-   Routes inside RequireAuth ask a guest to log in first. */
 
 export function AppRoutes() {
   return (
@@ -91,8 +82,6 @@ export function AppRoutes() {
   );
 }
 
-/* The landing page sells cleanings to clients. A cleaner's home is their
-   jobs, so a logged-in cleaner goes straight there. */
 function Home() {
   const { user } = useAuth();
   if (user?.role === "provider") return <Navigate to="/dashboard" replace />;

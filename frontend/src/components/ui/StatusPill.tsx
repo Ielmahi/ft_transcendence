@@ -1,7 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { BookingStatus } from "../../lib/api/bookings";
 
-/* Re-exported so screens can import the pill and the status type together. */
 export type { BookingStatus };
 
 type StatusPillProps = {

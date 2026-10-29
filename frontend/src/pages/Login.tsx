@@ -22,8 +22,6 @@ export function Login() {
   const auth = useAuth();
   const toast = useToast();
   const [params] = useSearchParams();
-  /* Back from Google, ?next= is gone: it waited in sessionStorage. Read once,
-     then forgotten, so a later login doesn't jump to an old page. */
   const [next] = useState(() => safeNext(params.get("next") ?? googleNext()));
   useEffect(() => forgetGoogleNext(), []);
   const googleError = params.get("error");
@@ -37,8 +35,6 @@ export function Login() {
   );
   usePageTitle(t("auth.login.title"));
 
-  /* Already logged in (or just did): go where the user was heading. */
-  /* A cleaner who never finished onboarding finishes it first. */
   if (auth.status === "user") return <Navigate to={auth.needsOnboarding ? "/onboarding" : next} replace />;
 
   function validate(): Errors {
@@ -60,17 +56,10 @@ export function Login() {
     setFormError(null);
     try {
       const user = await auth.login(email.trim(), password);
-      /* i18n.t, not t: login may have just switched to the account's
-         language, and t still speaks the old one. */
       toast(i18n.t("auth.login.welcome", { name: user.fullName }), "success");
     } catch (error) {
-      /* One message for "unknown email" and "wrong password", on purpose: the
-         server doesn't say which, so the form can't reveal who has an account. */
       if (error instanceof ApiError && (error.code === "INVALID_CREDENTIALS" || error.code === "ACCOUNT_DISABLED")) {
         setFormError(t(`errors.${error.code}`));
-        /* The password is emptied for a new try; validation waits for the
-           next submit, so the empty field isn't flagged "required" as a
-           second error under the real one. */
         setPassword("");
         setSubmitted(false);
       } else {
@@ -101,7 +90,6 @@ export function Login() {
             setFormError(null);
           }}
         />
-        {/* autoComplete="current-password" lets password managers fill it in. */}
         <PasswordInput
           label={t("auth.password")}
           autoComplete="current-password"
@@ -149,6 +137,5 @@ function forgetGoogleNext(): void {
   try {
     sessionStorage.removeItem(GOOGLE_NEXT_KEY);
   } catch {
-    /* nothing to forget */
   }
 }

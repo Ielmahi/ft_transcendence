@@ -2,12 +2,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "../ui/Icon";
 
-/* The questions people ask before booking, one white card each. One answer
-   open at a time (the first one to start with), a plus that turns into a
-   minus. Real buttons with aria-expanded, so keyboards and screen readers
-   know what each one does. */
-
-/* Things the guarantees above the page don't already say. */
 const QUESTIONS = ["pay", "duration", "rebook", "pros", "cities", "languages"] as const;
 
 export function Faq() {
