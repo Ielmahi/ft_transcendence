@@ -145,7 +145,7 @@ export class BookingService {
         const allowedActions: string[] = [];
 
         if (booking.status === "requested") {
-            if (isProvider) allowedActions.push("accept", "decline", "cancel");
+            if (isProvider) allowedActions.push("accept", "decline");
             if (isCustomer) allowedActions.push("cancel");
         } else if (booking.status === "accepted") {
             if (isProvider) allowedActions.push("complete");
