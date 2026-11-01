@@ -173,7 +173,7 @@ export function MessagesMenu() {
             onClick={() => setOpen(false)}
             className="block border-t border-line px-4 py-3 text-center text-sm font-medium text-brand-600 hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500"
           >
-            {t("inbox.seeBookings")}
+            {t(user?.role === "provider" ? "inbox.seeJobs" : "inbox.seeBookings")}
           </Link>
         </div>
       )}

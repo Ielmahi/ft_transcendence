@@ -55,10 +55,16 @@ export async function uploadAvatar(file: File): Promise<{ avatarUrl: string }> {
   return api.post<{ avatarUrl: string }>("/users/me/avatar", body);
 }
 
+type ServerPublicUser = Omit<PublicUser, "friendship" | "friendRequestId"> & { friendship: string };
+
 export async function getUser(id: string): Promise<PublicUser> {
-  const data = await api.get<Omit<PublicUser, "friendship" | "friendRequestId"> & { friendship: string }>(
-    `/users/${id}`,
-  );
+  let data: ServerPublicUser;
+  try {
+    data = await api.get<ServerPublicUser>(`/users/${encodeURIComponent(id)}`);
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 400) throw new ApiError(404, "NOT_FOUND", "User not found");
+    throw error;
+  }
   let friendship: Friendship = data.friendship === "friends" ? "friends" : "none";
   let friendRequestId: string | null = null;
   if (data.friendship === "pending") {

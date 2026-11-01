@@ -22,6 +22,7 @@ import {
 } from "../lib/api/friends";
 import { formatDate } from "../lib/format";
 import { usePageTitle } from "../lib/hooks/usePageTitle";
+import { useNotifications } from "../lib/notifications/NotificationsProvider";
 
 type Tab = "friends" | "received" | "sent";
 const TABS: Tab[] = ["friends", "received", "sent"];
@@ -66,6 +67,15 @@ export function Friends() {
   const reload = useCallback(
     () => loadAll().then((data) => setState({ status: "done", data }), () => {}),
     [],
+  );
+
+  const { subscribe, markRequestRead } = useNotifications();
+  useEffect(
+    () =>
+      subscribe((change) => {
+        if (change.type === "deleted" || change.notification.type.startsWith("friend_")) void reload();
+      }),
+    [subscribe, reload],
   );
 
   async function run(id: string, action: () => Promise<unknown>, done: string, variant: "success" | "info") {
@@ -170,7 +180,10 @@ export function Friends() {
                       onClick={() =>
                         run(
                           request.id,
-                          () => acceptFriendRequest(request.id),
+                          async () => {
+                            await acceptFriendRequest(request.id);
+                            void markRequestRead(request.id);
+                          },
                           t("friends.toast.accepted", { name: request.from.fullName }),
                           "success",
                         )
@@ -183,7 +196,15 @@ export function Friends() {
                       size="sm"
                       disabled={busyId !== null}
                       onClick={() =>
-                        run(request.id, () => deleteFriendRequest(request.id), t("friends.toast.declined"), "info")
+                        run(
+                          request.id,
+                          async () => {
+                            await deleteFriendRequest(request.id);
+                            void markRequestRead(request.id);
+                          },
+                          t("friends.toast.declined"),
+                          "info",
+                        )
                       }
                     >
                       {t("friends.decline")}

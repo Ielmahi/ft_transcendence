@@ -111,6 +111,7 @@
   },
   "common": {
     "perHour": "MAD/h",
+    "currency": "MAD",
     "seeAll": "Voir tous les professionnels",
     "viewProfile": "Voir le profil",
     "unavailable": "Indisponible",
@@ -592,7 +593,8 @@
       "title": "Pas encore de conversation",
       "text": "La messagerie s'ouvre dès qu'une réservation est acceptée."
     },
-    "seeBookings": "Voir mes réservations"
+    "seeBookings": "Voir mes réservations",
+    "seeJobs": "Voir mes missions"
   },
   "review": {
     "title": "Comment s'est passé le ménage avec {{name}} ?",

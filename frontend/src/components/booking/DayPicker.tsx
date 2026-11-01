@@ -32,7 +32,7 @@ export function DayPicker({ label, value, onChange, error, days = 14 }: DayPicke
           const key = localKey(date);
           const { weekday, day, month } = formatDayParts(date, i18n.language);
           return (
-            <label key={key} className="shrink-0 snap-start">
+            <label key={key} className="relative shrink-0 snap-start">
               <input
                 type="radio"
                 name="booking-day"

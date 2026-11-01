@@ -88,11 +88,11 @@ function PhotoSection({ user }: { user: User }) {
     setError(null);
 
     if (!AVATAR_TYPES.includes(file.type)) {
-      setError(t("errors.BAD_TYPE"));
+      setError("errors.BAD_TYPE");
       return;
     }
     if (file.size > AVATAR_MAX_MB * 1024 * 1024) {
-      setError(t("errors.FILE_TOO_LARGE", { max: AVATAR_MAX_MB }));
+      setError("errors.FILE_TOO_LARGE");
       return;
     }
 
@@ -103,9 +103,9 @@ function PhotoSection({ user }: { user: User }) {
       toast(t("settings.photo.saved"), "success");
     } catch (err) {
       if (err instanceof ApiError && (err.code === "BAD_TYPE" || err.code === "FILE_TOO_LARGE")) {
-        setError(t(`errors.${err.code}`, { max: AVATAR_MAX_MB }));
+        setError(`errors.${err.code}`);
       } else {
-        setError(t("settings.failed"));
+        setError("settings.failed");
       }
     } finally {
       setUploading(false);
@@ -132,7 +132,7 @@ function PhotoSection({ user }: { user: User }) {
           <p className="mt-2 text-sm text-muted">{t("settings.photo.hint", { max: AVATAR_MAX_MB })}</p>
           {error && (
             <p role="alert" className="mt-2 text-sm text-danger">
-              {error}
+              {t(error, { max: AVATAR_MAX_MB })}
             </p>
           )}
         </div>

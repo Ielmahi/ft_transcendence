@@ -26,6 +26,8 @@ import { getMyProvider } from "../lib/api/providers";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { formatDateTime } from "../lib/format";
 import { usePageTitle } from "../lib/hooks/usePageTitle";
+import { bookingIdOf } from "../lib/notifications/describe";
+import { useNotifications } from "../lib/notifications/NotificationsProvider";
 
 const PER_PAGE = 10;
 
@@ -38,6 +40,7 @@ function parseStatus(value: string | null): BookingStatus {
 export function Dashboard() {
   const { t } = useTranslation();
   const { user, providerProfile, needsOnboarding, setProviderProfile } = useAuth();
+  const { subscribe } = useNotifications();
   const [params, setParams] = useSearchParams();
   const role = user?.role;
   usePageTitle(t(user?.role === "provider" ? "nav.myJobs" : "nav.myBookings"));
@@ -53,6 +56,17 @@ export function Dashboard() {
       current = false;
     };
   }, [role, setProviderProfile]);
+
+  useEffect(() => {
+    if (role !== "provider") return;
+    return subscribe((change) => {
+      if (change.type !== "created" || change.notification.type !== "review_received") return;
+      getMyProvider().then(
+        ({ providerProfile: fresh }) => setProviderProfile(fresh),
+        () => {},
+      );
+    });
+  }, [role, subscribe, setProviderProfile]);
 
   if (!user) return null;
   const as = user.role;
@@ -148,6 +162,15 @@ function BookingTabs({
   );
 
   useEffect(() => load(false), [load, attempt]);
+
+  const { subscribe } = useNotifications();
+  useEffect(
+    () =>
+      subscribe((change) => {
+        if (change.type === "created" && bookingIdOf(change.notification)) load(true);
+      }),
+    [subscribe, load],
+  );
 
   const inFlight = useRef(false);
 
@@ -292,7 +315,9 @@ function BookingRow({
         </Link>
         <p className="mt-0.5 text-sm text-muted">
           {formatDateTime(booking.scheduledAt, i18n.language)} · {t("booking.hoursCount", { count: booking.hours })} ·{" "}
-          <span className="font-medium text-ink">{booking.price} MAD</span>
+          <span className="font-medium text-ink">
+            {booking.price} {t("common.currency")}
+          </span>
         </p>
       </div>
 

@@ -46,11 +46,12 @@ export function AppShell() {
   const loginHref = `/login?next=${encodeURIComponent(pathname)}`;
   const dashboardLabel = t(isProvider ? "nav.myJobs" : "nav.myBookings");
 
-  const mobileLinks: { to: string; label: string; icon: IconName }[] = [
-    { to: "/", label: t("nav.home"), icon: "home" },
-  ];
-  if (!isProvider) mobileLinks.push({ to: "/cleaners", label: t("nav.findCleaner"), icon: "search" });
-  mobileLinks.push({ to: "/#how", label: t("nav.howItWorks"), icon: "check" });
+  const mobileLinks: { to: string; label: string; icon: IconName }[] = [];
+  if (!isProvider) {
+    mobileLinks.push({ to: "/", label: t("nav.home"), icon: "home" });
+    mobileLinks.push({ to: "/cleaners", label: t("nav.findCleaner"), icon: "search" });
+    mobileLinks.push({ to: "/#how", label: t("nav.howItWorks"), icon: "check" });
+  }
   if (user) mobileLinks.push({ to: "/dashboard", label: dashboardLabel, icon: "calendar" });
   if (status === "guest") mobileLinks.push({ to: "/register?role=provider", label: t("nav.becomePro"), icon: "briefcase" });
   mobileLinks.push({ to: "/contact", label: t("nav.contact"), icon: "mail" });
@@ -63,7 +64,7 @@ export function AppShell() {
           overHero ? "border-transparent bg-transparent" : "border-line bg-surface"
         }`}
       >
-        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-6 px-4 lg:h-20 xl:px-10">
+        <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-2 px-4 sm:gap-6 lg:h-20 xl:px-10">
           <Link
             to="/"
             aria-label={t("brand")}
@@ -73,13 +74,17 @@ export function AppShell() {
           </Link>
 
           <nav className="hidden flex-1 items-center justify-center gap-1 lg:flex">
-            <NavLink to="/" end className={navClass}>
-              {t("nav.home")}
-            </NavLink>
-            {!isProvider && <ServicesMenu className={navClass({ isActive: false })} />}
-            <Link to={{ pathname: "/", hash: "#how" }} className={navClass({ isActive: false })}>
-              {t("nav.howItWorks")}
-            </Link>
+            {!isProvider && (
+              <>
+                <NavLink to="/" end className={navClass}>
+                  {t("nav.home")}
+                </NavLink>
+                <ServicesMenu className={navClass({ isActive: false })} />
+                <Link to={{ pathname: "/", hash: "#how" }} className={navClass({ isActive: false })}>
+                  {t("nav.howItWorks")}
+                </Link>
+              </>
+            )}
             {status === "guest" && (
               <NavLink to="/register?role=provider" className={navClass}>
                 {t("nav.becomePro")}
@@ -95,8 +100,8 @@ export function AppShell() {
             </NavLink>
           </nav>
 
-          <div className="ms-auto flex items-center gap-2 lg:ms-0">
-            <LanguageSwitcher />
+          <div className="ms-auto flex items-center gap-1 sm:gap-2 lg:ms-0">
+            <LanguageSwitcher compact={Boolean(user)} />
 
             {status === "loading" && (
               <Skeleton className="h-9 w-9 rounded-full group-data-[hero=true]/header:bg-white/20" />
@@ -112,7 +117,7 @@ export function AppShell() {
               </Link>
             )}
             {user && (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1 sm:gap-2">
                 <MessagesMenu />
                 <NotificationBell />
                 <UserMenu user={user} />
@@ -176,17 +181,19 @@ export function AppShell() {
             <p className="text-muted">{t("footer.tagline")}</p>
           </div>
 
-          <FooterColumn title={t("footer.clients")}>
-            <Link to="/cleaners" className="hover:text-ink">
-              {t("nav.findCleaner")}
-            </Link>
-            <Link to={{ pathname: "/", hash: "#how" }} className="hover:text-ink">
-              {t("nav.howItWorks")}
-            </Link>
-            <Link to={{ pathname: "/", hash: "#faq" }} className="hover:text-ink">
-              {t("nav.faq")}
-            </Link>
-          </FooterColumn>
+          {!isProvider && (
+            <FooterColumn title={t("footer.clients")}>
+              <Link to="/cleaners" className="hover:text-ink">
+                {t("nav.findCleaner")}
+              </Link>
+              <Link to={{ pathname: "/", hash: "#how" }} className="hover:text-ink">
+                {t("nav.howItWorks")}
+              </Link>
+              <Link to={{ pathname: "/", hash: "#faq" }} className="hover:text-ink">
+                {t("nav.faq")}
+              </Link>
+            </FooterColumn>
+          )}
 
           {status === "guest" && (
             <FooterColumn title={t("footer.pros")}>

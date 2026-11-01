@@ -20,6 +20,7 @@ type NotificationsContextValue = {
   subscribe: (listener: Listener) => () => void;
   markRead: (notification: AppNotification) => Promise<void>;
   markAllRead: () => Promise<void>;
+  markRequestRead: (requestId: string) => Promise<void>;
   subscribeChat: (listener: ChatListener) => () => void;
 };
 
@@ -100,9 +101,24 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     setUnread(0);
   }, []);
 
+  const markRequestRead = useCallback(
+    async (requestId: string) => {
+      try {
+        const { notifications } = await getNotifications({ unread: true, limit: 100 });
+        await Promise.all(
+          notifications
+            .filter((n) => n.type === "friend_request" && n.payload.friendshipId === requestId)
+            .map((n) => markRead(n)),
+        );
+      } catch {
+      }
+    },
+    [markRead],
+  );
+
   const value = useMemo(
-    () => ({ unread, subscribe, markRead, markAllRead, subscribeChat }),
-    [unread, subscribe, markRead, markAllRead, subscribeChat],
+    () => ({ unread, subscribe, markRead, markAllRead, markRequestRead, subscribeChat }),
+    [unread, subscribe, markRead, markAllRead, markRequestRead, subscribeChat],
   );
 
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;

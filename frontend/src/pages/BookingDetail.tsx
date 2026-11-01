@@ -28,6 +28,8 @@ import { isNotFound } from "../lib/api/errors";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { formatDate, formatDateTime } from "../lib/format";
 import { usePageTitle } from "../lib/hooks/usePageTitle";
+import { bookingIdOf } from "../lib/notifications/describe";
+import { useNotifications } from "../lib/notifications/NotificationsProvider";
 
 type State =
   | { status: "loading" }
@@ -48,7 +50,17 @@ export function BookingDetail() {
 
   const [state, setState] = useState<State>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
-  usePageTitle(t("nav.myBookings"));
+  const { subscribe } = useNotifications();
+  usePageTitle(
+    state.status === "done"
+      ? t(state.detail.as === "customer" ? "bookingDetail.title" : "bookingDetail.titleProvider", {
+          name:
+            state.detail.as === "customer"
+              ? state.detail.booking.provider.fullName
+              : state.detail.booking.customer.fullName,
+        })
+      : t("nav.myBookings"),
+  );
 
   useEffect(() => {
     let current = true;
@@ -61,6 +73,18 @@ export function BookingDetail() {
       current = false;
     };
   }, [id, locale, attempt]);
+
+  useEffect(
+    () =>
+      subscribe((change) => {
+        if (change.type !== "created" || bookingIdOf(change.notification) !== id) return;
+        getBooking(id, locale).then(
+          (detail) => setState({ status: "done", detail }),
+          () => {},
+        );
+      }),
+    [subscribe, id, locale],
+  );
 
   if (state.status === "loading") {
     return (
@@ -146,7 +170,7 @@ export function BookingDetail() {
         </div>
         <p className="mt-2 text-sm text-muted">
           {t("bookingDetail.reference", {
-            id: booking.id,
+            id: booking.id.slice(0, 8).toUpperCase(),
             date: formatDate(booking.createdAt, i18n.language),
           })}
         </p>
@@ -355,7 +379,9 @@ function BookingDetails({ booking, as }: { booking: Booking; as: Role }) {
         )}
         <div className="flex items-baseline justify-between gap-4 pt-4">
           <dt className="font-medium">{t("booking.estimatedTotal")}</dt>
-          <dd className="text-2xl font-semibold tracking-tight">{booking.price} MAD</dd>
+          <dd className="text-2xl font-semibold tracking-tight">
+            {booking.price} {t("common.currency")}
+          </dd>
         </div>
       </dl>
       <p className="mt-3 text-xs text-muted">

@@ -8,6 +8,7 @@ import {
   sendFriendRequest,
 } from "../../lib/api/friends";
 import type { PublicUser } from "../../lib/api/users";
+import { useNotifications } from "../../lib/notifications/NotificationsProvider";
 import { Button } from "../ui/Button";
 import { Icon } from "../ui/Icon";
 import { Modal } from "../ui/Modal";
@@ -26,6 +27,7 @@ type Action = "add" | "cancel" | "accept" | "decline" | "remove";
 export function FriendButton({ user, onChange, onStale }: Props) {
   const { t } = useTranslation();
   const toast = useToast();
+  const { markRequestRead } = useNotifications();
   const [running, setRunning] = useState<Action | null>(null);
   const [confirmRemove, setConfirmRemove] = useState(false);
   const inFlight = useRef(false);
@@ -40,6 +42,7 @@ export function FriendButton({ user, onChange, onStale }: Props) {
       if (action === "add") {
         const { id, status } = await sendFriendRequest(user.id);
         if (status === "accepted") {
+          void markRequestRead(id);
           onChange({ friendship: "friends", friendRequestId: null });
           toast(t("friends.toast.accepted", { name }), "success");
         } else {
@@ -48,10 +51,12 @@ export function FriendButton({ user, onChange, onStale }: Props) {
         }
       } else if (action === "accept" && requestId) {
         await acceptFriendRequest(requestId);
+        void markRequestRead(requestId);
         onChange({ friendship: "friends", friendRequestId: null });
         toast(t("friends.toast.accepted", { name }), "success");
       } else if ((action === "cancel" || action === "decline") && requestId) {
         await deleteFriendRequest(requestId);
+        if (action === "decline") void markRequestRead(requestId);
         onChange({ friendship: "none", friendRequestId: null });
         toast(t(action === "cancel" ? "friends.toast.cancelled" : "friends.toast.declined"), "info");
       } else if (action === "remove") {
