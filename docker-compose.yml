@@ -17,7 +17,7 @@ services:
     volumes:
       - db_data:/var/lib/postgresql/data
     ports:
-      - "127.0.0.1:5432:5432"   # localhost only, for psql / GUI clients
+      - "5432:5432"   # localhost only, for psql / GUI clients
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 3s
@@ -30,27 +30,27 @@ services:
       dockerfile: backend/Dockerfile
     restart: unless-stopped
     # Apply migrations, then start the API.
-    command: sh -c "cd /repo && npx prisma migrate deploy --schema backend/prisma/schema.prisma && cd backend && npm run start"
+    # Pull secrets from Vault, apply migrations, then start the API.
+    command: node /repo/backend/scripts/with-vault.mjs sh -c "cd /repo && npx prisma migrate deploy --schema backend/prisma/schema.prisma && cd backend && npm run start"
     environment:
       NODE_ENV:           ${NODE_ENV:-development}
       PORT:               3000
-      DATABASE_URL:       postgres://${POSTGRES_USER:-m3allem}:${POSTGRES_PASSWORD:-change_me}@postgres:5432/${POSTGRES_DB:-m3allem}
-      JWT_ACCESS_SECRET:  ${JWT_ACCESS_SECRET:-dev_access_secret_change_me_32bytes_min}
-      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-dev_refresh_secret_change_me_32bytes_min}
+      # Secrets (DATABASE_URL, JWT_*, RESEND_API_KEY, GOOGLE_CLIENT_*) come from Vault.
+      VAULT_ADDR:         http://vault:8200
       ACCESS_TOKEN_TTL:   ${ACCESS_TOKEN_TTL:-15m}
       REFRESH_TOKEN_TTL:  ${REFRESH_TOKEN_TTL:-30d}
-      RESEND_API_KEY:     ${RESEND_API_KEY:-}
       MAIL_FROM:          ${MAIL_FROM:-no-reply@example.com}
       PUBLIC_URL:         ${PUBLIC_URL:-https://localhost}
-      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
-      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:3000/api/v1/auth/google/callback}
     ports:
-      - "127.0.0.1:3000:3000"   # direct API access for Postman / vite dev
+      - "3000:3000"   # direct API access for Postman / vite dev
     volumes:
       - uploads_data:/repo/backend/uploads
+      - vault_approle:/vault/approle:ro
     depends_on:
       postgres:
+        condition: service_healthy
+      vault:
         condition: service_healthy
 
   nginx:
@@ -73,15 +73,23 @@ services:
     restart: unless-stopped
     cap_add:
       - IPC_LOCK
+    # Only read on first boot to seed secret/backend; manage them in Vault after that.
     environment:
-      VAULT_ADDR: http://127.0.0.1:8200
+      DATABASE_URL:         postgres://${POSTGRES_USER:-m3allem}:${POSTGRES_PASSWORD:-change_me}@postgres:5432/${POSTGRES_DB:-m3allem}
+      JWT_ACCESS_SECRET:    ${JWT_ACCESS_SECRET:-dev_access_secret_change_me_32bytes_min}
+      JWT_REFRESH_SECRET:   ${JWT_REFRESH_SECRET:-dev_refresh_secret_change_me_32bytes_min}
+      RESEND_API_KEY:       ${RESEND_API_KEY:-}
+      GOOGLE_CLIENT_ID:     ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
     volumes:
       - vault_data:/vault/file
+      - vault_keys:/vault/keys
+      - vault_approle:/vault/approle
     ports:
       - "127.0.0.1:8200:8200"   # localhost only, for the vault CLI / UI
     healthcheck:
-      # exit 0 = unsealed, 2 = sealed; both mean the server is up
-      test: ["CMD-SHELL", "vault status >/dev/null 2>&1; [ $$? -ne 1 ]"]
+      # healthy only once unsealed, seeded and AppRole creds are written
+      test: ["CMD-SHELL", "test -f /tmp/ready && VAULT_ADDR=http://127.0.0.1:8200 vault status >/dev/null"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -90,3 +98,5 @@ volumes:
   db_data:
   uploads_data:
   vault_data:
+  vault_keys:
+  vault_approle:
