@@ -94,7 +94,7 @@ type ServerSummary = {
   isAvailable: boolean;
   ratingAvg: number | string;
   reviewCount: number;
-  user: { id: string; fullName: string; avatarPath?: string | null };
+  user: { id: string; fullName: string; avatarUrl: string | null };
   city: ServerCity;
 };
 
@@ -117,7 +117,7 @@ export async function searchProviders(filters: ProviderFilters, locale: Locale):
     data: result.data.map((cleaner) => ({
       id: cleaner.id,
       fullName: cleaner.user.fullName,
-      avatarUrl: cleaner.user.avatarPath ?? null,
+      avatarUrl: cleaner.user.avatarUrl ?? null,
       city: cityLabel(cleaner.city, locale),
       hourlyRate: Number(cleaner.hourlyRate),
       ratingAvg: Number(cleaner.ratingAvg),
