@@ -38,12 +38,14 @@ export function HowItWorks({ cities }: { cities: City[] }) {
     book: (
       <div className="space-y-1 text-xs">
         <p className="flex justify-between text-muted">
-          <span dir="ltr">3 h × 60 MAD</span>
-          <span dir="ltr">180 MAD</span>
+          <span>
+            {t("booking.hoursCount", { count: 3 })} × 60 {t("common.currency")}
+          </span>
+          <span>180 {t("common.currency")}</span>
         </p>
         <p className="flex justify-between border-t border-line pt-1 font-semibold">
           <span>{t("booking.estimatedTotal")}</span>
-          <span dir="ltr">180 MAD</span>
+          <span>180 {t("common.currency")}</span>
         </p>
       </div>
     ),

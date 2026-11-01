@@ -268,7 +268,7 @@ export function UiKit() {
 
       <section className="space-y-3">
         <h2 className="text-sm uppercase tracking-wide text-muted">Cleaner cards</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div inert className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {sampleCleaners.map((cleaner) => (
             <CleanerCard key={cleaner.id} cleaner={cleaner} />
           ))}

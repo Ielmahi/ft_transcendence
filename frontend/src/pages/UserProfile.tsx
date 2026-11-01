@@ -13,6 +13,8 @@ import { getUser, type PublicUser } from "../lib/api/users";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { formatMonthYear } from "../lib/format";
 import { usePageTitle } from "../lib/hooks/usePageTitle";
+import { friendIdOf } from "../lib/notifications/describe";
+import { useNotifications } from "../lib/notifications/NotificationsProvider";
 
 type State =
   | { status: "loading" }
@@ -39,6 +41,19 @@ export function UserProfile() {
       current = false;
     };
   }, [id, attempt]);
+
+  const { subscribe } = useNotifications();
+  useEffect(
+    () =>
+      subscribe((change) => {
+        if (change.type !== "created" || friendIdOf(change.notification) !== id) return;
+        getUser(id).then(
+          (user) => setState({ status: "done", user }),
+          () => {},
+        );
+      }),
+    [subscribe, id],
+  );
 
   function refresh(): Promise<void> {
     return getUser(id).then(

@@ -111,6 +111,7 @@
   },
   "common": {
     "perHour": "MAD/h",
+    "currency": "MAD",
     "seeAll": "See all cleaners",
     "viewProfile": "View profile",
     "unavailable": "Unavailable",
@@ -592,7 +593,8 @@
       "title": "No conversations yet",
       "text": "Chat opens as soon as a booking is accepted."
     },
-    "seeBookings": "See my bookings"
+    "seeBookings": "See my bookings",
+    "seeJobs": "See my jobs"
   },
   "review": {
     "title": "How was the cleaning with {{name}}?",

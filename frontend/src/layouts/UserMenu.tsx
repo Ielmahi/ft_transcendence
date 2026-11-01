@@ -63,7 +63,7 @@ export function UserMenu({ user }: { user: User }) {
         className="flex items-center gap-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
       >
         <Avatar name={user.fullName} src={user.avatarUrl} size="sm" />
-        <Icon name="chevronDown" className={`h-4 w-4 text-muted transition-transform group-data-[hero=true]/header:text-white ${open ? "rotate-180" : ""}`} />
+        <Icon name="chevronDown" className={`hidden h-4 w-4 text-muted transition-transform sm:block group-data-[hero=true]/header:text-white ${open ? "rotate-180" : ""}`} />
         <span className="sr-only">{t("nav.account")}</span>
       </button>
 
@@ -76,7 +76,9 @@ export function UserMenu({ user }: { user: User }) {
             <p dir="auto" className="truncate font-medium">
               {user.fullName}
             </p>
-            <p className="truncate text-sm text-muted">{user.email}</p>
+            <p dir="ltr" className="truncate text-sm text-muted">
+              {user.email}
+            </p>
           </div>
           <div className="my-1 border-t border-line" />
           <Link

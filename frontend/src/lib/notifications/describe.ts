@@ -6,6 +6,16 @@ function text(value: unknown): string | null {
   return typeof value === "string" && value.length > 0 ? value : null;
 }
 
+export function bookingIdOf(notification: AppNotification): string | null {
+  const { type, payload } = notification;
+  return type.startsWith("booking_") || type === "review_received" ? text(payload.bookingId) : null;
+}
+
+export function friendIdOf(notification: AppNotification): string | null {
+  const { type, payload } = notification;
+  return type.startsWith("friend_") ? (text(payload.actorId) ?? text(payload.userId)) : null;
+}
+
 export function describeNotification(
   notification: AppNotification,
   t: TFunction,
@@ -13,7 +23,7 @@ export function describeNotification(
   const { type, payload } = notification;
   const name = text(payload.actorName) ?? t("notifications.someone");
   const bookingId = text(payload.bookingId);
-  const userId = text(payload.userId);
+  const userId = text(payload.userId) ?? text(payload.actorId);
   const known = t(`notifications.types.${type}`, { name, rating: payload.rating, defaultValue: "" });
   const message = known || t("notifications.generic");
 

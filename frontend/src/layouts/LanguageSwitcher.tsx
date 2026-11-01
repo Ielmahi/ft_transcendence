@@ -10,7 +10,7 @@ const NATIVE_NAMES: Record<Locale, string> = {
   en: "English",
 };
 
-export function LanguageSwitcher() {
+export function LanguageSwitcher({ compact = false }: { compact?: boolean }) {
   const { t, i18n } = useTranslation();
   const changeLanguage = useChangeLanguage();
   const [open, setOpen] = useState(false);
@@ -49,9 +49,12 @@ export function LanguageSwitcher() {
         className="flex h-9 items-center gap-1.5 rounded-field px-2 text-sm text-muted hover:bg-sand hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 group-data-[hero=true]/header:text-white group-data-[hero=true]/header:hover:bg-white/10 group-data-[hero=true]/header:hover:text-white"
       >
         <Icon name="globe" className="h-4 w-4" />
-        <span className="font-medium uppercase">{current}</span>
+        <span className={`font-medium uppercase ${compact ? "hidden sm:inline" : ""}`}>{current}</span>
         <span className="sr-only">{t("nav.language")}</span>
-        <Icon name="chevronDown" className={`h-3.5 w-3.5 transition-transform ${open ? "rotate-180" : ""}`} />
+        <Icon
+          name="chevronDown"
+          className={`h-3.5 w-3.5 transition-transform ${compact ? "hidden sm:block" : ""} ${open ? "rotate-180" : ""}`}
+        />
       </button>
 
       {open && (

@@ -377,7 +377,7 @@ function BookingForm({ provider }: { provider: ProviderProfile }) {
                 <div className="flex items-baseline justify-between gap-4 border-t border-line pt-3">
                   <dt className="font-medium">{t("booking.estimatedTotal")}</dt>
                   <dd aria-live="polite" className="text-2xl font-semibold tracking-tight">
-                    {price} MAD
+                    {price} {t("common.currency")}
                   </dd>
                 </div>
               </dl>
