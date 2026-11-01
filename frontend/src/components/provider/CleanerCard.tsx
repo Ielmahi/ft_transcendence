@@ -48,15 +48,19 @@ export function CleanerCard({ cleaner }: CleanerCardProps) {
           </p>
         )}
 
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4">
-          <p className="text-lg font-semibold">
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+          <p className="whitespace-nowrap text-lg font-semibold">
             {hourlyRate > 0 ? hourlyRate : "—"}{" "}
             <span className="text-sm font-normal text-muted">{t("common.perHour")}</span>
           </p>
 
           <Link
             to={`/cleaners/${id}`}
-            className={buttonClasses({ size: "sm", variant: isAvailable ? "primary" : "secondary" })}
+            className={buttonClasses({
+              size: "sm",
+              variant: isAvailable ? "primary" : "secondary",
+              className: "shrink-0 whitespace-nowrap",
+            })}
           >
             {t("common.viewProfile")}
             <Icon
