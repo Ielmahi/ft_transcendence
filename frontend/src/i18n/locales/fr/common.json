@@ -86,7 +86,8 @@
     "designSystem": "Design system",
     "tagline": "Réservez un pro du ménage de confiance, partout au Maroc.",
     "becomePro": "Devenir professionnel",
-    "legal": "Informations"
+    "legal": "Informations",
+    "status": "État du service"
   },
   "common": {
     "perHour": "MAD/h",
@@ -626,5 +627,23 @@
     "UNKNOWN_FIELD": "Ce champ ne se modifie pas ici.",
     "RATE_OUT_OF_RANGE": "Entre {{min}} et {{max}} MAD.",
     "RATING_REQUIRED": "Choisissez de 1 à 5 étoiles."
+  },
+  "statusPage": {
+    "title": "État du service",
+    "checking": "Vérification...",
+    "overall": {
+      "ok": "Tous les services fonctionnent",
+      "warn": "Certains services demandent attention",
+      "down": "Certains services sont indisponibles"
+    },
+    "api": "API",
+    "db": "Base de données",
+    "vault": "Secrets (Vault)",
+    "backup": "Dernière sauvegarde",
+    "uptime": "actif depuis {{value}}",
+    "skipped": "non configuré",
+    "never": "jamais",
+    "history": "Vérifications récentes",
+    "lastCheck": "Dernière vérification à {{time}}"
   }
 }

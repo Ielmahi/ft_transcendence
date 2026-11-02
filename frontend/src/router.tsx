@@ -18,6 +18,7 @@ import { Privacy } from "./pages/Privacy";
 import { Register } from "./pages/Register";
 import { Search } from "./pages/Search";
 import { Settings } from "./pages/Settings";
+import { Status } from "./pages/Status";
 import { Terms } from "./pages/Terms";
 import { UiKit } from "./pages/UiKit";
 import { UserProfile } from "./pages/UserProfile";
@@ -56,6 +57,7 @@ export function AppRoutes() {
           </Route>
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
+          <Route path="/status" element={<Status />} />
           <Route path="/ui" element={<UiKit />} />
           <Route path="*" element={<NotFound />} />
         </Route>

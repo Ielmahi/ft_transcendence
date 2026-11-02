@@ -120,6 +120,9 @@ export function AppShell() {
             <Link to="/terms" className="hover:text-ink">
               {t("footer.terms")}
             </Link>
+            <Link to="/status" className="hover:text-ink">
+              {t("footer.status")}
+            </Link>
             {/* /ui is a developer page: the route stays, the link does not, so
                 visitors never land on it. */}
           </nav>

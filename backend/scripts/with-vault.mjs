@@ -23,10 +23,13 @@ if (VAULT_ADDR) {
   const secret = await vault('secret/data/backend', {
     headers: { 'X-Vault-Token': login.auth.client_token },
   });
+  const empty = [];
   for (const [key, value] of Object.entries(secret.data.data)) {
     if (value !== '') process.env[key] = value;
+    else empty.push(key);
   }
-  console.log(`Loaded ${Object.keys(secret.data.data).length} secrets from Vault`);
+  console.log(`Loaded ${Object.keys(secret.data.data).length} secrets from Vault`
+    + (empty.length ? ` (empty: ${empty.join(', ')})` : ''));
 }
 
 const [cmd, ...args] = process.argv.slice(2);

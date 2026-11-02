@@ -27,5 +27,8 @@
     "@types/node": "^26.2.0",
     "@types/ws": "^8.18.2",
     "vitest": "^5.0.0"
+  },
+  "prisma": {
+    "seed": "node --experimental-strip-types prisma/seed.ts"
   }
 }

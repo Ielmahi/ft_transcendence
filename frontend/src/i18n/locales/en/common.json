@@ -86,7 +86,8 @@
     "designSystem": "Design system",
     "tagline": "Book a trusted home cleaner, anywhere in Morocco.",
     "becomePro": "Become a cleaner",
-    "legal": "Legal"
+    "legal": "Legal",
+    "status": "Status"
   },
   "common": {
     "perHour": "MAD/h",
@@ -626,5 +627,23 @@
     "UNKNOWN_FIELD": "This field can't be changed here.",
     "RATE_OUT_OF_RANGE": "Between {{min}} and {{max}} MAD.",
     "RATING_REQUIRED": "Choose from 1 to 5 stars."
+  },
+  "statusPage": {
+    "title": "System status",
+    "checking": "Checking...",
+    "overall": {
+      "ok": "All systems operational",
+      "warn": "Some systems need attention",
+      "down": "Some systems are down"
+    },
+    "api": "API",
+    "db": "Database",
+    "vault": "Secrets (Vault)",
+    "backup": "Last backup",
+    "uptime": "up {{value}}",
+    "skipped": "not configured",
+    "never": "never",
+    "history": "Recent checks",
+    "lastCheck": "Last checked at {{time}}"
   }
 }

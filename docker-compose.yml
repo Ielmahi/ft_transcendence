@@ -17,7 +17,7 @@ services:
     volumes:
       - db_data:/var/lib/postgresql/data
     ports:
-      - "5432:5432"   # localhost only, for psql / GUI clients
+      - "127.0.0.1:5432:5432"   # localhost only, for psql / GUI clients
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
       interval: 3s
@@ -43,10 +43,11 @@ services:
       PUBLIC_URL:         ${PUBLIC_URL:-https://localhost}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:3000/api/v1/auth/google/callback}
     ports:
-      - "3000:3000"   # direct API access for Postman / vite dev
+      - "127.0.0.1:3000:3000"   # direct API access for Postman / vite dev
     volumes:
       - uploads_data:/repo/backend/uploads
       - vault_approle:/vault/approle:ro
+      - backups:/backups:ro          # read by /health for the last backup time
     depends_on:
       postgres:
         condition: service_healthy
@@ -58,9 +59,10 @@ services:
       context: .
       dockerfile: infra/nginx/Dockerfile
     restart: unless-stopped
+    # nginx runs unprivileged inside the WAF image, on 8080/8443.
     ports:
-      - "80:80"
-      - "443:443"
+      - "80:8080"
+      - "443:8443"
     volumes:
       - uploads_data:/var/www/uploads:ro
     depends_on:
@@ -76,8 +78,8 @@ services:
     # Only read on first boot to seed secret/backend; manage them in Vault after that.
     environment:
       DATABASE_URL:         postgres://${POSTGRES_USER:-m3allem}:${POSTGRES_PASSWORD:-change_me}@postgres:5432/${POSTGRES_DB:-m3allem}
-      JWT_ACCESS_SECRET:    ${JWT_ACCESS_SECRET:-dev_access_secret_change_me_32bytes_min}
-      JWT_REFRESH_SECRET:   ${JWT_REFRESH_SECRET:-dev_refresh_secret_change_me_32bytes_min}
+      JWT_ACCESS_SECRET:    ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET in .env (32+ chars)}
+      JWT_REFRESH_SECRET:   ${JWT_REFRESH_SECRET:?set JWT_REFRESH_SECRET in .env (32+ chars)}
       RESEND_API_KEY:       ${RESEND_API_KEY:-}
       GOOGLE_CLIENT_ID:     ${GOOGLE_CLIENT_ID:-}
       GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
@@ -94,9 +96,30 @@ services:
       timeout: 3s
       retries: 20
 
+  # Daily pg_dump + Vault archive into the backups volume (make backup / make restore).
+  backup:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    entrypoint: ["sh", "/scripts/backup.sh", "--loop"]
+    environment:
+      POSTGRES_USER:     ${POSTGRES_USER:-m3allem}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change_me}
+      POSTGRES_DB:       ${POSTGRES_DB:-m3allem}
+      BACKUP_INTERVAL:   ${BACKUP_INTERVAL:-86400}
+      BACKUP_KEEP_DAYS:  ${BACKUP_KEEP_DAYS:-7}
+    volumes:
+      - ./infra/backup:/scripts:ro
+      - backups:/backups
+      - vault_data:/vault/file:ro
+      - vault_keys:/vault/keys:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 volumes:
   db_data:
   uploads_data:
   vault_data:
   vault_keys:
   vault_approle:
+  backups:

@@ -10,15 +10,17 @@ RUN npm install --workspaces --include-workspace-root
 COPY frontend/ frontend/
 RUN npm run build --workspace=@m3allem/frontend
 
-# ---- stage 2: nginx serves the build and proxies the API ----
-FROM nginx:1.27-alpine
+# ---- stage 2: nginx + ModSecurity (OWASP CRS) serves the build and proxies the API ----
+# The image renders /etc/nginx/templates at start-up, generates a self-signed
+# cert at $SSL_CERT (the refresh cookie is Secure, so HTTPS is required)
+# and runs as the unprivileged nginx user on 8080/8443.
+FROM owasp/modsecurity-crs:4-nginx-alpine-202410090410
 
-# Self-signed cert for local HTTPS (the refresh cookie is Secure).
-RUN apk add --no-cache openssl \
- && mkdir -p /etc/nginx/certs \
- && openssl req -x509 -nodes -newkey rsa:2048 -days 365 \
-      -keyout /etc/nginx/certs/privkey.pem -out /etc/nginx/certs/fullchain.pem \
-      -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
-
-COPY infra/nginx/default.conf /etc/nginx/conf.d/default.conf
+USER root
+# Our server blocks replace the image's default reverse-proxy ones.
+COPY infra/nginx/default.conf.template /etc/nginx/templates/conf.d/default.conf.template
+COPY infra/nginx/m3allem_proxy.conf    /etc/nginx/templates/includes/m3allem_proxy.conf.template
+COPY infra/nginx/modsecurity-exclusions.conf \
+     /etc/modsecurity.d/owasp-crs/rules/REQUEST-900-EXCLUSION-RULES-BEFORE-CRS.conf
 COPY --from=build /repo/frontend/dist /usr/share/nginx/html
+USER nginx
