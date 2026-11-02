@@ -42,7 +42,7 @@ export function Landing() {
 
   return (
     <div>
-      <section className="relative isolate -mt-16 overflow-hidden bg-ink lg:-mt-20 lg:h-[min(calc(56.25vw+5rem),calc(100svh-8rem))]">
+      <section className="relative isolate -mt-[calc(4rem+1px)] overflow-hidden bg-ink lg:-mt-[calc(5rem+1px)] lg:h-[min(calc(56.25vw+5rem),calc(100svh-8rem))]">
         <img
           src="/images/hero.webp"
           srcSet="/images/hero-900.webp 900w, /images/hero.webp 1672w"
@@ -165,7 +165,7 @@ export function Landing() {
             <p className="mt-2 text-muted">{t("landing.howSubtitle")}</p>
           </Reveal>
           <div className="mt-8">
-            <HowItWorks cities={cityOptions} />
+            <HowItWorks cities={cities} />
           </div>
         </Container>
       </section>
