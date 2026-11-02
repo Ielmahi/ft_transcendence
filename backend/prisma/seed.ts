@@ -1,6 +1,16 @@
-import { PrismaClient, Role, Locale, UserStatus } from "../src/generated/prisma/index.js";
+/* Demo data for local dev and the evaluation. Safe to run more than once:
+   every row is upserted or looked up first, so a second run changes nothing.
+
+     make seed
+
+   All accounts share DEMO_PASSWORD (the same one the frontend shows). */
+
+import { PrismaClient, Role, Locale, UserStatus, BookingStatus } from "../src/generated/prisma/index.js";
+import { hashPassword } from "../src/lib/auth/password.ts";
 
 const prisma = new PrismaClient();
+
+const DEMO_PASSWORD = "menage-demo-2026";
 
 const MOROCCAN_CITIES = [
   { slug: "casablanca", nameFr: "Casablanca", nameAr: "الدار البيضاء", nameEn: "Casablanca" },
@@ -15,96 +25,88 @@ const MOROCCAN_CITIES = [
   { slug: "tetouan",    nameFr: "Tétouan",    nameAr: "تطوان",         nameEn: "Tetouan" },
 ];
 
-async function seedCities() {
-  console.log("Seeding cities...");
-  for (const city of MOROCCAN_CITIES) {
-    await prisma.city.upsert({
-      where: { slug: city.slug },
-      update: {},
-      create: city,
-    });
-  }
+const CUSTOMERS = [
+  { email: "client@m3allem.ma", fullName: "Nadia Berrada", phone: "+212612345678" },
+  { email: "youssef@m3allem.ma", fullName: "Youssef Alaoui", phone: "+212612345679" },
+];
+
+const CLEANERS = [
+  { email: "cleaner@m3allem.ma", fullName: "Fatima Zahra", city: "casablanca", rate: 60,
+    bio: "Nettoyage résidentiel et repassage, 5 ans d'expérience." },
+  { email: "khadija@m3allem.ma", fullName: "Khadija Bennani", city: "casablanca", rate: 55,
+    bio: "Grand ménage, vitres et cuisine." },
+  { email: "amina@m3allem.ma", fullName: "Amina Tazi", city: "rabat", rate: 50,
+    bio: "Ménage régulier pour appartements et bureaux." },
+  { email: "salma@m3allem.ma", fullName: "Salma Idrissi", city: "marrakech", rate: 45,
+    bio: "Ménage de riads et maisons d'hôtes." },
+  { email: "hanane@m3allem.ma", fullName: "Hanane Chraibi", city: "tanger", rate: 50,
+    bio: "Nettoyage après travaux et déménagement." },
+];
+
+async function upsertUser(email: string, fullName: string, phone: string | null, role: Role, passwordHash: string) {
+  return prisma.user.upsert({
+    where: { email },
+    update: {},
+    create: { email, passwordHash, fullName, phone, role, locale: Locale.fr, status: UserStatus.active },
+  });
 }
 
 async function main() {
-  console.log("Seeding database (clean 8-table ménage schema)...");
-  
-  // 1. Seed all cities
-  await seedCities();
+  console.log("Seeding cities...");
+  for (const city of MOROCCAN_CITIES) {
+    await prisma.city.upsert({ where: { slug: city.slug }, update: {}, create: city });
+  }
+  const cities = new Map((await prisma.city.findMany()).map((c) => [c.slug, c]));
 
-  // Fetch Casablanca for provider and booking references
-  const casablanca = await prisma.city.findUniqueOrThrow({
-    where: { slug: "casablanca" },
-  });
+  const passwordHash = await hashPassword(DEMO_PASSWORD);
 
-  const dummyHash = "$argon2id$v=19$m=65536,t=3,p=4$dummyhashfortestingseed";
+  console.log("Seeding users...");
+  await upsertUser("admin@m3allem.ma", "Admin", null, Role.admin, passwordHash);
 
-  // 2. Seed Customer User
-  const customer = await prisma.user.upsert({
-    where: { email: "customer@example.com" },
-    update: {},
-    create: {
-      email: "customer@example.com",
-      passwordHash: dummyHash,
-      fullName: "Fatima Ezzahra",
-      phone: "+212600000001",
-      role: Role.customer,
-      locale: Locale.fr,
-      status: UserStatus.active,
-    },
-  });
+  const customers = [];
+  for (const c of CUSTOMERS) {
+    customers.push(await upsertUser(c.email, c.fullName, c.phone, Role.customer, passwordHash));
+  }
 
-  // 3. Seed Provider User
-  const providerUser = await prisma.user.upsert({
-    where: { email: "cleaner@example.com" },
-    update: {},
-    create: {
-      email: "cleaner@example.com",
-      passwordHash: dummyHash,
-      fullName: "Khadija Bennani",
-      phone: "+212600000002",
-      role: Role.provider,
-      locale: Locale.fr,
-      status: UserStatus.active,
-    },
-  });
+  const providers = [];
+  for (const c of CLEANERS) {
+    const user = await upsertUser(c.email, c.fullName, null, Role.provider, passwordHash);
+    providers.push(
+      await prisma.providerProfile.upsert({
+        where: { userId: user.id },
+        update: {},
+        create: { userId: user.id, cityId: cities.get(c.city)!.id, bio: c.bio, hourlyRate: c.rate, isAvailable: true },
+      }),
+    );
+  }
 
-  // 4. Seed ProviderProfile
-  const providerProfile = await prisma.providerProfile.upsert({
-    where: { userId: providerUser.id },
-    update: {},
-    create: {
-      userId: providerUser.id,
-      cityId: casablanca.id,
-      bio: "Nettoyage résidentiel et repassage professionnel, 5 ans d'expérience.",
-      hourlyRate: 60.0,
-      isAvailable: true,
-      ratingAvg: 0.0,
-      reviewCount: 0,
-    },
-  });
+  console.log("Seeding bookings...");
+  const casablanca = cities.get("casablanca")!;
+  const bookings = [
+    { customer: customers[0], provider: providers[0], hours: 3, status: BookingStatus.completed, daysFromNow: -7 },
+    { customer: customers[0], provider: providers[1], hours: 2, status: BookingStatus.accepted, daysFromNow: 3 },
+    { customer: customers[1], provider: providers[0], hours: 4, status: BookingStatus.requested, daysFromNow: 5 },
+  ];
+  for (const b of bookings) {
+    const exists = await prisma.booking.findFirst({
+      where: { customerId: b.customer.id, providerId: b.provider.id, status: b.status },
+    });
+    if (exists) continue;
+    await prisma.booking.create({
+      data: {
+        customerId: b.customer.id,
+        providerId: b.provider.id,
+        cityId: casablanca.id,
+        address: "24 Bd d'Anfa, Maarif, Casablanca",
+        hours: b.hours,
+        price: b.hours * Number(b.provider.hourlyRate),
+        status: b.status,
+        scheduledAt: new Date(Date.now() + b.daysFromNow * 86_400_000),
+      },
+    });
+  }
 
-  // 5. Seed Completed Booking for Review Testing
-  const booking = await prisma.booking.create({
-    data: {
-      customerId: customer.id,
-      providerId: providerProfile.id,
-      cityId: casablanca.id,
-      address: "24 Bd d'Anfa, Maarif, Casablanca",
-      hours: 3,
-      price: 180.0, // 3 hours * 60.00 MAD/hr
-      status: "completed",
-      scheduledAt: new Date(),
-    },
-  });
-
-  console.log("\n==========================================");
-  console.log("Seeding complete! Copy these IDs for testing:");
-  console.log("==========================================");
-  console.log(`export CUSTOMER_ID="${customer.id}"`);
-  console.log(`export PROVIDER_ID="${providerProfile.id}"`);
-  console.log(`export BOOKING_ID="${booking.id}"`);
-  console.log("==========================================\n");
+  console.log(`\nSeed complete. Log in with any *@m3allem.ma account, password: ${DEMO_PASSWORD}\n`);
 }
 
 main()

@@ -223,6 +223,9 @@ export function AppShell() {
             <Link to="/terms" className="hover:text-ink">
               {t("footer.terms")}
             </Link>
+            <Link to="/status" className="hover:text-ink">
+              {t("footer.status")}
+            </Link>
           </FooterColumn>
         </div>
 

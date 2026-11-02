@@ -26,6 +26,7 @@ const Privacy = page(() => import("./pages/Privacy"), "Privacy");
 const Register = page(() => import("./pages/Register"), "Register");
 const Search = page(() => import("./pages/Search"), "Search");
 const Settings = page(() => import("./pages/Settings"), "Settings");
+const Status = page(() => import("./pages/Status"), "Status");
 const Terms = page(() => import("./pages/Terms"), "Terms");
 const UiKit = page(() => import("./pages/UiKit"), "UiKit");
 const UserProfile = page(() => import("./pages/UserProfile"), "UserProfile");
@@ -74,6 +75,7 @@ export function AppRoutes() {
           </Route>
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
+          <Route path="/status" element={<Status />} />
           <Route path="/ui" element={<UiKit />} />
           <Route path="*" element={<NotFound />} />
         </Route>

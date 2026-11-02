@@ -1,7 +1,11 @@
 /* Entry point. Starts the server and closes it cleanly on a signal. */
 
-import { buildApp } from "./app.ts";
-import { disconnect } from "./lib/db.ts";
+import { assertEnv } from "./lib/env.ts";
+
+assertEnv();
+
+const { buildApp } = await import("./app.ts");
+const { disconnect } = await import("./lib/db.ts");
 
 const PORT = Number(process.env.PORT ?? 3000);
 

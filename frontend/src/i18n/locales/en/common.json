@@ -107,7 +107,8 @@
     "clients": "Clients",
     "pros": "Cleaners",
     "proLogin": "Cleaner login",
-    "madeIn": "Made in Morocco 🇲🇦"
+    "madeIn": "Made in Morocco 🇲🇦",
+    "status": "Status"
   },
   "common": {
     "perHour": "MAD/h",
@@ -769,5 +770,23 @@
     "proTitle": "Are you a home cleaner?",
     "proText": "Create your profile for free and get requests near you.",
     "proLink": "Become a cleaner"
+  },
+  "statusPage": {
+    "title": "System status",
+    "checking": "Checking...",
+    "overall": {
+      "ok": "All systems operational",
+      "warn": "Some systems need attention",
+      "down": "Some systems are down"
+    },
+    "api": "API",
+    "db": "Database",
+    "vault": "Secrets (Vault)",
+    "backup": "Last backup",
+    "uptime": "up {{value}}",
+    "skipped": "not configured",
+    "never": "never",
+    "history": "Recent checks",
+    "lastCheck": "Last checked at {{time}}"
   }
 }

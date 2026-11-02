@@ -107,7 +107,8 @@
     "clients": "Clients",
     "pros": "Professionnels",
     "proLogin": "Espace professionnel",
-    "madeIn": "Fait au Maroc 🇲🇦"
+    "madeIn": "Fait au Maroc 🇲🇦",
+    "status": "État du service"
   },
   "common": {
     "perHour": "MAD/h",
@@ -769,5 +770,23 @@
     "proTitle": "Vous êtes professionnel ?",
     "proText": "Créez votre profil gratuitement et recevez des demandes près de chez vous.",
     "proLink": "Devenir professionnel"
+  },
+  "statusPage": {
+    "title": "État du service",
+    "checking": "Vérification...",
+    "overall": {
+      "ok": "Tous les services fonctionnent",
+      "warn": "Certains services demandent attention",
+      "down": "Certains services sont indisponibles"
+    },
+    "api": "API",
+    "db": "Base de données",
+    "vault": "Secrets (Vault)",
+    "backup": "Dernière sauvegarde",
+    "uptime": "actif depuis {{value}}",
+    "skipped": "non configuré",
+    "never": "jamais",
+    "history": "Vérifications récentes",
+    "lastCheck": "Dernière vérification à {{time}}"
   }
 }
