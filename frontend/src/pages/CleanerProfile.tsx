@@ -20,6 +20,7 @@ import {
   type Review,
 } from "../lib/api/providers";
 import { formatDate, formatMonthYear } from "../lib/format";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 const REVIEWS_PER_PAGE = 5;
 
@@ -42,10 +43,8 @@ export function CleanerProfile() {
 
   const [profile, setProfile] = useState<ProfileState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  usePageTitle(profile.status === "done" ? profile.profile.fullName : undefined);
 
-  /* The profile: reloads when the id changes (another cleaner) or the language
-     changes (the city name comes translated). Same stale-answer guard as the
-     search page. */
   useEffect(() => {
     let current = true;
     setProfile({ status: "loading" });
@@ -97,7 +96,7 @@ export function CleanerProfile() {
   const cleaner = profile.profile;
 
   return (
-    <Container className="py-10">
+    <Container className="pb-28 pt-10 lg:py-10">
       <Link
         to="/cleaners"
         className="group inline-flex items-center gap-1 text-sm text-muted hover:text-ink"
@@ -109,39 +108,39 @@ export function CleanerProfile() {
         {t("profile.backToSearch")}
       </Link>
 
-      <div className="mt-6 grid gap-8 lg:grid-cols-[1fr_20rem]">
-        {/* ---------- main column ---------- */}
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[1fr_20rem]">
         <div className="space-y-8">
           <Reveal>
-            {/* Flat header: avatar beside the name, no cover band. */}
             <header className="rounded-card border border-line bg-surface p-6">
-              <div className="flex flex-wrap items-center gap-5">
-                <Avatar name={cleaner.fullName} src={cleaner.avatarUrl} size="lg" />
+              <div className="flex flex-col-reverse gap-4 sm:flex-row sm:items-center sm:gap-5">
+                <div className="flex min-w-0 flex-1 items-center gap-5">
+                  <Avatar name={cleaner.fullName} src={cleaner.avatarUrl} size="lg" />
 
-                <div className="min-w-0 flex-1">
-                  <h1 dir="auto" className="font-display text-3xl font-semibold tracking-tight">
-                    {cleaner.fullName}
-                  </h1>
+                  <div className="min-w-0 flex-1">
+                    <h1 dir="auto" className="font-display text-3xl font-semibold tracking-tight">
+                      {cleaner.fullName}
+                    </h1>
 
-                  <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
-                    <span className="flex items-center gap-1">
-                      <Icon name="pin" className="h-4 w-4" />
-                      <span dir="auto">{cleaner.city}</span>
-                    </span>
-                    <Rating value={cleaner.ratingAvg} count={cleaner.reviewCount} size="sm" />
-                    <span className="flex items-center gap-1">
-                      <Icon name="calendar" className="h-4 w-4" />
-                      {t("profile.memberSince", { date: formatMonthYear(cleaner.memberSince, locale) })}
-                    </span>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted">
+                      <span className="flex items-center gap-1">
+                        <Icon name="pin" className="h-4 w-4" />
+                        <span dir="auto">{cleaner.city}</span>
+                      </span>
+                      <Rating value={cleaner.ratingAvg} count={cleaner.reviewCount} size="sm" />
+                      <span className="flex items-center gap-1">
+                        <Icon name="calendar" className="h-4 w-4" />
+                        {t("profile.memberSince", { date: formatMonthYear(cleaner.memberSince, locale) })}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
                 <span
-                  className={
+                  className={`self-start sm:self-auto ${
                     cleaner.isAvailable
                       ? "rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700"
                       : "rounded-full bg-sand px-3 py-1 text-sm font-medium text-muted"
-                  }
+                  }`}
                 >
                   {cleaner.isAvailable ? t("profile.available") : t("common.unavailable")}
                 </span>
@@ -160,11 +159,9 @@ export function CleanerProfile() {
             </Reveal>
           )}
 
-          {/* key: another cleaner means a fresh section, back on page 1. */}
           <ReviewsSection key={cleaner.id} cleanerId={cleaner.id} total={cleaner.reviewCount} />
         </div>
 
-        {/* ---------- booking box: follows the scroll on desktop ---------- */}
         <aside className="h-fit lg:sticky lg:top-24">
           <Reveal delay={0.1}>
             <div className="rounded-card border border-line bg-surface p-6">
@@ -174,8 +171,6 @@ export function CleanerProfile() {
               </p>
               <p className="mt-2 text-sm text-muted">{t("profile.priceNote")}</p>
 
-              {/* Only clients book: the server refuses POST /bookings from a
-                  cleaner account, so the button isn't offered at all. */}
               {user?.role === "provider" ? (
                 <p className="mt-6 rounded-field bg-sand px-4 py-3 text-sm text-muted">
                   {t("profile.providerCantBook")}
@@ -212,11 +207,22 @@ export function CleanerProfile() {
           </Reveal>
         </aside>
       </div>
+
+      {user?.role !== "provider" && cleaner.isAvailable && (
+        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-line bg-surface px-4 py-3 shadow-[0_-4px_16px_rgb(0_0_0/0.06)] lg:hidden">
+          <p className="text-xl font-semibold tracking-tight">
+            {cleaner.hourlyRate}{" "}
+            <span className="text-sm font-normal text-muted">{t("common.perHour")}</span>
+          </p>
+          <Link to={`/cleaners/${cleaner.id}/book`} className={buttonClasses()}>
+            {t("profile.book")}
+            <Icon name="arrow" className="h-4 w-4" />
+          </Link>
+        </div>
+      )}
     </Container>
   );
 }
-
-/* ---------- the reviews section: its own loading, its own pages ---------- */
 
 function ReviewsSection({ cleanerId, total }: { cleanerId: string; total: number }) {
   const { t, i18n } = useTranslation();
@@ -303,13 +309,11 @@ function ReviewsSection({ cleanerId, total }: { cleanerId: string; total: number
   );
 }
 
-/* ---------- loading version of the whole page ---------- */
-
 function ProfileSkeleton() {
   const { t } = useTranslation();
   return (
     <Container className="py-10">
-      <div role="status" className="mt-10 grid gap-8 lg:grid-cols-[1fr_20rem]">
+      <div role="status" className="mt-10 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[1fr_20rem]">
         <span className="sr-only">{t("search.loading")}</span>
         <div className="space-y-8">
           <div className="flex items-center gap-5 rounded-card border border-line bg-surface p-6">

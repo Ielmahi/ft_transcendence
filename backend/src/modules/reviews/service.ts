@@ -1,13 +1,14 @@
 import { db } from "../../lib/db.ts";
-import type { Prisma } from "../../generated/prisma/index.js";
-import { includes } from "zod";
+import type { Prisma, Notification } from "../../generated/prisma/index.js";
 
 
 export class ReviewError extends Error {
   statusCode: number;
+  code : string;
 
-  constructor(message: string, statusCode: number) {
+  constructor(code: string, message: string, statusCode: number) {
     super(message);
+    this.code = code;
     this.statusCode = statusCode;
   }
 }
@@ -21,9 +22,17 @@ export interface CreateReviewInput{
 
 export class ReviewService {
     private prisma: typeof db;
+    private publishNotification: (notification: Notification) => Promise<void>;
+    private onPublishError: (error: unknown) => void;
 
-    constructor(prisma = db) {
+    constructor(
+        prisma = db,
+        publishNotification: (notification: Notification) => Promise<void> = async () => {},
+        onPublishError: (error: unknown) => void = () => {}
+    ) {
         this.prisma = prisma;
+        this.publishNotification = publishNotification;
+        this.onPublishError = onPublishError;
     }
 
     async createReview(input: CreateReviewInput){
@@ -31,53 +40,85 @@ export class ReviewService {
 
         const booking = await this.prisma.booking.findUnique({
             where: {id: bookingId},
-            include : {review: true},
+            include : {
+                review: true,
+                provider: { select: { userId: true } },
+                customer: { select: { fullName: true } },
+            },
         });
 
         if (!booking) {
-            throw new ReviewError("Booking not found", 404);
+            throw new ReviewError("NOT_FOUND", "Booking not found", 404);
         }
         if (booking.customerId !== userId) {
-            throw new ReviewError("Only the customer of this booking can leave a review", 403);
+            throw new ReviewError("FORBIDDEN","Only the customer of this booking can leave a review", 403);
         }
 
         if (booking.status !== "completed") {
-            throw new ReviewError("Reviews can only be submitted for completed bookings", 409);
+            throw new ReviewError("BOOKING_NOT_COMPLETED","Reviews can only be submitted for completed bookings", 409);
         }
 
         if (booking.review) {
-            throw new ReviewError("A review has already been submitted for this booking", 409);
+            throw new ReviewError("REVIEW_ALREADY_EXISTS","A review has already been submitted for this booking", 409);
         }
+        try{
 
-        return await this.prisma.$transaction(async (tx: Prisma.TransactionClient) => {
-            const review = await tx.review.create({
-                data: {
-                    bookingId,
-                    customerId: userId,
-                    providerId: booking.providerId,
-                    rating,
-                    comment: comment?.trim() || null,
-                },
+            const result = await this.prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+                const review = await tx.review.create({
+                    data: {
+                        bookingId,
+                        customerId: userId,
+                        providerId: booking.providerId,
+                        rating,
+                        comment: comment?.trim() || null,
+                    },
+                });
+    
+                const aggregations = await tx.review.aggregate({
+                    where: { providerId: booking.providerId},
+                    _avg: {rating: true},
+                    _count: {rating: true},
+                });
+    
+                const ratingAvg = aggregations._avg.rating ?? 0;
+                const reviewCount = aggregations._count.rating ?? 0;
+    
+                await tx.providerProfile.update({
+                    where: {id: booking.providerId},
+                    data:{
+                        ratingAvg: Number(ratingAvg.toFixed(2)),
+                        reviewCount,
+                    },
+                });
+                const notification = await tx.notification.create({
+                    data: {
+                        userId: booking.provider.userId,
+                        type: "review_received",
+                        payload: {
+                            bookingId, reviewId: review.id, rating,
+                            actorId: userId, actorName: booking.customer.fullName,
+                        },
+                    },
+                });
+                return { review, notification };
             });
-
-            const aggregations = await tx.review.aggregate({
-                where: { providerId: booking.providerId},
-                _avg: {rating: true},
-                _count: {rating: true},
-            });
-
-            const ratingAvg = aggregations._avg.rating ?? 0;
-            const reviewCount = aggregations._count.rating ?? 0;
-
-            await tx.providerProfile.update({
-                where: {id: booking.providerId},
-                data:{
-                    ratingAvg: Number(ratingAvg.toFixed(2)),
-                    reviewCount,
-                },
-            });
-            return review;
-        });
+            try {
+                await this.publishNotification(result.notification);
+            } catch (error) {
+                this.onPublishError(error);
+            }
+            return result.review;
+        }
+        catch (err:any) {
+            if (err?.code === "P2002") {
+                throw new ReviewError(
+                    "REVIEW_ALREADY_EXISTS",
+                    "A review has already been submitted for this booking",
+                    409
+                    );
+                }
+                throw err;
+        }
     }
 
     async getProviderReviews(providerId: string, page = 1, limit = 10){

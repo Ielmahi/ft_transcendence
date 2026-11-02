@@ -1,9 +1,11 @@
 import { useTranslation } from "react-i18next";
 import { Container } from "../components/ui/Container";
 import { LegalSections } from "./legal-sections";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 export function Privacy() {
   const { t } = useTranslation("legal");
+  usePageTitle(t("privacy.title"));
 
   return (
     <Container className="py-12">

@@ -4,10 +4,12 @@ import { BookingStatus } from "../../generated/prisma/index.js";
 // Validation for creating a new cleaning booking
 export const CreateBookingSchema = z.object({
   providerId: z.string().uuid(),
-  cityId: z.string().uuid(),
   address: z.string().min(5).max(255),
-  scheduledAt: z.string().datetime(),
-  hours: z.number().int().min(1).max(12),
+  scheduledAt: z.string().datetime().refine((val) => new Date(val).getTime() > Date.now(), {
+      message: "Scheduled date must be in the future",
+      params: { code: "DATE_IN_PAST" },
+    }),
+  hours: z.number().int().min(1).max(8, { message: "Hours cannot exceed 8" }),
   notes: z.string().max(1000).optional(),
 });
 

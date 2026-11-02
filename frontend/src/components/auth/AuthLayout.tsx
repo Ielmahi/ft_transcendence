@@ -3,12 +3,10 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { LanguageSwitcher } from "../../layouts/LanguageSwitcher";
 import { Icon } from "../ui/Icon";
+import { Logo } from "../ui/Logo";
 import { Rating } from "../ui/Rating";
 import { Reveal } from "../ui/Reveal";
 
-/* The frame of /login and /register: the form on one side, a green panel
-   about the product on the other. No site header: nothing to click away to
-   while signing in. On phones the panel is hidden, the form stays. */
 export function AuthLayout({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
 
@@ -16,8 +14,12 @@ export function AuthLayout({ children }: { children: ReactNode }) {
     <div className="grid min-h-screen bg-surface lg:grid-cols-2">
       <div className="flex flex-col px-4 py-6 sm:px-10">
         <div className="flex items-center justify-between">
-          <Link to="/" className="font-display text-xl font-semibold tracking-tight">
-            {t("brand")}
+          <Link
+            to="/"
+            aria-label={t("brand")}
+            className="rounded-field focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          >
+            <Logo />
           </Link>
           <LanguageSwitcher />
         </div>
@@ -64,7 +66,6 @@ function AuthPanel() {
           ))}
         </ul>
 
-        {/* A client's review: the product speaking through a client. */}
         <figure className="mt-12 rounded-card bg-surface p-5 text-ink">
           <Rating value={5} size="sm" />
           <blockquote className="mt-3 text-sm leading-relaxed">“{t("auth.panel.quote")}”</blockquote>

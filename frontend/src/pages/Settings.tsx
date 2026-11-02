@@ -34,15 +34,13 @@ import {
 import { useAuth } from "../lib/auth/AuthProvider";
 import { useChangeLanguage } from "../lib/hooks/useChangeLanguage";
 import { useCities } from "../lib/hooks/useCities";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
-/* /settings: edit your own account. Independent sections, each saved on its
-   own, so a failed photo upload never loses a name being typed. Cleaner
-   accounts get one more: their public profile (city, rate, bio, available). */
 export function Settings() {
   const { t } = useTranslation();
   const { user } = useAuth();
+  usePageTitle(t("settings.title"));
 
-  /* RequireAuth only lets a logged-in user reach this page. */
   if (!user) return null;
 
   return (
@@ -53,8 +51,6 @@ export function Settings() {
 
         <div className="mt-8 space-y-6">
           <PhotoSection user={user} />
-          {/* key: if the saved user changes elsewhere, the form starts again
-              from the new values instead of keeping old ones. */}
           <ProfileSection key={`${user.fullName}|${user.phone}`} user={user} />
           {user.role === "provider" && <CleanerSection />}
           <LanguageSection />
@@ -77,8 +73,6 @@ function Section({ title, text, children }: { title: string; text?: string; chil
   );
 }
 
-/* ---------------- photo ---------------- */
-
 function PhotoSection({ user }: { user: User }) {
   const { t } = useTranslation();
   const { updateUser } = useAuth();
@@ -89,18 +83,16 @@ function PhotoSection({ user }: { user: User }) {
 
   async function onFile(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
-    /* Emptied, so choosing the same file again still triggers a change. */
     event.target.value = "";
     if (!file) return;
     setError(null);
 
-    /* The server's rules, checked here only to answer before a 5 MB upload. */
     if (!AVATAR_TYPES.includes(file.type)) {
-      setError(t("errors.BAD_TYPE"));
+      setError("errors.BAD_TYPE");
       return;
     }
     if (file.size > AVATAR_MAX_MB * 1024 * 1024) {
-      setError(t("errors.FILE_TOO_LARGE", { max: AVATAR_MAX_MB }));
+      setError("errors.FILE_TOO_LARGE");
       return;
     }
 
@@ -111,9 +103,9 @@ function PhotoSection({ user }: { user: User }) {
       toast(t("settings.photo.saved"), "success");
     } catch (err) {
       if (err instanceof ApiError && (err.code === "BAD_TYPE" || err.code === "FILE_TOO_LARGE")) {
-        setError(t(`errors.${err.code}`, { max: AVATAR_MAX_MB }));
+        setError(`errors.${err.code}`);
       } else {
-        setError(t("settings.failed"));
+        setError("settings.failed");
       }
     } finally {
       setUploading(false);
@@ -125,9 +117,6 @@ function PhotoSection({ user }: { user: User }) {
       <div className="flex items-center gap-5">
         <Avatar name={user.fullName} src={user.avatarUrl} size="lg" />
         <div>
-          {/* The real file input is hidden; the visible Button opens it. The
-              input stays out of the tab order so the keyboard meets one
-              control, not two. */}
           <input
             ref={fileRef}
             type="file"
@@ -143,7 +132,7 @@ function PhotoSection({ user }: { user: User }) {
           <p className="mt-2 text-sm text-muted">{t("settings.photo.hint", { max: AVATAR_MAX_MB })}</p>
           {error && (
             <p role="alert" className="mt-2 text-sm text-danger">
-              {error}
+              {t(error, { max: AVATAR_MAX_MB })}
             </p>
           )}
         </div>
@@ -151,8 +140,6 @@ function PhotoSection({ user }: { user: User }) {
     </Section>
   );
 }
-
-/* ---------------- name and phone ---------------- */
 
 type Field = "fullName" | "phone";
 type Errors = Partial<Record<Field, string>>;
@@ -172,8 +159,6 @@ function ProfileSection({ user }: { user: User }) {
   const cleanName = fullName.trim();
   const cleanPhone = normalizePhone(phone) || null;
 
-  /* Only what changed is sent: that is what PATCH means. Nothing changed,
-     nothing to save, and the button says so by being disabled. */
   const patch: ProfilePatch = {};
   if (cleanName !== user.fullName) patch.fullName = cleanName;
   if (cleanPhone !== user.phone) patch.phone = cleanPhone;
@@ -214,8 +199,6 @@ function ProfileSection({ user }: { user: User }) {
     setFormError(null);
     try {
       const { user: saved } = await updateMe(patch);
-      /* The new values reach the session; the key on this section then
-         starts the form again from them. */
       updateUser({ fullName: saved.fullName, phone: saved.phone });
       toast(t("settings.profile.saved"), "success");
     } catch (error) {
@@ -249,7 +232,6 @@ function ProfileSection({ user }: { user: User }) {
           error={errors.fullName}
           onChange={edit("fullName", setFullName)}
         />
-        {/* A phone number reads left to right, in Arabic too. */}
         <Input
           label={t("settings.profile.phone")}
           type="tel"
@@ -262,8 +244,6 @@ function ProfileSection({ user }: { user: User }) {
           hint={t("settings.profile.phoneHint")}
           onChange={edit("phone", setPhone)}
         />
-        {/* readOnly, not disabled: it can still be focused, read aloud and
-            copied. Changing the login email needs its own checks. */}
         <Input
           label={t("auth.email")}
           type="email"
@@ -294,13 +274,10 @@ function ProfileSection({ user }: { user: User }) {
   );
 }
 
-/* ---------------- cleaner profile ---------------- */
-
 function CleanerSection() {
   const { t } = useTranslation();
   const { providerProfile } = useAuth();
 
-  /* A cleaner who skipped onboarding has nothing to edit yet. */
   if (!providerProfile) {
     return (
       <Section title={t("settings.cleaner.title")} text={t("settings.cleaner.missing")}>
@@ -311,7 +288,6 @@ function CleanerSection() {
     );
   }
 
-  /* key: after a save, the form starts again from what the server returned. */
   return <CleanerForm key={JSON.stringify(providerProfile)} profile={providerProfile} />;
 }
 
@@ -328,7 +304,6 @@ function CleanerForm({ profile }: { profile: MyProviderProfile }) {
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
-  /* Only what changed is sent, like the details above. */
   const next = toApi(values);
   const patch: ProviderPatch = {};
   if (next.cityId !== profile.cityId) patch.cityId = next.cityId;
@@ -377,8 +352,6 @@ function CleanerForm({ profile }: { profile: MyProviderProfile }) {
   return (
     <Section title={t("settings.cleaner.title")} text={t("settings.cleaner.text")}>
       <form noValidate onSubmit={onSubmit} className="space-y-5">
-        {/* A real checkbox with role="switch": screen readers say "on/off",
-            Space toggles it. The track and knob are drawn from its state. */}
         <label className="flex cursor-pointer items-start justify-between gap-4 rounded-card border border-line p-4">
           <span>
             <span className="block font-medium">{t("settings.cleaner.available")}</span>
@@ -442,10 +415,6 @@ function CleanerForm({ profile }: { profile: MyProviderProfile }) {
   );
 }
 
-/* ---------------- language ---------------- */
-
-/* Each language in its own words: someone who doesn't read French can still
-   find "العربية". */
 const LANGUAGE_NAMES: Record<Locale, string> = {
   fr: "Français",
   ar: "العربية",
@@ -457,15 +426,12 @@ function LanguageSection() {
   const changeLanguage = useChangeLanguage();
   const toast = useToast();
 
-  /* Applied on click, no Save button: the page changing language is the
-     confirmation. */
   function onChange(locale: Locale) {
     changeLanguage(locale).catch(() => toast(t("settings.language.failed"), "error"));
   }
 
   return (
     <Section title={t("settings.language.title")} text={t("settings.language.text")}>
-      {/* Real radio buttons drawn as cards, like the role choice on sign up. */}
       <fieldset>
         <legend className="sr-only">{t("settings.language.title")}</legend>
         <div className="grid gap-3 sm:grid-cols-3">

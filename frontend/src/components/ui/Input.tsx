@@ -22,10 +22,8 @@ export function Input({ label, error, hint, className = "", ...rest }: InputProp
     <label className="block space-y-1">
       <span className="text-sm font-medium text-ink">{label}</span>
 
-      {/* aria-invalid tells screen readers the field is wrong, not only the colour. */}
       <input className={field} aria-invalid={error ? true : undefined} {...rest} />
 
-      {/* Like Textarea: the hint makes room for the error when there is one. */}
       {error ? (
         <span className="block text-sm text-danger">{error}</span>
       ) : (

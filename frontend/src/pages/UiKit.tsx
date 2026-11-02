@@ -16,7 +16,6 @@ import { StatusPill, type BookingStatus } from "../components/ui/StatusPill";
 import { Tabs } from "../components/ui/Tabs";
 import { useToast } from "../components/ui/Toast";
 
-
 const ICON_NAMES: IconName[] = [
   "search", "pin", "calendar", "clock", "check", "close",
   "chat", "bell", "user", "star", "arrow", "chevronDown",
@@ -152,8 +151,6 @@ export function UiKit() {
 
       <section className="space-y-3">
         <h2 className="text-sm uppercase tracking-wide text-muted">Loading</h2>
-        {/* role="status" + a hidden sentence: a screen reader hears "Loading",
-            not a list of empty grey boxes. */}
         <div role="status" className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           <span className="sr-only">Loading…</span>
           <CleanerCardSkeleton />
@@ -271,7 +268,7 @@ export function UiKit() {
 
       <section className="space-y-3">
         <h2 className="text-sm uppercase tracking-wide text-muted">Cleaner cards</h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div inert className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {sampleCleaners.map((cleaner) => (
             <CleanerCard key={cleaner.id} cleaner={cleaner} />
           ))}

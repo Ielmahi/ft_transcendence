@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { getMessages, MESSAGE_MAX, sendMessage, type ChatMessage } from "../../lib/api/chat";
+import { getMessages, markConversationRead, MESSAGE_MAX, sendMessage, type ChatMessage } from "../../lib/api/chat";
 import { ApiError } from "../../lib/api/errors";
 import { formatDay, formatTime } from "../../lib/format";
 import { connectChat } from "../../lib/ws/chat";
@@ -10,22 +10,16 @@ import { Icon } from "../ui/Icon";
 import { Skeleton } from "../ui/Skeleton";
 import { useToast } from "../ui/Toast";
 
-/* The conversation of one booking: history, live messages, and the box to
-   write in. Messages arrive twice when you send (the POST answer and the
-   socket), so every message is kept once, by id. */
-
 type ChatPanelProps = {
   bookingId: string;
   meId: string;
   other: { fullName: string; avatarUrl: string | null };
   readOnly: boolean;
-  /* The server said the chat closed meanwhile (job marked as done). */
   onClosed: () => void;
 };
 
 type LoadState = "loading" | "error" | "done";
 
-/* Adds messages, drops the ones already there, keeps time order. */
 function merge(current: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
   const known = new Set(current.map((m) => m.id));
   const added = incoming.filter((m) => !known.has(m.id));
@@ -33,7 +27,6 @@ function merge(current: ChatMessage[], incoming: ChatMessage[]): ChatMessage[] {
   return [...current, ...added].sort((a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt));
 }
 
-/* How close to the bottom still counts as "reading the latest". */
 const NEAR_BOTTOM_PX = 80;
 
 export function ChatPanel({ bookingId, meId, other, readOnly, onClosed }: ChatPanelProps) {
@@ -48,10 +41,8 @@ export function ChatPanel({ bookingId, meId, other, readOnly, onClosed }: ChatPa
   const [sending, setSending] = useState(false);
 
   const scrollRef = useRef<HTMLDivElement>(null);
-  /* What the next render should do with the scroll position. */
   const scrollIntent = useRef<{ kind: "bottom" } | { kind: "keep"; fromBottom: number } | null>(null);
 
-  /* History: the latest page. */
   useEffect(() => {
     let current = true;
     setState("loading");
@@ -62,6 +53,7 @@ export function ChatPanel({ bookingId, meId, other, readOnly, onClosed }: ChatPa
         setMessages((list) => merge(list, page.messages));
         setNextCursor(page.nextCursor);
         setState("done");
+        void markConversationRead(bookingId);
       },
       () => current && setState("error"),
     );
@@ -70,20 +62,27 @@ export function ChatPanel({ bookingId, meId, other, readOnly, onClosed }: ChatPa
     };
   }, [bookingId, attempt]);
 
-  /* Live: new messages while the page is open. Follows the conversation
-     only if the reader is already at the bottom, or wrote it. */
   useEffect(
     () =>
-      connectChat(bookingId, (message) => {
-        const box = scrollRef.current;
-        const atBottom = !box || box.scrollHeight - box.scrollTop - box.clientHeight < NEAR_BOTTOM_PX;
-        if (atBottom || message.senderId === meId) scrollIntent.current = { kind: "bottom" };
-        setMessages((list) => merge(list, [message]));
-      }),
+      connectChat(
+        bookingId,
+        (message) => {
+          const box = scrollRef.current;
+          const atBottom = !box || box.scrollHeight - box.scrollTop - box.clientHeight < NEAR_BOTTOM_PX;
+          if (atBottom || message.senderId === meId) scrollIntent.current = { kind: "bottom" };
+          setMessages((list) => merge(list, [message]));
+          if (message.senderId !== meId) void markConversationRead(bookingId);
+        },
+        () => {
+          getMessages(bookingId).then(
+            (page) => setMessages((list) => merge(list, page.messages)),
+            () => {},
+          );
+        },
+      ),
     [bookingId, meId],
   );
 
-  /* Applied after the DOM changed, before the browser paints: no jump. */
   useLayoutEffect(() => {
     const box = scrollRef.current;
     const intent = scrollIntent.current;
@@ -92,8 +91,6 @@ export function ChatPanel({ bookingId, meId, other, readOnly, onClosed }: ChatPa
     scrollIntent.current = null;
   }, [messages]);
 
-  /* Older messages go on top; the reader stays on the message they were
-     reading instead of being thrown to the top. */
   async function loadOlder() {
     if (!nextCursor) return;
     setLoadingOlder(true);
@@ -110,8 +107,6 @@ export function ChatPanel({ bookingId, meId, other, readOnly, onClosed }: ChatPa
     }
   }
 
-  /* Two quick Enters must not send the message twice: the ref blocks the
-     second at once, before the next render. */
   const inFlight = useRef(false);
 
   const send = useCallback(async () => {
@@ -125,7 +120,6 @@ export function ChatPanel({ bookingId, meId, other, readOnly, onClosed }: ChatPa
       setMessages((list) => merge(list, [message]));
       setText("");
     } catch (error) {
-      /* The text stays in the box, so nothing typed is lost. */
       if (error instanceof ApiError && error.code === "CHAT_CLOSED") {
         toast(t("chat.closedNow"), "info");
         onClosed();
@@ -143,8 +137,6 @@ export function ChatPanel({ bookingId, meId, other, readOnly, onClosed }: ChatPa
     void send();
   }
 
-  /* Enter sends, Shift+Enter makes a new line. Not while an input method is
-     composing a character (Arabic or Chinese keyboards use Enter for that). */
   function onKeyDown(event: KeyboardEvent<HTMLTextAreaElement>) {
     if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
       event.preventDefault();
@@ -166,8 +158,6 @@ export function ChatPanel({ bookingId, meId, other, readOnly, onClosed }: ChatPa
         </div>
       </header>
 
-      {/* role="log": a screen reader reads new messages as they arrive,
-          without moving the user's focus. */}
       <div
         ref={scrollRef}
         role="log"
@@ -230,10 +220,6 @@ export function ChatPanel({ bookingId, meId, other, readOnly, onClosed }: ChatPa
                         ].join(" ")}
                       >
                         <span className="sr-only">{mine ? t("chat.you") : other.fullName}: </span>
-                        {/* dir="auto": an Arabic message reads right to left
-                            even inside a French page, and the other way round.
-                            overflow-wrap: anywhere breaks even one very long
-                            word (a link, "aaaa…"), so it can't widen the page. */}
                         <p dir="auto" className="whitespace-pre-wrap text-sm [overflow-wrap:anywhere]">
                           {message.body}
                         </p>

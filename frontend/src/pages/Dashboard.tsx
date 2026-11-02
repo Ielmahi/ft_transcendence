@@ -25,10 +25,9 @@ import {
 import { getMyProvider } from "../lib/api/providers";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { formatDateTime } from "../lib/format";
-
-/* /dashboard: a client's bookings, or a cleaner's jobs. One page, one
-   endpoint (GET /bookings?as=), a tab per status. The tab and the page live
-   in the URL, so a refresh or the Back button keeps them. */
+import { usePageTitle } from "../lib/hooks/usePageTitle";
+import { bookingIdOf } from "../lib/notifications/describe";
+import { useNotifications } from "../lib/notifications/NotificationsProvider";
 
 const PER_PAGE = 10;
 
@@ -41,11 +40,11 @@ function parseStatus(value: string | null): BookingStatus {
 export function Dashboard() {
   const { t } = useTranslation();
   const { user, providerProfile, needsOnboarding, setProviderProfile } = useAuth();
+  const { subscribe } = useNotifications();
   const [params, setParams] = useSearchParams();
   const role = user?.role;
+  usePageTitle(t(user?.role === "provider" ? "nav.myJobs" : "nav.myBookings"));
 
-  /* A cleaner's rating changes when clients review: read it fresh each time
-     the dashboard opens, not only at login. */
   useEffect(() => {
     if (role !== "provider") return;
     let current = true;
@@ -58,7 +57,17 @@ export function Dashboard() {
     };
   }, [role, setProviderProfile]);
 
-  /* RequireAuth only lets a logged-in user reach this page. */
+  useEffect(() => {
+    if (role !== "provider") return;
+    return subscribe((change) => {
+      if (change.type !== "created" || change.notification.type !== "review_received") return;
+      getMyProvider().then(
+        ({ providerProfile: fresh }) => setProviderProfile(fresh),
+        () => {},
+      );
+    });
+  }, [role, subscribe, setProviderProfile]);
+
   if (!user) return null;
   const as = user.role;
 
@@ -77,7 +86,6 @@ export function Dashboard() {
         )}
       </div>
 
-      {/* A cleaner without a profile can't receive anything yet. */}
       {needsOnboarding ? (
         <div className="mt-10">
           <EmptyState
@@ -113,8 +121,6 @@ export function Dashboard() {
   );
 }
 
-/* ---------------- the list ---------------- */
-
 function BookingTabs({
   as,
   status,
@@ -132,7 +138,6 @@ function BookingTabs({
   const toast = useToast();
   const [state, setState] = useState<ListState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
-  /* The tab numbers stay on screen while another tab loads. */
   const [counts, setCounts] = useState<Record<BookingStatus, number> | null>(null);
   const [declining, setDeclining] = useState<BookingSummary | null>(null);
   const [running, setRunning] = useState<string | null>(null);
@@ -158,12 +163,17 @@ function BookingTabs({
 
   useEffect(() => load(false), [load, attempt]);
 
-  /* Blocks a second click at once (disabled only applies at the next
-     render, so a fast double click would send the action twice). */
+  const { subscribe } = useNotifications();
+  useEffect(
+    () =>
+      subscribe((change) => {
+        if (change.type === "created" && bookingIdOf(change.notification)) load(true);
+      }),
+    [subscribe, load],
+  );
+
   const inFlight = useRef(false);
 
-  /* Accept answers at once; decline asks first, since it's final. After
-     either, the list is read again quietly: the row moves to its new tab. */
   async function run(booking: BookingSummary, action: BookingTransition) {
     if (inFlight.current) return;
     inFlight.current = true;
@@ -293,8 +303,6 @@ function BookingRow({
   const canAnswer = booking.allowedActions.includes("accept");
 
   return (
-    /* The whole row opens the booking (the link's ::after covers it); the
-       buttons sit above that layer, so they stay separate controls. */
     <li className="relative flex flex-wrap items-center gap-4 p-4 transition-colors hover:bg-sand/60">
       <Avatar name={counterpart.fullName} src={counterpart.avatarUrl} size="md" />
       <div className="min-w-0 flex-1">
@@ -307,7 +315,9 @@ function BookingRow({
         </Link>
         <p className="mt-0.5 text-sm text-muted">
           {formatDateTime(booking.scheduledAt, i18n.language)} · {t("booking.hoursCount", { count: booking.hours })} ·{" "}
-          <span className="font-medium text-ink">{booking.price} MAD</span>
+          <span className="font-medium text-ink">
+            {booking.price} {t("common.currency")}
+          </span>
         </p>
       </div>
 
@@ -335,8 +345,6 @@ function BookingRow({
   );
 }
 
-/* ---------------- a cleaner's numbers ---------------- */
-
 function ProviderStats({
   ratingAvg,
   reviewCount,
@@ -352,7 +360,6 @@ function ProviderStats({
 
   return (
     <div className="mt-8 space-y-4">
-      {/* Not taking bookings: said first, with the way to change it. */}
       {!isAvailable && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-clay-500/30 bg-clay-50 p-4">
           <p className="text-sm text-clay-600">{t("dashboard.unavailable")}</p>
@@ -362,8 +369,8 @@ function ProviderStats({
         </div>
       )}
 
-      <dl className="grid gap-4 sm:grid-cols-3">
-        <Stat label={t("dashboard.stats.rating")}>
+      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+        <Stat label={t("dashboard.stats.rating")} className="col-span-2 sm:col-span-1">
           <Rating value={ratingAvg} count={reviewCount} />
         </Stat>
         <Stat label={t("dashboard.stats.completed")}>{counts ? counts.completed : "—"}</Stat>
@@ -373,9 +380,9 @@ function ProviderStats({
   );
 }
 
-function Stat({ label, children }: { label: string; children: ReactNode }) {
+function Stat({ label, children, className = "" }: { label: string; children: ReactNode; className?: string }) {
   return (
-    <div className="rounded-card border border-line bg-surface p-4">
+    <div className={`rounded-card border border-line bg-surface p-4 ${className}`}>
       <dt className="text-sm text-muted">{label}</dt>
       <dd className="mt-1 text-2xl font-semibold tracking-tight">{children}</dd>
     </div>

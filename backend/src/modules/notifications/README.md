@@ -10,9 +10,15 @@ Authorization: Bearer <accessToken>
 The server verifies the token and checks that the account exists and is active.
 The user ID comes from authentication, never from query parameters or `x-user-id`.
 
-The response is `{ notifications, nextCursor }`, newest first. Each notification
+The response is `{ notifications, nextCursor, unreadTotal }`, newest first. `unreadTotal`
+counts all unread notifications for the authenticated user, not just this page.
+Pass `unread=true` to list only unread notifications (`false` lists all).
+Each notification
 includes its `id`, `userId`, `type`, `payload`, `readAt`, and `createdAt`.
 Dates are ISO strings; `readAt: null` means unread. Listing does not mark items read.
+Notifications with `payload.actorId` (or legacy `customerId`) include
+`payload.actorName`, resolved in one batch. A deleted actor has a null name.
+Names already saved in the payload are preserved.
 
 `limit` defaults to 50 and must be between 1 and 100. To load the next page,
 pass the returned `nextCursor` as `cursor` and keep the same limit. A null cursor
@@ -41,6 +47,12 @@ A malformed notification ID returns `400` with `INVALID_NOTIFICATION_ID`.
 Missing notifications and another user's notifications both return `404` with
 `NOTIFICATION_NOT_FOUND`. Authentication and internal errors follow the format above.
 
+## Mark all notifications as read
+
+`POST /api/v1/notifications/read-all` with a Bearer access token returns `204`.
+Only this user's unread records are changed; existing read timestamps remain intact.
+No body is needed. Read operations do not create additional notifications.
+
 ## Live notifications
 
 Open one authenticated connection per browser tab:
@@ -61,6 +73,28 @@ and notification together. After commit, the recipient's open tabs receive
 `{ type: "notification.created", notification }`, containing the saved record.
 Use the notification ID to avoid duplicates when combining live events and lists.
 Clients cannot create notifications by sending WebSocket messages.
+
+Reviews create `review_received` for the provider, with `bookingId`, `reviewId`,
+`rating`, `actorId`, and `actorName`. Review submission requires a Bearer token;
+the old development `x-user-id` fallback is no longer accepted on that route.
+Removing an accepted friendship creates `friend_removed` for the other user.
+These notifications are saved inside the same transaction as the originating
+action and published only after commit.
+
+When a sender cancels a pending friend request, its `friend_request`
+notification is deleted in the transaction. After commit, the recipient receives:
+
+```ts
+{ type: "notification.deleted", notificationId }
+```
+
+Remove that row and refresh the unread total. Declining an incoming friend
+request is silent: it does not create or delete notifications or emit an event.
+
+This socket also emits `{ type: "chat.updated", bookingId }` to the booking's
+two participants after a message is sent or incoming messages are marked read.
+Refetch `/api/v1/chat/conversations` when this event arrives. It is an update
+hint, not a notification record; do not increment the notification bell for it.
 
 The socket closes with code `1008` when its token expires. Refresh the token,
 reconnect, and fetch the notification list to recover missed items. Delivery

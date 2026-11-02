@@ -21,10 +21,8 @@ import {
   type FriendRequests,
 } from "../lib/api/friends";
 import { formatDate } from "../lib/format";
-
-/* /friends: my friends with their online status, and the requests waiting
-   (received and sent). The tab lives in the URL (?tab=received), so a link
-   from a notification can open the right one. */
+import { usePageTitle } from "../lib/hooks/usePageTitle";
+import { useNotifications } from "../lib/notifications/NotificationsProvider";
 
 type Tab = "friends" | "received" | "sent";
 const TABS: Tab[] = ["friends", "received", "sent"];
@@ -49,11 +47,10 @@ export function Friends() {
 
   const [state, setState] = useState<State>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
-  /* Which row is busy, so only its buttons turn grey. */
   const [busyId, setBusyId] = useState<string | null>(null);
   const [removing, setRemoving] = useState<Friend | null>(null);
-  /* Blocks a second click at once (disabled only applies at the next render). */
   const inFlight = useRef(false);
+  usePageTitle(t("friendsPage.title"));
 
   useEffect(() => {
     let current = true;
@@ -67,16 +64,20 @@ export function Friends() {
     };
   }, [attempt]);
 
-  /* After an action, everything is read again quietly: no skeleton flash.
-     The buttons stay grey until it's done, so a row never shows a stale
-     action. */
   const reload = useCallback(
     () => loadAll().then((data) => setState({ status: "done", data }), () => {}),
     [],
   );
 
-  /* Accepting is good news (green); declining, cancelling or removing is
-     neutral (blue), like on the profile. */
+  const { subscribe, markRequestRead } = useNotifications();
+  useEffect(
+    () =>
+      subscribe((change) => {
+        if (change.type === "deleted" || change.notification.type.startsWith("friend_")) void reload();
+      }),
+    [subscribe, reload],
+  );
+
   async function run(id: string, action: () => Promise<unknown>, done: string, variant: "success" | "info") {
     if (inFlight.current) return;
     inFlight.current = true;
@@ -167,7 +168,11 @@ export function Friends() {
                   <Row
                     key={request.id}
                     person={request.from}
-                    line={t("friendsPage.receivedOn", { date: formatDate(request.createdAt, i18n.language) })}
+                    line={
+                      request.createdAt
+                        ? t("friendsPage.receivedOn", { date: formatDate(request.createdAt, i18n.language) })
+                        : undefined
+                    }
                   >
                     <Button
                       size="sm"
@@ -175,7 +180,10 @@ export function Friends() {
                       onClick={() =>
                         run(
                           request.id,
-                          () => acceptFriendRequest(request.id),
+                          async () => {
+                            await acceptFriendRequest(request.id);
+                            void markRequestRead(request.id);
+                          },
                           t("friends.toast.accepted", { name: request.from.fullName }),
                           "success",
                         )
@@ -188,7 +196,15 @@ export function Friends() {
                       size="sm"
                       disabled={busyId !== null}
                       onClick={() =>
-                        run(request.id, () => deleteFriendRequest(request.id), t("friends.toast.declined"), "info")
+                        run(
+                          request.id,
+                          async () => {
+                            await deleteFriendRequest(request.id);
+                            void markRequestRead(request.id);
+                          },
+                          t("friends.toast.declined"),
+                          "info",
+                        )
                       }
                     >
                       {t("friends.decline")}
@@ -204,7 +220,11 @@ export function Friends() {
                   <Row
                     key={request.id}
                     person={request.to}
-                    line={t("friendsPage.sentOn", { date: formatDate(request.createdAt, i18n.language) })}
+                    line={
+                      request.createdAt
+                        ? t("friendsPage.sentOn", { date: formatDate(request.createdAt, i18n.language) })
+                        : undefined
+                    }
                   >
                     <Button
                       variant="ghost"
@@ -272,8 +292,6 @@ function List({ empty, tab, children }: { empty: boolean; tab: Tab; children: Re
   return <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-surface">{children}</ul>;
 }
 
-/* One person. The whole row opens their profile (the link's ::after covers
-   it); the buttons sit above that layer, so they stay separate controls. */
 function Row({
   person,
   online,
@@ -282,7 +300,7 @@ function Row({
 }: {
   person: FriendPerson;
   online?: boolean;
-  line: string;
+  line?: string;
   children: ReactNode;
 }) {
   return (
@@ -295,7 +313,7 @@ function Row({
         >
           <bdi>{person.fullName}</bdi>
         </Link>
-        <p className={`mt-0.5 text-sm ${online ? "text-ok" : "text-muted"}`}>{line}</p>
+        {line && <p className={`mt-0.5 text-sm ${online ? "text-ok" : "text-muted"}`}>{line}</p>}
       </div>
       <div className="relative z-10 flex gap-2">{children}</div>
     </li>

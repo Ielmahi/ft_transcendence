@@ -10,9 +10,7 @@ import { Tabs } from "../components/ui/Tabs";
 import { useToast } from "../components/ui/Toast";
 import { getNotifications, type AppNotification } from "../lib/api/notifications";
 import { useNotifications } from "../lib/notifications/NotificationsProvider";
-
-/* /notifications: everything that happened (bookings, messages, reviews,
-   friends), newest first, with an Unread tab. The tab lives in the URL. */
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 type Filter = "all" | "unread";
 
@@ -32,8 +30,8 @@ export function Notifications() {
   const [attempt, setAttempt] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const [markingAll, setMarkingAll] = useState(false);
-  /* Blocks a second click at once (disabled only applies at the next render). */
   const inFlight = useRef(false);
+  usePageTitle(t("notifications.title"));
 
   useEffect(() => {
     let current = true;
@@ -47,15 +45,16 @@ export function Notifications() {
     };
   }, [filter, attempt]);
 
-  /* New ones arrive on top while the page is open (both tabs: new = unread). */
   useEffect(
     () =>
-      subscribe((notification) =>
-        setState((s) =>
-          s.status === "done" && !s.items.some((n) => n.id === notification.id)
-            ? { ...s, items: [notification, ...s.items] }
-            : s,
-        ),
+      subscribe((change) =>
+        setState((s) => {
+          if (s.status !== "done") return s;
+          if (change.type === "deleted") return { ...s, items: s.items.filter((n) => n.id !== change.id) };
+          return s.items.some((n) => n.id === change.notification.id)
+            ? s
+            : { ...s, items: [change.notification, ...s.items] };
+        }),
       ),
     [subscribe],
   );
@@ -95,7 +94,6 @@ export function Notifications() {
     try {
       await markAllRead();
       const now = new Date().toISOString();
-      /* In Unread, they're all gone; in All, they just lose their dot. */
       setState((s) =>
         s.status === "done"
           ? filter === "unread"

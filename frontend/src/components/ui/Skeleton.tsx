@@ -1,6 +1,3 @@
-/* Grey pulsing placeholder shown while data loads. It reserves the space the
-   real content will take, so the page does not jump when the data arrives. */
-
 type SkeletonProps = {
   className?: string;
 };

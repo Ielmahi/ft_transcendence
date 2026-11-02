@@ -1,8 +1,3 @@
-/* An error answered by the API, in the shape agreed with the backend:
-   { "error": { "code": "NOT_FOUND", "message": "…", "details": [...] } }.
-   Screens branch on `code`, never on the English `message`, so the text shown
-   to the user comes from our translation files. */
-
 export type ErrorDetail = {
   field: string;
   code: string;
@@ -26,4 +21,13 @@ export class ApiError extends Error {
 
 export function isNotFound(error: unknown): boolean {
   return error instanceof ApiError && error.status === 404;
+}
+
+export function renamed(
+  error: unknown,
+  codes: Record<string, string>,
+  detail: (d: ErrorDetail) => ErrorDetail = (d) => d,
+): unknown {
+  if (!(error instanceof ApiError)) return error;
+  return new ApiError(error.status, codes[error.code] ?? error.code, error.message, error.details.map(detail));
 }

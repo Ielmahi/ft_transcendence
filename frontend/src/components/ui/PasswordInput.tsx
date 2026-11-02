@@ -2,15 +2,9 @@ import { useId, useState, type InputHTMLAttributes, type ReactNode } from "react
 import { useTranslation } from "react-i18next";
 import { Icon } from "./Icon";
 
-/* A password field with a show/hide button. Seeing what you typed prevents
-   typos far better than a "confirm password" field, which is why most
-   products dropped the second field for this button. */
-
 type PasswordInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
   label: string;
   error?: string;
-  /* Shown under the field when there is no error. Can be live content, like
-     the password rule turning green on /register. */
   hint?: ReactNode;
 };
 
@@ -23,8 +17,6 @@ export function PasswordInput({ label, error, hint, className = "", ...rest }: P
 
   return (
     <div className="space-y-1">
-      {/* htmlFor, not a wrapping <label>: the label must point at the input
-          only, not at the button next to it. */}
       <label htmlFor={inputId} className="block text-sm font-medium text-ink">
         {label}
       </label>

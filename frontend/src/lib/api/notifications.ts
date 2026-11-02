@@ -1,90 +1,35 @@
-import { fakeUserFromToken } from "./auth";
-import { ApiError } from "./errors";
-import { readNotifications, saveNotifications } from "./notificationStore";
-import { getAccessToken } from "./token";
+import { api } from "./client";
 
-/* The notifications API, as the screens see it. Fake for now, shaped after
-   the real routes on main (backend/src/modules/notifications): same paths,
-   same fields, same codes. Two additions from the blueprint the real API
-   doesn't have yet: unreadTotal (for the bell) and read-all. Only these
-   bodies change when the backend is wired. */
-
-/* One notification. type + payload are enough to write the text and the
-   link (see lib/notifications/describe.ts). */
 export type AppNotification = {
   id: string;
   userId: string;
-  type: string; // "booking_requested", "message_received", "friend_request"…
-  payload: Record<string, unknown>; // bookingId, actorName, rating, requestId…
-  readAt: string | null; // null = unread
+  type: string;
+  payload: Record<string, unknown>;
+  readAt: string | null;
   createdAt: string;
 };
 
 export type NotificationPage = {
-  notifications: AppNotification[]; // newest first
-  nextCursor: string | null; // pass it back for the next page; null = the end
-  unreadTotal: number; // all unread, not only this page
+  notifications: AppNotification[];
+  nextCursor: string | null;
+  unreadTotal: number;
 };
 
 export const NOTIFICATIONS_LIMIT = 20;
 
-function wait(ms: number): Promise<void> {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-function me(): string {
-  const user = fakeUserFromToken(getAccessToken());
-  if (!user) throw new ApiError(401, "UNAUTHORIZED");
-  return user.id;
-}
-
-/* GET /api/v1/notifications?limit=&cursor=&unread=true
-   200 { notifications, nextCursor, unreadTotal } · 400 INVALID_NOTIFICATION_REQUEST
-   Reading the list never marks anything as read. */
 export async function getNotifications(
   options: { cursor?: string; limit?: number; unread?: boolean } = {},
 ): Promise<NotificationPage> {
-  await wait(350);
-  const myId = me();
-  const limit = options.limit ?? NOTIFICATIONS_LIMIT;
-  if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw new ApiError(400, "INVALID_NOTIFICATION_REQUEST");
-
-  const mine = readNotifications().filter((n) => n.userId === myId);
-  const list = options.unread ? mine.filter((n) => n.readAt === null) : mine;
-  const start = options.cursor ? list.findIndex((n) => n.id === options.cursor) + 1 : 0;
-  if (options.cursor && start === 0) throw new ApiError(400, "INVALID_NOTIFICATION_REQUEST");
-
-  const notifications = list.slice(start, start + limit);
-  const last = notifications.at(-1);
-  return {
-    notifications,
-    nextCursor: start + limit < list.length && last ? last.id : null,
-    unreadTotal: mine.filter((n) => n.readAt === null).length,
-  };
+  const query = new URLSearchParams({ limit: String(options.limit ?? NOTIFICATIONS_LIMIT) });
+  if (options.cursor) query.set("cursor", options.cursor);
+  if (options.unread) query.set("unread", "true");
+  return api.get<NotificationPage>(`/notifications?${query}`);
 }
 
-/* PATCH /api/v1/notifications/:id/read — 200 { notification }
-   404 NOTIFICATION_NOT_FOUND (missing, or someone else's). Calling it again
-   keeps the first read time. */
 export async function markNotificationRead(id: string): Promise<{ notification: AppNotification }> {
-  await wait(200);
-  const myId = me();
-  const found = readNotifications().find((n) => n.id === id && n.userId === myId);
-  if (!found) throw new ApiError(404, "NOTIFICATION_NOT_FOUND");
-  const notification = found.readAt ? found : { ...found, readAt: new Date().toISOString() };
-  saveNotifications([notification]);
-  return { notification };
+  return api.patch<{ notification: AppNotification }>(`/notifications/${encodeURIComponent(id)}/read`);
 }
 
-/* POST /api/v1/notifications/read-all — 204. From the blueprint; the real
-   API doesn't have it yet. */
 export async function markAllNotificationsRead(): Promise<void> {
-  await wait(300);
-  const myId = me();
-  const now = new Date().toISOString();
-  saveNotifications(
-    readNotifications()
-      .filter((n) => n.userId === myId && n.readAt === null)
-      .map((n) => ({ ...n, readAt: now })),
-  );
+  await api.post<void>("/notifications/read-all");
 }

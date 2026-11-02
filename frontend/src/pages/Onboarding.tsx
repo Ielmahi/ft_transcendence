@@ -19,11 +19,8 @@ import { ApiError } from "../lib/api/errors";
 import { createMyProvider, getMyProvider, type MyProviderProfile } from "../lib/api/providers";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { useCities } from "../lib/hooks/useCities";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
-/* /onboarding: right after a cleaner signs up, one short form creates the
-   profile clients search for. Next to it, the card exactly as it will appear
-   in search, updated as they type. No approval step: the profile is live as
-   soon as it's sent. */
 export function Onboarding() {
   const { t } = useTranslation();
   const { user, providerProfile, setProviderProfile } = useAuth();
@@ -36,10 +33,9 @@ export function Onboarding() {
   const [serverErrors, setServerErrors] = useState<ProviderErrors>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  usePageTitle(t("onboarding.title"));
 
-  /* Already done (Back button, old link): nothing to set up. */
   if (providerProfile && !sending) return <Navigate to="/settings" replace />;
-  /* RequireAuth role="provider" only lets a cleaner account reach this page. */
   if (!user) return null;
 
   const errors: ProviderErrors = submitted ? { ...serverErrors, ...validateProvider(values, t) } : serverErrors;
@@ -50,8 +46,6 @@ export function Onboarding() {
     setFormError(null);
   }
 
-  /* The new profile goes into the session, then to its public page: the
-     cleaner sees what clients will see. */
   function finish(profile: MyProviderProfile) {
     setProviderProfile(profile);
     navigate(`/cleaners/${profile.id}`, { replace: true });
@@ -70,7 +64,6 @@ export function Onboarding() {
       finish(created);
     } catch (error) {
       if (error instanceof ApiError && error.code === "ALREADY_PROVIDER") {
-        /* Sent twice (two tabs, double click): the profile exists, use it. */
         const existing = await getMyProvider().catch(() => null);
         if (existing) return finish(existing.providerProfile);
       }
@@ -120,8 +113,6 @@ export function Onboarding() {
           </form>
         </div>
 
-        {/* A picture of the result, not a control: inert takes it out of the
-            tab order and away from clicks and screen readers. */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
           <p className="mb-3 text-sm font-medium text-muted">{t("onboarding.preview")}</p>
           <div inert>

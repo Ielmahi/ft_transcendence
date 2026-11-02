@@ -12,7 +12,26 @@
     "myProfile": "Mon profil",
     "friends": "Amis",
     "friendRequests_one": "demande en attente",
-    "friendRequests_other": "demandes en attente"
+    "friendRequests_other": "demandes en attente",
+    "language": "Langue",
+    "menu": "Menu",
+    "becomePro": "Devenir professionnel",
+    "howItWorks": "Comment ça marche",
+    "faq": "Questions fréquentes",
+    "home": "Accueil",
+    "services": "Services",
+    "contact": "Contact",
+    "servicesMenu": {
+      "regular": {
+        "title": "Ménage régulier",
+        "text": "L'entretien de la maison, chaque semaine ou quand vous voulez."
+      },
+      "deep": {
+        "title": "Grand ménage",
+        "text": "Un nettoyage en profondeur : vitres, four, placards…"
+      },
+      "all": "Voir tous les professionnels"
+    }
   },
   "auth": {
     "panel": {
@@ -40,11 +59,6 @@
     "hidePassword": "Masquer le mot de passe",
     "loggedOut": "Vous êtes déconnecté.",
     "failed": "Impossible de joindre le serveur. Vérifiez votre connexion et réessayez.",
-    "demo": {
-      "title": "Comptes de démo (fausses données)",
-      "customer": "Client",
-      "provider": "Professionnel"
-    },
     "wrongRole": {
       "customer": {
         "title": "Cette page est réservée aux clients",
@@ -77,6 +91,10 @@
       "hasAccount": "Déjà un compte ?",
       "login": "Se connecter",
       "welcome": "Bienvenue sur M3allem.ma, {{name}} !"
+    },
+    "google": {
+      "continue": "Continuer avec Google",
+      "or": "ou"
     }
   },
   "footer": {
@@ -85,12 +103,16 @@
     "terms": "Conditions",
     "designSystem": "Design system",
     "tagline": "Réservez un pro du ménage de confiance, partout au Maroc.",
-    "becomePro": "Devenir professionnel",
     "legal": "Informations",
+    "clients": "Clients",
+    "pros": "Professionnels",
+    "proLogin": "Espace professionnel",
+    "madeIn": "Fait au Maroc 🇲🇦",
     "status": "État du service"
   },
   "common": {
     "perHour": "MAD/h",
+    "currency": "MAD",
     "seeAll": "Voir tous les professionnels",
     "viewProfile": "Voir le profil",
     "unavailable": "Indisponible",
@@ -106,8 +128,6 @@
   "landing": {
     "subtitle": "De vrais avis, des tarifs horaires clairs, des professionnels près de chez vous. Réservez en une minute.",
     "search": "Trouver un pro du ménage",
-    "featured": "Pros du ménage à {{city}}",
-    "featuredEmpty": "Pas encore de professionnel disponible à {{city}}. Voyez les autres villes.",
     "howItWorks": "Comment ça marche",
     "steps": {
       "city": {
@@ -135,10 +155,98 @@
       "Marrakech",
       "Tanger"
     ],
-    "cta": {
-      "title": "Votre maison, impeccable cette semaine.",
-      "text": "Choisissez un professionnel, réservez vos heures, c'est fait.",
-      "button": "Trouver un pro du ménage"
+    "trust": {
+      "title": "Pourquoi M3allem.ma",
+      "reviews": {
+        "title": "Des avis vérifiés",
+        "text": "Seul un client dont la mission est terminée peut laisser un avis."
+      },
+      "price": {
+        "title": "Un prix clair",
+        "text": "Tarif horaire affiché et total calculé avant de réserver. Aucun frais de réservation."
+      },
+      "chat": {
+        "title": "Une messagerie intégrée",
+        "text": "Échangez avec le pro dès que la réservation est acceptée, sans donner votre numéro."
+      },
+      "cancel": {
+        "title": "Annulation libre",
+        "text": "Annulez gratuitement tant que la mission n'a pas commencé."
+      },
+      "headingBefore": "Le ménage chez vous,",
+      "headingHighlight": "en toute confiance",
+      "text": "Chaque professionnel est indépendant : vous le choisissez, vous lui parlez et vous le payez directement. Le site s'occupe du reste."
+    },
+    "howSubtitle": "Quatre étapes, de la recherche à l'avis.",
+    "pros": {
+      "title": "Vous êtes professionnel du ménage ?",
+      "text": "Créez votre profil gratuitement et recevez des demandes près de chez vous.",
+      "rate": "Vous fixez votre tarif horaire",
+      "choose": "Vous acceptez ou refusez chaque demande",
+      "chat": "Vous échangez avec le client avant la mission",
+      "reviews": "Vos avis construisent votre réputation",
+      "cta": "Créer mon profil professionnel",
+      "eyebrow": "Pour les professionnels"
+    },
+    "faq": {
+      "title": "Questions fréquentes",
+      "pay": {
+        "q": "Comment se passe le paiement ?",
+        "a": "Vous payez le professionnel directement après la mission, pour le temps réellement travaillé. Le site ne prend aucun frais de réservation."
+      },
+      "duration": {
+        "q": "Comment est calculée la durée ?",
+        "a": "Selon la taille de votre logement et le type de ménage. Vous pouvez ajouter des heures, jamais réserver moins que le minimum."
+      },
+      "rebook": {
+        "q": "Puis-je retrouver un professionnel que j'ai aimé ?",
+        "a": "Oui. Ajoutez-le en ami : vous voyez quand il est en ligne et vous le retrouvez dans votre liste d'amis."
+      },
+      "pros": {
+        "q": "Je suis professionnel du ménage, comment recevoir des demandes ?",
+        "a": "Créez un compte professionnel, indiquez votre ville et votre tarif horaire. Vous apparaissez dans la recherche et vous acceptez ou refusez chaque demande."
+      },
+      "cities": {
+        "q": "Dans quelles villes le service est-il disponible ?",
+        "a": "Casablanca, Rabat, Marrakech, Tanger, Fès et Agadir. D'autres villes arrivent bientôt."
+      },
+      "languages": {
+        "q": "Le site est-il disponible en arabe ?",
+        "a": "Oui, en arabe, en français et en anglais. Changez de langue à tout moment avec le bouton en haut de la page."
+      },
+      "eyebrow": "Questions fréquentes",
+      "title1": "Vous avez des",
+      "title2": "questions,",
+      "title3": "nous avons",
+      "title4": "les réponses"
+    },
+    "chooseCity": "Choisissez une ville",
+    "services": {
+      "eyebrow": "Nos services",
+      "title1": "Deux façons de",
+      "title2": "faire briller",
+      "title3": "votre maison",
+      "regular": {
+        "tagline": "L'entretien courant de la maison.",
+        "items": [
+          "Cuisine : plans de travail, évier, plaques",
+          "Salle de bain et toilettes",
+          "Sols aspirés et lavés",
+          "Poussière et rangement des pièces"
+        ]
+      },
+      "deep": {
+        "tagline": "Un nettoyage complet, du sol au plafond.",
+        "items": [
+          "Tout le ménage régulier",
+          "Vitres et encadrements",
+          "Four, frigo et hotte",
+          "Placards et dessus des meubles"
+        ]
+      },
+      "popular": "Le plus complet",
+      "from": "À partir de {{hours}} h pour un 2 pièces",
+      "cta": "Trouver un pro"
     }
   },
   "status": {
@@ -175,7 +283,8 @@
       "anyRating": "Toutes les notes",
       "atLeast": "{{rating}} ★ et plus",
       "available": "Disponibles uniquement",
-      "clear": "Effacer les filtres"
+      "clear": "Effacer les filtres",
+      "toggle": "Filtres"
     },
     "sort": {
       "label": "Trier par",
@@ -237,6 +346,7 @@
     "rate": "Tarif",
     "total": "Total",
     "priceNote": "Vous payez le professionnel directement après la mission, pour le temps réellement travaillé — jamais moins que le minimum de votre logement.",
+    "priceNoteProvider": "Le client vous paie directement après la mission, pour le temps réellement travaillé — jamais moins que le minimum de son logement.",
     "unavailable": {
       "title": "Ce professionnel ne prend pas de réservations",
       "message": "Indisponible pour le moment. Choisissez-en un autre."
@@ -451,7 +561,8 @@
       "message_received": "Nouveau message de {{name}}",
       "review_received": "{{name}} vous a laissé un avis {{rating}} étoiles",
       "friend_request": "{{name}} vous a envoyé une demande d'ami",
-      "friend_accepted": "{{name}} a accepté votre demande d'ami"
+      "friend_accepted": "{{name}} a accepté votre demande d'ami",
+      "friend_removed": "Vous n'êtes plus amis avec {{name}}"
     }
   },
   "chat": {
@@ -469,6 +580,22 @@
     "loadFailed": "Impossible de charger les messages.",
     "loadOlder": "Voir les messages précédents",
     "loadingOlder": "Chargement…"
+  },
+  "inbox": {
+    "title": "Messages",
+    "buttonUnread_one": "Messages, {{count}} conversation non lue",
+    "buttonUnread_other": "Messages, {{count}} conversations non lues",
+    "unread_one": "{{count}} message non lu",
+    "unread_other": "{{count}} messages non lus",
+    "fromYou": "Vous : {{text}}",
+    "noMessage": "Réservation acceptée : dites bonjour !",
+    "error": "Impossible de charger vos conversations.",
+    "empty": {
+      "title": "Pas encore de conversation",
+      "text": "La messagerie s'ouvre dès qu'une réservation est acceptée."
+    },
+    "seeBookings": "Voir mes réservations",
+    "seeJobs": "Voir mes missions"
   },
   "review": {
     "title": "Comment s'est passé le ménage avec {{name}} ?",
@@ -499,7 +626,8 @@
     "notYet": {
       "title": "Pas encore terminé",
       "message": "Vous pourrez donner votre avis quand {{name}} aura marqué la mission comme terminée."
-    }
+    },
+    "pageTitle": "Laisser un avis"
   },
   "dashboard": {
     "title": {
@@ -626,7 +754,22 @@
     "FILE_TOO_LARGE": "L'image dépasse {{max}} Mo.",
     "UNKNOWN_FIELD": "Ce champ ne se modifie pas ici.",
     "RATE_OUT_OF_RANGE": "Entre {{min}} et {{max}} MAD.",
-    "RATING_REQUIRED": "Choisissez de 1 à 5 étoiles."
+    "RATING_REQUIRED": "Choisissez de 1 à 5 étoiles.",
+    "GOOGLE_LOGIN_FAILED": "La connexion avec Google n'a pas abouti. Réessayez.",
+    "INVALID_GOOGLE_STATE": "La connexion avec Google a expiré. Recommencez.",
+    "GOOGLE_ACCOUNT_CONFLICT": "Cet e-mail a déjà un compte. Connectez-vous avec votre mot de passe.",
+    "GOOGLE_UNAVAILABLE": "La connexion avec Google n'est pas disponible pour le moment."
+  },
+  "contact": {
+    "title": "Contactez-nous",
+    "text": "Une question sur une réservation, votre compte ou le site ? Écrivez-nous, nous répondons par e-mail.",
+    "emailLabel": "Écrivez-nous",
+    "faqTitle": "Questions fréquentes",
+    "faqText": "Paiement, durée, annulation : la réponse est peut-être déjà là.",
+    "faqLink": "Voir les questions",
+    "proTitle": "Vous êtes professionnel ?",
+    "proText": "Créez votre profil gratuitement et recevez des demandes près de chez vous.",
+    "proLink": "Devenir professionnel"
   },
   "statusPage": {
     "title": "État du service",

@@ -2,11 +2,6 @@ import { useEffect, useId, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Icon } from "./Icon";
 
-/* A confirmation dialog built on the native <dialog> element. showModal()
-   gives, for free and correctly: the page behind becomes unreachable, focus
-   moves inside, Escape closes it, and focus returns to the opening button.
-   Rewriting those by hand is where most custom modals break. */
-
 type ModalProps = {
   open: boolean;
   onClose: () => void;
@@ -20,7 +15,6 @@ export function Modal({ open, onClose, title, children, footer }: ModalProps) {
   const titleId = useId();
   const { t } = useTranslation();
 
-  /* React state says whether it should be open; the browser does the opening. */
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
@@ -32,11 +26,7 @@ export function Modal({ open, onClose, title, children, footer }: ModalProps) {
     <dialog
       ref={ref}
       aria-labelledby={titleId}
-      /* Fired for every way of closing (Escape, close button, backdrop), so the
-         parent's state always follows the browser. */
       onClose={onClose}
-      /* A click whose target is the <dialog> itself landed on the backdrop:
-         the content inside is a child element, not the dialog. */
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}

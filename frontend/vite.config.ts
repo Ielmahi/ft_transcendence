@@ -4,11 +4,23 @@ import tailwindcss from "@tailwindcss/vite";
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          react: ["react", "react-dom", "react-dom/client"],
+          router: ["react-router"],
+          i18n: ["i18next", "react-i18next"],
+          motion: ["motion"],
+        },
+      },
+    },
+  },
   server: {
-    // Development talks to the backend directly; nginx does this in production.
     proxy: {
       "/api": "http://localhost:3000",
       "/ws":  { target: "ws://localhost:3000", ws: true },
+      "/uploads": { target: "https://localhost", secure: false },
     },
   },
 });

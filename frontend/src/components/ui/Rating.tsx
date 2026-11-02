@@ -5,7 +5,6 @@ type RatingProps = {
   size?: "sm" | "md";
 };
 
-/* A single star. Filled tells it which colour to use; the shape is the same. */
 function Star({ filled, className }: { filled: boolean; className: string }) {
   return (
     <svg
@@ -25,8 +24,6 @@ export function Rating({ value, count, size = "md" }: RatingProps) {
   const star = size === "sm" ? "h-3.5 w-3.5" : "h-4 w-4";
   const text = size === "sm" ? "text-xs" : "text-sm";
 
-  /* No reviews yet: "New" rather than five empty stars and a 0.0, which
-     would read as a bad rating. */
   if (count === 0) {
     return (
       <span className={`inline-flex items-center rounded-full bg-brand-50 px-2 py-0.5 font-medium text-brand-600 ${text}`}>
@@ -46,7 +43,6 @@ export function Rating({ value, count, size = "md" }: RatingProps) {
       <span className="font-medium text-ink">{value.toFixed(1)}</span>
       {count !== undefined && <span className="text-muted">({count})</span>}
 
-      {/* The stars are decorative, so the real value is announced here. */}
       <span className="sr-only">
         {t("common.ratingOutOfFive", { value: value.toFixed(1) })}
         {count !== undefined ? `, ${t("common.reviews", { count })}` : ""}

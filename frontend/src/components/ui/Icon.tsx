@@ -1,7 +1,3 @@
-/* The project's own icon set. Every icon is drawn on the same 24x24 grid with
-   the same stroke, so they read as one family, and takes its colour from the
-   surrounding text through currentColor. */
-
 const PATHS = {
   search: ["M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14z", "M21 21l-4.35-4.35"],
   pin: [
@@ -28,19 +24,37 @@ const PATHS = {
     "M6.6 6.6C4 8.4 2.5 12 2.5 12S6 19 12 19c1.8 0 3.4-.6 4.8-1.4",
     "M9.9 9.9a3 3 0 0 0 4.2 4.2",
   ],
+  globe: [
+    "M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z",
+    "M3 12h18",
+    "M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z",
+  ],
+  menu: ["M4 7h16M4 12h16M4 17h16"],
+  shield: ["M12 3l7 3v5.5c0 4.4-3 8.2-7 9.5-4-1.3-7-5.1-7-9.5V6l7-3z", "M9 12l2 2 4-4"],
+  home: ["M4 11l8-7 8 7", "M6 9.5V20h12V9.5", "M10 20v-5h4v5"],
+  users: [
+    "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z",
+    "M2.5 20c1-3.3 3.6-5 6.5-5s5.5 1.7 6.5 5",
+    "M16 4.5a3.5 3.5 0 0 1 0 6.5",
+    "M18 15c1.8.6 3 2.2 3.5 5",
+  ],
+  tag: ["M3 12V4h8l10 10-8 8L3 12z", "M7.5 8h.01"],
+  settings: ["M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12", "M16 4v4M10 10v4M18 16v4"],
+  logout: ["M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3", "M10 16l-4-4 4-4", "M6 12h10"],
+  briefcase: ["M4 8h16v11H4z", "M9 8V5h6v3", "M4 13h16"],
+  plus: ["M12 5v14M5 12h14"],
+  minus: ["M5 12h14"],
+  sparkle: ["M12 3c.6 4.6 2.4 6.4 7 7-4.6.6-6.4 2.4-7 7-.6-4.6-2.4-6.4-7-7 4.6-.6 6.4-2.4 7-7z"],
+  mail: ["M4 6h16v12H4z", "M4 7l8 6 8-6"],
 } as const;
 
 export type IconName = keyof typeof PATHS;
 
-/* Icons that point "forward". In Arabic forward is to the left, so these are
-   mirrored; a calendar or a bell must never be. */
 const DIRECTIONAL: IconName[] = ["arrow"];
 
 type IconProps = {
   name: IconName;
   className?: string;
-  /* Give a label only when the icon carries meaning on its own, e.g. a close
-     button with no text. Next to a word, it stays silent. */
   label?: string;
 };
 

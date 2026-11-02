@@ -5,10 +5,6 @@ import { formatRelative } from "../../lib/format";
 import { describeNotification } from "../../lib/notifications/describe";
 import { Icon } from "../ui/Icon";
 
-/* One notification: icon, text, how long ago, and a dot while unread. The
-   whole row is a link to what it's about; opening it marks it read. Used in
-   the bell panel and on the /notifications page. */
-
 type Props = {
   notification: AppNotification;
   onOpen: (notification: AppNotification) => void;
@@ -44,7 +40,6 @@ export function NotificationItem({ notification, onOpen }: Props) {
           {formatRelative(notification.createdAt, i18n.language)}
         </time>
       </span>
-      {/* The dot is colour only, so "unread" is also written for screen readers. */}
       {unread && (
         <>
           <span aria-hidden="true" className="mt-2 h-2.5 w-2.5 shrink-0 rounded-full bg-brand-600" />

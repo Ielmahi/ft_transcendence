@@ -39,4 +39,17 @@ waf-test:
 	@curl -sk -o /dev/null -w "XSS  -> %{http_code}\n" "https://localhost/?q=<script>alert(1)</script>"
 	@curl -sk -o /dev/null -w "OK   -> %{http_code}\n" "https://localhost/api/v1/ping"
 
-.PHONY: all up down logs ps clean re seed backup backups restore waf-test
+# Browse the database in the browser (http://localhost:5555). Studio runs on
+# this machine, not in Docker, so the "postgres" host from .env (the
+# container's name, only known inside Docker) becomes localhost here.
+studio:
+	DATABASE_URL="$$(grep '^DATABASE_URL=' .env | cut -d= -f2- | sed 's/@postgres:/@localhost:/')" npx prisma studio --schema backend/prisma/schema.prisma
+
+# Open the database inside its container (only Docker needed): lists the
+# tables, then leaves you at the psql prompt. Try:
+#   select * from users;      \d users   (a table's columns)      \q   (quit)
+psql:
+	docker compose exec postgres sh -c 'psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB" -c "\\dt" && psql -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"'
+
+
+.PHONY: all up down logs ps clean re seed backup backups restore waf-test studio psql

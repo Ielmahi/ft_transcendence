@@ -358,6 +358,7 @@ export async function friendRoutes(
     const incoming = pendingRequests.map((friendRequest) => {
       return {
         id: friendRequest.id,
+        createdAt: friendRequest.createdAt.toISOString(),
         from: {
           id: friendRequest.requester.id,
           fullName: friendRequest.requester.fullName,
@@ -375,6 +376,7 @@ export async function friendRoutes(
       },
       select: {
         id: true,
+        createdAt: true,
         addressee: {
           select: {
             id: true,
@@ -388,6 +390,7 @@ export async function friendRoutes(
     const outgoing = sentRequests.map((friendRequest) => {
       return {
         id: friendRequest.id,
+        createdAt: friendRequest.createdAt.toISOString(),
         to: {
           id: friendRequest.addressee.id,
           fullName: friendRequest.addressee.fullName,
@@ -636,20 +639,47 @@ export async function friendRoutes(
       });
     }
     const friendshipId = result.data.id;
-    const deleted = await db.friendship.deleteMany({
-      where: {
-        id: friendshipId,
-        status: FriendshipStatus.pending,
-        OR: [{ requesterId: sender.id }, { addresseeId: sender.id }],
-      },
+    const resultDelete = await db.$transaction(async tx => {
+      const friendRequest = await tx.friendship.findUnique({ where: { id: friendshipId } });
+      const deleted = await tx.friendship.deleteMany({
+        where: {
+          id: friendshipId,
+          status: FriendshipStatus.pending,
+          OR: [{ requesterId: sender.id }, { addresseeId: sender.id }],
+        },
+      });
+      if (deleted.count === 0 || !friendRequest) return null;
+
+      // Only the requester cancelling removes the original notification.
+      // A decline is deliberately silent: no new notification or live event.
+      if (friendRequest.requesterId !== sender.id) return [];
+      const where = {
+        userId: friendRequest.addresseeId,
+        type: "friend_request",
+        payload: { path: ["friendshipId"], equals: friendshipId },
+      };
+      const notifications = await tx.notification.findMany({
+        where, select: { id: true, userId: true },
+      });
+      await tx.notification.deleteMany({ where });
+      return notifications;
     });
-    if (deleted.count === 0) {
+    if (resultDelete === null) {
       return reply.code(404).send({
         error: {
           code: "REQUEST_NOT_FOUND",
           message: "No pending friend request was found for you.",
         },
       });
+    }
+    for (const notification of resultDelete) {
+      try {
+        await options.notifications.publishEvent(notification.userId, {
+          type: "notification.deleted", notificationId: notification.id,
+        });
+      } catch (error) {
+        request.log.error({ err: error }, "Failed to deliver notification deletion");
+      }
     }
     return reply.code(204).send();
   });
@@ -845,7 +875,8 @@ export async function friendRoutes(
       });
     }
     const friendUserId = result.data.userId;
-    const deleted = await db.friendship.deleteMany({
+    const notification = await db.$transaction(async tx => {
+      const deleted = await tx.friendship.deleteMany({
         where:{
             status:FriendshipStatus.accepted,
             OR:[
@@ -859,14 +890,28 @@ export async function friendRoutes(
                 },
             ],
         },
+      });
+      if (deleted.count === 0) return null;
+      return tx.notification.create({
+        data: {
+          userId: friendUserId,
+          type: "friend_removed",
+          payload: { actorId: sender.id, userId: sender.id },
+        },
+      });
     });
-    if(deleted.count===0){
+    if(notification === null){
         return reply.code(404).send({
             error:{
                 code:"NOT_FRIENDS",
                 message:"You are not friends with this user.",
             },
         });
+    }
+    try {
+      await options.notifications.publish(notification);
+    } catch (error) {
+      request.log.error({ err: error }, "Failed to deliver friend-removed notification");
     }
     return reply.code(204).send();
   });

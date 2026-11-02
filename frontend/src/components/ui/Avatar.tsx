@@ -23,7 +23,6 @@ const dotSizes: Record<Size, string> = {
   xl: "h-5 w-5",
 };
 
-/* "Fatima Zahra" -> "FZ". Shown when the user has no photo. */
 function initials(name: string): string {
   return name
     .trim()
@@ -55,8 +54,6 @@ export function Avatar({ name, src, size = "md", online }: AvatarProps) {
         </span>
       )}
 
-      {/* The dot is a colour, so its meaning is also written: as a tooltip
-          for the mouse, and as hidden text for screen readers. */}
       {online !== undefined && (
         <>
           <span

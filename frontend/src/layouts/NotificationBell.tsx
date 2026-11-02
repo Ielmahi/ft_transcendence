@@ -7,9 +7,6 @@ import { Skeleton } from "../components/ui/Skeleton";
 import { getNotifications, type AppNotification } from "../lib/api/notifications";
 import { useNotifications } from "../lib/notifications/NotificationsProvider";
 
-/* The bell in the header: the unread count, and a panel with the latest
-   notifications. A disclosure (button + panel), like the account menu. */
-
 const PANEL_SIZE = 6;
 
 export function NotificationBell() {
@@ -20,10 +17,8 @@ export function NotificationBell() {
   const [failed, setFailed] = useState(false);
   const panelId = useId();
   const ref = useRef<HTMLDivElement>(null);
-  /* Blocks a second click on "Mark all as read" at once. */
   const inFlight = useRef(false);
 
-  /* The latest ones, read each time the panel opens. */
   useEffect(() => {
     if (!open) return;
     let current = true;
@@ -37,18 +32,20 @@ export function NotificationBell() {
     };
   }, [open]);
 
-  /* A new one while the panel is open goes on top. */
   useEffect(
     () =>
-      subscribe((notification) =>
-        setItems((list) =>
-          list && !list.some((n) => n.id === notification.id) ? [notification, ...list].slice(0, PANEL_SIZE) : list,
-        ),
+      subscribe((change) =>
+        setItems((list) => {
+          if (!list) return list;
+          if (change.type === "deleted") return list.filter((n) => n.id !== change.id);
+          return list.some((n) => n.id === change.notification.id)
+            ? list
+            : [change.notification, ...list].slice(0, PANEL_SIZE);
+        }),
       ),
     [subscribe],
   );
 
-  /* Closes on a click outside or on Escape. */
   useEffect(() => {
     if (!open) return;
     function onPointerDown(event: PointerEvent) {
@@ -78,7 +75,6 @@ export function NotificationBell() {
       const now = new Date().toISOString();
       setItems((list) => list?.map((n) => (n.readAt ? n : { ...n, readAt: now })) ?? null);
     } catch {
-      /* the count stays as it was; the next open shows the truth */
     } finally {
       inFlight.current = false;
     }
@@ -93,7 +89,7 @@ export function NotificationBell() {
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="relative flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-sand hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+        className="relative flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-sand hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 group-data-[hero=true]/header:text-white group-data-[hero=true]/header:hover:bg-white/10 group-data-[hero=true]/header:hover:text-white"
       >
         <Icon name="bell" className="h-5 w-5" />
         {unread > 0 && (
@@ -112,7 +108,7 @@ export function NotificationBell() {
       {open && (
         <div
           id={panelId}
-          className="absolute end-0 top-full mt-3 w-[min(22rem,calc(100vw-2rem))] overflow-hidden rounded-card border border-line bg-surface shadow-xl"
+          className="fixed inset-x-4 top-[4.25rem] overflow-hidden sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-3 sm:w-[22rem] rounded-card border border-line bg-surface shadow-xl"
         >
           <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
             <p className="text-sm font-semibold">{t("notifications.title")}</p>

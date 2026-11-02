@@ -8,20 +8,20 @@ import {
 import { useAuth } from "../auth/AuthProvider";
 import { connectNotifications } from "../ws/notifications";
 
-/* The unread count and the live feed, shared by the header bell and the
-   /notifications page, so marking something read in one updates the other.
-   The count comes from the server (unreadTotal), never from adding up what
-   this tab happened to see. */
+export type NotificationChange =
+  | { type: "created"; notification: AppNotification }
+  | { type: "deleted"; id: string };
 
-type Listener = (notification: AppNotification) => void;
+type Listener = (change: NotificationChange) => void;
+type ChatListener = (bookingId: string | null) => void;
 
 type NotificationsContextValue = {
   unread: number;
-  /* Called for each live notification: the page and the open bell panel
-     put it at the top of their list. */
   subscribe: (listener: Listener) => () => void;
   markRead: (notification: AppNotification) => Promise<void>;
   markAllRead: () => Promise<void>;
+  markRequestRead: (requestId: string) => Promise<void>;
+  subscribeChat: (listener: ChatListener) => () => void;
 };
 
 const NotificationsContext = createContext<NotificationsContextValue | null>(null);
@@ -37,25 +37,35 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const userId = user?.id ?? null;
   const [unread, setUnread] = useState(0);
   const listeners = useRef(new Set<Listener>());
+  const chatListeners = useRef(new Set<ChatListener>());
 
   const refresh = useCallback(async () => {
     try {
       setUnread((await getNotifications({ limit: 1 })).unreadTotal);
     } catch {
-      /* the badge keeps its last value */
     }
   }, []);
 
-  /* Logged in: read the count, then listen. Logged out: nothing to show. */
   useEffect(() => {
     if (!userId) {
       setUnread(0);
       return;
     }
     void refresh();
-    return connectNotifications(userId, (notification) => {
-      setUnread((n) => n + 1);
-      listeners.current.forEach((listener) => listener(notification));
+    return connectNotifications({
+      onCreated: (notification) => {
+        setUnread((n) => n + 1);
+        listeners.current.forEach((listener) => listener({ type: "created", notification }));
+      },
+      onDeleted: (id) => {
+        void refresh();
+        listeners.current.forEach((listener) => listener({ type: "deleted", id }));
+      },
+      onChatUpdated: (bookingId) => chatListeners.current.forEach((listener) => listener(bookingId)),
+      onReconnect: () => {
+        void refresh();
+        chatListeners.current.forEach((listener) => listener(null));
+      },
     });
   }, [userId, refresh]);
 
@@ -66,7 +76,13 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  /* The badge drops at once; if the server refuses, the real count comes back. */
+  const subscribeChat = useCallback((listener: ChatListener) => {
+    chatListeners.current.add(listener);
+    return () => {
+      chatListeners.current.delete(listener);
+    };
+  }, []);
+
   const markRead = useCallback(
     async (notification: AppNotification) => {
       if (notification.readAt) return;
@@ -85,7 +101,25 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     setUnread(0);
   }, []);
 
-  const value = useMemo(() => ({ unread, subscribe, markRead, markAllRead }), [unread, subscribe, markRead, markAllRead]);
+  const markRequestRead = useCallback(
+    async (requestId: string) => {
+      try {
+        const { notifications } = await getNotifications({ unread: true, limit: 100 });
+        await Promise.all(
+          notifications
+            .filter((n) => n.type === "friend_request" && n.payload.friendshipId === requestId)
+            .map((n) => markRead(n)),
+        );
+      } catch {
+      }
+    },
+    [markRead],
+  );
+
+  const value = useMemo(
+    () => ({ unread, subscribe, markRead, markAllRead, markRequestRead, subscribeChat }),
+    [unread, subscribe, markRead, markAllRead, markRequestRead, subscribeChat],
+  );
 
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;
 }

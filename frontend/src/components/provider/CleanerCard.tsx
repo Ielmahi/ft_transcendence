@@ -6,16 +6,12 @@ import { Icon } from "../ui/Icon";
 import { Rating } from "../ui/Rating";
 import type { CleanerSummary } from "../../lib/api/providers";
 
-/* Re-exported so screens can import the card and its data type together. */
 export type { CleanerSummary };
 
 type CleanerCardProps = {
   cleaner: CleanerSummary;
 };
 
-/* A flat card: avatar, name and city on one line, then rating, bio and
-   price. No cover image: it looks complete whether the cleaner uploaded a
-   picture or not. */
 export function CleanerCard({ cleaner }: CleanerCardProps) {
   const { t } = useTranslation();
   const { id, fullName, avatarUrl, city, hourlyRate, ratingAvg, reviewCount, bio, isAvailable } =
@@ -52,19 +48,19 @@ export function CleanerCard({ cleaner }: CleanerCardProps) {
           </p>
         )}
 
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-line pt-4">
-          <p className="text-lg font-semibold">
-            {/* "—" while a new cleaner hasn't typed a rate yet (onboarding preview). */}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
+          <p className="whitespace-nowrap text-lg font-semibold">
             {hourlyRate > 0 ? hourlyRate : "—"}{" "}
             <span className="text-sm font-normal text-muted">{t("common.perHour")}</span>
           </p>
 
-          {/* An unavailable cleaner's profile stays open (reviews, rate, bio);
-              only booking is blocked, on the profile itself. The quieter
-              button tells the two apart at a glance. */}
           <Link
             to={`/cleaners/${id}`}
-            className={buttonClasses({ size: "sm", variant: isAvailable ? "primary" : "secondary" })}
+            className={buttonClasses({
+              size: "sm",
+              variant: isAvailable ? "primary" : "secondary",
+              className: "shrink-0 whitespace-nowrap",
+            })}
           >
             {t("common.viewProfile")}
             <Icon

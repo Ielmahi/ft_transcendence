@@ -17,22 +17,17 @@ function isLocale(value: string | null): value is Locale {
   return value !== null && (LOCALES as readonly string[]).includes(value);
 }
 
-/* Saved choice, then browser language, then French. localStorage throws in
-   some private windows, so every access is guarded. */
 function initialLocale(): Locale {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (isLocale(saved)) return saved;
   } catch {
-    /* storage unavailable */
   }
 
   const browser = navigator.language.slice(0, 2);
   return isLocale(browser) ? browser : "fr";
 }
 
-/* Sets the two attributes the browser needs: the language for screen readers
-   and hyphenation, and the direction that mirrors the whole layout. */
 export function applyLocale(locale: Locale): void {
   document.documentElement.lang = locale;
   document.documentElement.dir = RTL_LOCALES.includes(locale) ? "rtl" : "ltr";
@@ -40,12 +35,9 @@ export function applyLocale(locale: Locale): void {
   try {
     localStorage.setItem(STORAGE_KEY, locale);
   } catch {
-    /* storage unavailable: the choice will not survive a reload */
   }
 }
 
-/* Not awaited: the translations are bundled, so init finishes synchronously
-   and the first render already has them. */
 i18next.use(initReactI18next).init({
   resources: {
     fr: { common: fr, legal: frLegal },

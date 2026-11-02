@@ -6,6 +6,7 @@ import { CleanerCardSkeleton } from "../components/provider/CleanerCardSkeleton"
 import { Button } from "../components/ui/Button";
 import { Container } from "../components/ui/Container";
 import { EmptyState } from "../components/ui/EmptyState";
+import { Icon } from "../components/ui/Icon";
 import { Pagination } from "../components/ui/Pagination";
 import { Select } from "../components/ui/Select";
 import {
@@ -16,6 +17,7 @@ import {
   type ProviderSort,
 } from "../lib/api/providers";
 import { useCities } from "../lib/hooks/useCities";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 const PER_PAGE = 12;
 const SORTS: ProviderSort[] = ["rating", "price_asc", "price_desc"];
@@ -27,9 +29,6 @@ type LoadState =
   | { status: "error" }
   | { status: "done"; result: Page<CleanerSummary> };
 
-/* The filters live in the URL (?city=rabat&sort=price_asc&page=2), not in
-   component state: a refresh keeps them, the link can be shared, and the back
-   button undoes the last change. This reads them back, ignoring bad values. */
 function readFilters(params: URLSearchParams): ProviderFilters {
   const number = (key: string) => {
     const value = Number(params.get(key));
@@ -54,14 +53,14 @@ export function Search() {
   const cities = useCities();
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
-  /* The URL string is the dependency: same URL, same filters, no new request. */
   const query = params.toString();
   const filters = useMemo(() => readFilters(new URLSearchParams(query)), [query]);
   const locale = i18n.language as "fr" | "ar" | "en";
+  usePageTitle(t("search.title"));
 
   useEffect(() => {
-    /* A slow answer for old filters must not overwrite a newer one. */
     let current = true;
     setState({ status: "loading" });
     searchProviders(filters, locale).then(
@@ -73,7 +72,6 @@ export function Search() {
     };
   }, [filters, locale, attempt]);
 
-  /* Changing any filter goes back to page 1; an empty value removes the key. */
   function setFilter(key: string, value: string) {
     const next = new URLSearchParams(params);
     if (value) next.set(key, value);
@@ -95,9 +93,27 @@ export function Search() {
       <h1 className="font-display text-4xl font-semibold tracking-tight">{t("search.title")}</h1>
       <p className="mt-2 text-muted">{t("search.subtitle")}</p>
 
-      <div className="mt-10 grid gap-8 lg:grid-cols-[16rem_1fr]">
-        {/* ---------- filters ---------- */}
-        <aside className="h-fit space-y-5 rounded-card border border-line bg-surface p-5 lg:sticky lg:top-24">
+      <Button
+        variant="secondary"
+        size="sm"
+        aria-expanded={filtersOpen}
+        aria-controls="search-filters"
+        onClick={() => setFiltersOpen((open) => !open)}
+        className="mt-6 lg:hidden"
+      >
+        <Icon name="settings" className="h-4 w-4" />
+        {t("search.filters.toggle")}
+        {hasFilters && <span aria-hidden="true" className="h-2 w-2 rounded-full bg-brand-600" />}
+        <Icon name="chevronDown" className={`h-4 w-4 transition-transform ${filtersOpen ? "rotate-180" : ""}`} />
+      </Button>
+
+      <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:mt-10 lg:grid-cols-[16rem_1fr]">
+        <aside
+          id="search-filters"
+          className={`h-fit space-y-5 rounded-card border border-line bg-surface p-5 lg:sticky lg:top-24 lg:block ${
+            filtersOpen ? "block" : "hidden"
+          }`}
+        >
           <Select
             label={t("search.filters.city")}
             value={filters.city ?? ""}
@@ -154,10 +170,8 @@ export function Search() {
           )}
         </aside>
 
-        {/* ---------- results ---------- */}
         <section>
           <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-            {/* Announced by screen readers each time the result count changes. */}
             <p aria-live="polite" className="text-sm text-muted">
               {state.status === "done" && t("search.count", { count: state.result.total })}
             </p>
@@ -214,8 +228,6 @@ export function Search() {
 
           {state.status === "done" && state.result.total > 0 && (
             <>
-              {/* Results appear at once, without a scroll animation: someone
-                  comparing cleaners scrolls fast and must never see blank cards. */}
               <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
                 {state.result.data.map((cleaner) => (
                   <CleanerCard key={cleaner.id} cleaner={cleaner} />
