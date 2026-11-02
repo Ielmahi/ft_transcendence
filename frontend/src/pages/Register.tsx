@@ -149,7 +149,7 @@ export function Register() {
           </div>
         </fieldset>
 
-        {role === "customer" && <GoogleButton next={next} className="" />}
+        <GoogleButton next={next} role={role} className="" />
 
         <Input
           label={t("auth.register.fullName")}

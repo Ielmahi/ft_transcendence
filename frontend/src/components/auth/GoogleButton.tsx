@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import type { Role } from "../../lib/api/auth";
 
 export const GOOGLE_NEXT_KEY = "m3allem.googleNext";
 
@@ -10,7 +11,7 @@ export const GOOGLE_ERRORS = [
   "ACCOUNT_DISABLED",
 ];
 
-export function GoogleButton({ next, className = "mt-8" }: { next: string; className?: string }) {
+export function GoogleButton({ next, role, className = "mt-8" }: { next: string; role?: Role; className?: string }) {
   const { t } = useTranslation();
 
   function rememberNext() {
@@ -23,7 +24,7 @@ export function GoogleButton({ next, className = "mt-8" }: { next: string; class
   return (
     <div className={className}>
       <a
-        href="/api/v1/auth/google"
+        href={role ? `/api/v1/auth/google?role=${role}` : "/api/v1/auth/google"}
         onClick={rememberNext}
         className="flex h-12 w-full items-center justify-center gap-3 rounded-field border border-line bg-surface px-4 font-medium text-ink transition-colors hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
       >
