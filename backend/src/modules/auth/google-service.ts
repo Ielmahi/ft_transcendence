@@ -18,7 +18,7 @@ export async function findUserByGoogleSub(googleSub: string) {
 export async function createGoogleUser(
     googleSub: string,
     email: string,
-    fullName: string,
+    fullName: string,role: typeof Role.customer | typeof Role.provider
 ) {
     const existingUser = await db.user.findUnique({
         where: {
@@ -38,7 +38,7 @@ export async function createGoogleUser(
             googleSub: googleSub,
             email: email,
             fullName: fullName,
-            role: Role.customer,
+            role: role,
         },
         select: {
             id: true,

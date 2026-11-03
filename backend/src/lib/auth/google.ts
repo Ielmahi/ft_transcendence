@@ -2,6 +2,10 @@ import { randomBytes } from "node:crypto";
 import type { FastifyRequest } from "fastify";
 import { z } from "zod";
 import { createRemoteJWKSet, jwtVerify } from "jose";
+import {Role} from "../../generated/prisma/index.js";
+
+
+
 const googlePublicKeys = createRemoteJWKSet(
     new URL("https://www.googleapis.com/oauth2/v3/certs"),
 );
@@ -159,4 +163,35 @@ export async function authenticateGoogleCallback(
         idToken,
         attempt.nonce,
     );
+}
+
+
+//verifies the cookie’s signature, parses its JSON, validates the role, and checks its connection to the login attempt.
+const googleRoleCookieSchema=z.strictObject({
+    state:z.string().min(1),
+    role:z.enum([Role.customer,Role.provider]),
+});
+export function readGoogleRequestRole(
+    request:FastifyRequest,
+    expectedState:string,
+){
+    const cookie=request.cookies.googleRole;
+    if(!cookie){
+        return null;
+    }
+    const unsigned=request.unsignCookie(cookie);
+    if(!unsigned.valid || !unsigned.value)
+        return null;
+    let data:unknown;
+    try{
+        data=JSON.parse(unsigned.value);
+    }catch{
+        return null;
+    }
+    const result =googleRoleCookieSchema.safeParse(data);
+    if(!result.success)
+        return null;
+    if(result.data.state !== expectedState)
+        return null;
+    return result.data.role;
 }
