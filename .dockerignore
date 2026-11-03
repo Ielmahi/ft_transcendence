@@ -3,3 +3,5 @@
 .git
 .env
 backend/src/generated
+backups
+infra/certs

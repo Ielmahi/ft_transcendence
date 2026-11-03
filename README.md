@@ -81,9 +81,8 @@ Then fill in `.env`:
 | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | two different random values, at least 32 bytes: `openssl rand -hex 32`. Left at `change_me`, login fails with a 500. |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | database credentials |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Google OAuth app (optional: only for "Sign in with Google") |
-| `RESEND_API_KEY`, `MAIL_FROM` | e-mail sending (optional) |
 
-<!-- TODO(Chaka): describe how secrets are loaded from Vault once it holds them. -->
+On first boot these secrets are copied into Vault, and the backend reads them from there at start-up. After that, change them in Vault: editing `.env` has no effect on them.
 
 ### Run
 
@@ -116,7 +115,7 @@ The stack:
 | `backend` | Applies pending migrations, then starts the API on port 3000. |
 | `nginx` | Serves the built frontend, proxies `/api`, `/ws` and `/health` to the backend, redirects HTTP to HTTPS. |
 
-<!-- TODO(Chaka): add the WAF and Vault services. -->
+`nginx` also runs the ModSecurity WAF with the OWASP Core Rule Set. `vault` holds the backend's secrets. `backup` writes daily database, Vault and uploads backups to `./backups`.
 
 ### Local development
 
@@ -189,7 +188,7 @@ machine, not from the network.
 | Real-time | @fastify/websocket | TODO(Boxee) |
 | Authentication | JWT (short access token + rotating refresh token) · argon2 · Google OAuth 2.0 | TODO(Iman) |
 | Testing | Vitest | |
-| Infrastructure | Docker Compose · nginx · TLS · TODO WAF · TODO Vault | TODO(Chaka) |
+| Infrastructure | Docker Compose · nginx · TLS · ModSecurity WAF · Vault | Chaka |
 | Email | Resend | |
 
 ## Database Schema

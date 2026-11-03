@@ -13,5 +13,8 @@ COPY backend/ backend/
 RUN npx prisma generate --schema backend/prisma/schema.prisma
 
 WORKDIR /repo/backend
+# A new uploads volume inherits this ownership.
+RUN mkdir -p uploads && chown node:node uploads
+USER node
 EXPOSE 3000
 CMD ["npm", "run", "start"]

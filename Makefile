@@ -40,10 +40,9 @@ waf-test:
 	@curl -sk -o /dev/null -w "OK   -> %{http_code}\n" "https://localhost/api/v1/ping"
 
 # Browse the database in the browser (http://localhost:5555). Studio runs on
-# this machine, not in Docker, so the "postgres" host from .env (the
-# container's name, only known inside Docker) becomes localhost here.
+# this machine, not in Docker, so it connects through localhost.
 studio:
-	DATABASE_URL="$$(grep '^DATABASE_URL=' .env | cut -d= -f2- | sed 's/@postgres:/@localhost:/')" npx prisma studio --schema backend/prisma/schema.prisma
+	set -a; . ./.env; set +a; DATABASE_URL="postgres://$${POSTGRES_USER:-m3allem}:$${POSTGRES_PASSWORD:-change_me}@localhost:5432/$${POSTGRES_DB:-m3allem}" npx prisma studio --schema backend/prisma/schema.prisma
 
 # Open the database inside its container (only Docker needed): lists the
 # tables, then leaves you at the psql prompt. Try:

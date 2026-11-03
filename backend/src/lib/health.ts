@@ -1,4 +1,4 @@
-/* Backs the /health endpoint and the Compose healthcheck. Dependencies are
+/* Backs the /health endpoint and the status page. Dependencies are
    reported separately so a failure names the component at fault. */
 
 import { readFile } from "node:fs/promises";
