@@ -5,10 +5,6 @@
 # The container runs as the unprivileged nginx user, so it listens on
 # 8080/8443; docker-compose maps them to 80/443 on the host.
 
-upstream backend {
-    server backend:3000;
-}
-
 # Brute-force guard on login/register/refresh, per client IP.
 limit_req_zone $binary_remote_addr zone=auth:10m rate=10r/m;
 # Everything else on the API: generous, just stops floods.
@@ -32,6 +28,11 @@ server {
     ssl_protocols       TLSv1.2 TLSv1.3;
 
     client_max_body_size 6M;
+
+    # Through a variable, nginx re-resolves the name, so a recreated backend
+    # (new IP) keeps working without restarting nginx.
+    resolver 127.0.0.11 valid=10s;
+    set $backend_upstream http://backend:3000;
 
     # Security headers ("always" so they're on 4xx/5xx too, e.g. WAF blocks).
     add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
@@ -61,11 +62,15 @@ server {
 
     # WebSocket
     location /ws {
-        proxy_pass         http://backend;
+        limit_req zone=api burst=40 nodelay;
+        proxy_pass         $backend_upstream;
         proxy_http_version 1.1;
-        proxy_set_header   Upgrade    $http_upgrade;
-        proxy_set_header   Connection "upgrade";
-        proxy_set_header   Host       $host;
+        proxy_set_header   Upgrade           $http_upgrade;
+        proxy_set_header   Connection        "upgrade";
+        proxy_set_header   Host              $host;
+        proxy_set_header   X-Real-IP         $remote_addr;
+        proxy_set_header   X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header   X-Forwarded-Proto $scheme;
         proxy_read_timeout 3600s;
     }
 
