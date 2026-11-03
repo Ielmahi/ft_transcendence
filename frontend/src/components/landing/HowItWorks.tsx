@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import type { City } from "../../lib/api/providers";
 import { Avatar } from "../ui/Avatar";
 import { Icon } from "../ui/Icon";
 import { Rating } from "../ui/Rating";
@@ -8,7 +7,7 @@ import { Reveal } from "../ui/Reveal";
 
 const STEPS = ["city", "pick", "book", "review"] as const;
 
-export function HowItWorks({ cities }: { cities: City[] }) {
+export function HowItWorks({ cities }: { cities: string[] }) {
   const { t } = useTranslation();
 
   const previews: Record<(typeof STEPS)[number], ReactNode> = {
@@ -16,12 +15,12 @@ export function HowItWorks({ cities }: { cities: City[] }) {
       <div className="flex flex-wrap gap-1.5">
         {cities.slice(0, 3).map((city, index) => (
           <span
-            key={city.slug}
+            key={city}
             className={`rounded-full px-3 py-1 text-xs font-medium ${
               index === 0 ? "bg-brand-600 text-white" : "border border-line bg-surface text-muted"
             }`}
           >
-            {city.name}
+            {city}
           </span>
         ))}
       </div>
