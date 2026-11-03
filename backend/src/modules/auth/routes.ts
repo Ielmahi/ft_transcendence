@@ -17,6 +17,7 @@ import {
   createGoogleLoginAttempt,
   buildGoogleAuthorizationUrl,
   authenticateGoogleCallback,
+  readGoogleRequestRole,
 } from "../../lib/auth/google.ts";
 import { createLoginSession } from "../../lib/auth/session.ts";
 import { findUserByGoogleSub, createGoogleUser } from "./google-service.ts";
@@ -45,6 +46,12 @@ const loginBodySchema = z.strictObject({
   email: z.email(),
   password: z.string().min(1).max(128),
 });
+const googleLoginQuerySchema=z.strictObject({
+  role:z.enum([
+    Role.customer,
+    Role.provider,
+  ]).default(Role.customer),
+});
 const googleCallbackQuerySchema = z.object({
   state: z.string().min(1),
   code: z.string().min(1).optional(),
@@ -52,21 +59,21 @@ const googleCallbackQuerySchema = z.object({
 });
 
 function getGoogleLoginUrl(errorCode?: string): string {
-    let frontendUrl: string;
+  let frontendUrl: string;
 
-    if (process.env.PUBLIC_URL) {
-        frontendUrl = process.env.PUBLIC_URL;
-    } else {
-        frontendUrl = "https://localhost";
-    }
+  if (process.env.PUBLIC_URL) {
+    frontendUrl = process.env.PUBLIC_URL;
+  } else {
+    frontendUrl = "https://localhost";
+  }
 
-    const loginUrl = new URL("/login", frontendUrl);
+  const loginUrl = new URL("/login", frontendUrl);
 
-    if (errorCode) {
-        loginUrl.searchParams.set("error", errorCode);
-    }
+  if (errorCode) {
+    loginUrl.searchParams.set("error", errorCode);
+  }
 
-    return loginUrl.toString();
+  return loginUrl.toString();
 }
 
 export async function authRoutes(app: FastifyInstance) {
@@ -74,7 +81,18 @@ export async function authRoutes(app: FastifyInstance) {
     return { message: "Auth routes are working!" };
   });
 
+  //**GET ?GOOGLE */
   app.get("/google", async (request, reply) => {
+    const result =googleLoginQuerySchema.safeParse(request.query);
+    if(!result.success){
+      return reply.code(400).send({
+        error:{
+          code:"VALIDATION_FAILED",
+          message:"Role must be customer or provider.",
+        },
+      });
+    }
+    const requestRole=result.data.role;
     const attempt = createGoogleLoginAttempt();
     const authorizationUrl = buildGoogleAuthorizationUrl(
       attempt.state,
@@ -97,9 +115,19 @@ export async function authRoutes(app: FastifyInstance) {
       path: "/api/v1/auth/google",
       maxAge: 600,
     });
+    reply.setCookie("googleRole",JSON.stringify({state:attempt.state,role:requestRole,}),
+  {
+    httpOnly:true,
+    secure:process.env.NODE_ENV !== "development",
+    sameSite:"lax",
+    signed:true,
+    path:"/api/v1/auth/google",
+    maxAge:600,
+  });
     reply.header("Cache-Control", "no-store");
     return reply.redirect(authorizationUrl);
   });
+  //** GET  GOOGLE/CALLBACK */
   app.get("/google/callback", async (request, reply) => {
     reply.header("Cache-Control", "no-store");
     reply.header("Referrer-Policy", "no-referrer");
@@ -108,22 +136,21 @@ export async function authRoutes(app: FastifyInstance) {
       path: "/api/v1/auth/google",
     });
     reply.clearCookie("googleNonce", {
-      path: "/api/v1/auth/google",
+      path: "/api/v1/auth/google"
     });
 
+    reply.clearCookie("googleRole",
+      {path:"/api/v1/auth/google"}
+    );
     const result = googleCallbackQuerySchema.safeParse(request.query);
 
     if (!result.success) {
-    return reply.redirect(
-        getGoogleLoginUrl("GOOGLE_LOGIN_FAILED")
-    );
-}
+      return reply.redirect(getGoogleLoginUrl("GOOGLE_LOGIN_FAILED"));
+    }
 
-if (result.data.error || !result.data.code) {
-    return reply.redirect(
-        getGoogleLoginUrl("GOOGLE_LOGIN_FAILED")
-    );
-}
+    if (result.data.error || !result.data.code) {
+      return reply.redirect(getGoogleLoginUrl("GOOGLE_LOGIN_FAILED"));
+    }
 
     let identity;
 
@@ -133,13 +160,17 @@ if (result.data.error || !result.data.code) {
         result.data.code,
         result.data.state,
       );
-   } catch {
-    return reply.redirect(getGoogleLoginUrl("GOOGLE_LOGIN_FAILED"));
-}
+    } catch {
+      return reply.redirect(getGoogleLoginUrl("GOOGLE_LOGIN_FAILED"));
+    }
 
     if (!identity) {
-    return reply.redirect(getGoogleLoginUrl("INVALID_GOOGLE_STATE"));
-}
+      return reply.redirect(getGoogleLoginUrl("INVALID_GOOGLE_STATE"));
+    }
+    const requestRole=readGoogleRequestRole(request,result.data.state);
+    if(!requestRole){
+      return reply.redirect(getGoogleLoginUrl("INVALID_GOOGLE_STATE"));
+    }
 
     let user = await findUserByGoogleSub(identity.sub);
 
@@ -151,7 +182,7 @@ if (result.data.error || !result.data.code) {
       }
 
       try {
-        user = await createGoogleUser(identity.sub, identity.email, fullName);
+        user = await createGoogleUser(identity.sub, identity.email, fullName,requestRole);
       } catch (error) {
         if (
           error instanceof Prisma.PrismaClientKnownRequestError &&
@@ -165,12 +196,12 @@ if (result.data.error || !result.data.code) {
     }
 
     if (!user) {
-    return reply.redirect(getGoogleLoginUrl("GOOGLE_ACCOUNT_CONFLICT"));
-}
+      return reply.redirect(getGoogleLoginUrl("GOOGLE_ACCOUNT_CONFLICT"));
+    }
 
     if (user.status !== UserStatus.active) {
-    return reply.redirect(getGoogleLoginUrl("ACCOUNT_DISABLED"));
-}
+      return reply.redirect(getGoogleLoginUrl("ACCOUNT_DISABLED"));
+    }
 
     const session = await createLoginSession(user.id);
 
@@ -182,7 +213,7 @@ if (result.data.error || !result.data.code) {
       expires: session.expiresAt,
     });
 
-   return reply.redirect(getGoogleLoginUrl());
+    return reply.redirect(getGoogleLoginUrl());
   });
 
   // ** /REGISTER. **
