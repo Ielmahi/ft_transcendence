@@ -52,16 +52,29 @@ services:
       - backup_status:/backup-status:ro
     networks: [edge, data]
     depends_on:
+      uploads-init:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       vault:
         condition: service_healthy
+
+  # The backend runs as node (uid 1000), but existing or restored volumes can hold root-owned files.
+  uploads-init:
+    image: alpine:3.20
+    command: chown -R 1000:1000 /uploads
+    network_mode: none
+    volumes:
+      - uploads_data:/uploads
 
   nginx:
     build:
       context: .
       dockerfile: infra/nginx/Dockerfile
     restart: unless-stopped
+    environment:
+      # The CRS default blocks PATCH and DELETE, which the API uses.
+      ALLOWED_METHODS: GET HEAD POST OPTIONS PATCH PUT DELETE
     # nginx runs unprivileged inside the WAF image, on 8080/8443.
     ports:
       - "80:8080"
