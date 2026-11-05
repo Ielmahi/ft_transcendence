@@ -634,55 +634,6 @@ export async function authRoutes(app: FastifyInstance) {
       });
     }
     const accessToken = await createAccessToken(user.id);
-    const newRefreshToken = await createRefreshToken(user.id);
-
-    const newTokenHash = hashRefreshToken(newRefreshToken);
-    const refreshPayload = decodeJwt(newRefreshToken);
-
-    if (typeof refreshPayload.exp !== "number") {
-      throw new Error("Generated refresh token is missing its expiration.");
-    }
-    const expiresAt = new Date(refreshPayload.exp * 1000);
-
-    const rotated = await db.$transaction(async (tx) => {
-      const now = new Date();
-      const revoked = await tx.refreshToken.updateMany({
-        where: {
-          id: storedToken.id,
-          revokedAt: null,
-          expiresAt: { gt: now },
-        },
-        data: {
-          revokedAt: now,
-        },
-      });
-      if (revoked.count !== 1) {
-        return false;
-      }
-      await tx.refreshToken.create({
-        data: {
-          userId: user.id,
-          tokenHash: newTokenHash,
-          expiresAt: expiresAt,
-        },
-      });
-      return true;
-    });
-    if (!rotated) {
-      return reply.code(401).send({
-        error: {
-          code: "UNAUTHORIZED",
-          message: "The refresh token is no longer valid.",
-        },
-      });
-    }
-    reply.setCookie("refreshToken", newRefreshToken, {
-      httpOnly: true,
-      secure: process.env.NODE_ENV !== "development",
-      sameSite: "lax",
-      path: "/api/v1/auth",
-      expires: expiresAt,
-    });
     return reply.code(200).send({
       accessToken: accessToken,
     });
