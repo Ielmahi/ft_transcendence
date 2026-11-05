@@ -83,10 +83,12 @@ export async function verifyRefreshToken(token:string):Promise<string>{
     if(!secret || secret === "change_me"){
         throw new Error("JWT_REFRESH_SECRET must be configured.");
     }
+    //converts the secret from a string into UTF-8 bytes, stored in a Uint8Array. JWT library uses those bytes as the signing or verification key.
     const key=new TextEncoder().encode(secret);
     if(key.byteLength <32){
         throw new Error("JWT_REFRESH_SECRET must contain at least 32 bytes.");
     }
+    //from jose libarry i call it to verify the jwt before i trust the jwt
     const verified = await jwtVerify(token,key,{
         algorithms:["HS256"],
         requiredClaims:["sub","exp"],
