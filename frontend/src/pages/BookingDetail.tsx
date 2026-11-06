@@ -452,8 +452,8 @@ function Actions({
       </p>
       <div className="mt-3 flex items-center gap-3">
         <Avatar name={name} src={other.avatarUrl} size="md" />
-        <div className="min-w-0">
-          <p dir="auto" className="font-semibold">
+        <div className="min-w-0 flex-1">
+          <p dir="auto" className="break-words font-semibold">
             {name}
           </p>
           {as === "customer" && (
