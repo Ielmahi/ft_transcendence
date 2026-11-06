@@ -157,6 +157,7 @@ function ProfileSection({ user }: { user: User }) {
   const [saving, setSaving] = useState(false);
 
   const cleanName = fullName.trim();
+  const nameTooLong = cleanName.length > FULL_NAME_MAX;
   const cleanPhone = normalizePhone(phone) || null;
 
   const patch: ProfilePatch = {};
@@ -227,9 +228,8 @@ function ProfileSection({ user }: { user: User }) {
         <Input
           label={t("settings.profile.fullName")}
           autoComplete="name"
-          maxLength={FULL_NAME_MAX}
           value={fullName}
-          error={errors.fullName}
+          error={errors.fullName ?? (nameTooLong ? t("errors.TOO_LONG", { max: FULL_NAME_MAX }) : undefined)}
           onChange={edit("fullName", setFullName)}
         />
         <Input
@@ -260,7 +260,7 @@ function ProfileSection({ user }: { user: User }) {
         )}
 
         <div className="flex flex-wrap items-center gap-3">
-          <Button type="submit" disabled={!dirty || saving}>
+          <Button type="submit" disabled={!dirty || saving || nameTooLong}>
             {saving ? t("settings.saving") : t("settings.save")}
           </Button>
           {dirty && !saving && (

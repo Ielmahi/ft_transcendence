@@ -63,6 +63,7 @@ export function Register() {
   }
 
   const errors: Errors = submitted ? { ...serverErrors, ...validate() } : serverErrors;
+  const nameTooLong = fullName.trim().length > FULL_NAME_MAX;
 
   function edit(field: Field, setter: (value: string) => void) {
     return (value: string) => {
@@ -156,9 +157,8 @@ export function Register() {
         <Input
           label={t("auth.register.fullName")}
           autoComplete="name"
-          maxLength={FULL_NAME_MAX}
           value={fullName}
-          error={errors.fullName}
+          error={errors.fullName ?? (nameTooLong ? t("errors.TOO_LONG", { max: FULL_NAME_MAX }) : undefined)}
           onChange={(e) => edit("fullName", setFullName)(e.target.value)}
         />
         <Input
@@ -191,7 +191,7 @@ export function Register() {
           </p>
         )}
 
-        <Button type="submit" size="lg" fullWidth disabled={sending}>
+        <Button type="submit" size="lg" fullWidth disabled={sending || nameTooLong}>
           {sending ? t("auth.register.sending") : t("auth.register.submit")}
         </Button>
 
