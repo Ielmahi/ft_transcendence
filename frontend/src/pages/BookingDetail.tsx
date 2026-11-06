@@ -138,7 +138,7 @@ export function BookingDetail() {
   const { booking, as, allowedActions, review } = state.detail;
   const name = as === "customer" ? booking.provider.fullName : booking.customer.fullName;
   const justSent = as === "customer" && arrivedFromForm(location.state) && booking.status === "requested";
-  const chatOpen = booking.status === "accepted" || booking.status === "completed";
+  const chatOpen = booking.status === "accepted" || booking.status === "completed" || booking.status === "cancelled";
   const other = as === "customer" ? booking.provider : booking.customer;
   const refresh = () => getBooking(id, locale).then((detail) => setState({ status: "done", detail }));
 
