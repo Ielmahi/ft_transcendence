@@ -144,6 +144,8 @@ export function ChatPanel({ bookingId, meId, other, readOnly, onClosed }: ChatPa
     }
   }
 
+  if (readOnly && state === "done" && messages.length === 0) return null;
+
   return (
     <section aria-labelledby="chat-title" className="overflow-hidden rounded-card border border-line bg-surface">
       <header className="flex items-center gap-3 border-b border-line px-5 py-4">
