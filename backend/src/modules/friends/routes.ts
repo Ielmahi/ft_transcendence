@@ -7,6 +7,7 @@ import {
   UserStatus,
   FriendshipStatus,
   Prisma,
+  Role
 } from "../../generated/prisma/index.js";
 import type { NotificationConnections } from "../notifications/connections.ts";
 
@@ -22,6 +23,7 @@ export async function friendRoutes(
   app: FastifyInstance,
   options: { notifications: NotificationConnections },
 ) {
+  // Send a friend request to another user, or accept their existing incoming request.
   app.post("/requests", async (request, reply) => {
     const authorization = request.headers.authorization;
     let token: string | undefined;
@@ -68,6 +70,7 @@ export async function friendRoutes(
       select: {
         id: true,
         status: true,
+        role:true
       },
     });
 
@@ -109,6 +112,7 @@ export async function friendRoutes(
       },
       select: {
         id: true,
+        role:true
       },
     });
     if (!recipient) {
@@ -127,7 +131,16 @@ export async function friendRoutes(
         },
       });
     }
-
+    const rolesAllowed=(sender.role === Role.customer && recipient.role === Role.provider) ||
+                        (sender.role ===Role.provider &&recipient.role === Role.customer);
+    if(!rolesAllowed){
+      return reply.code(403).send({
+        error:{
+          code: "FRIENDSHIP_ROLE_NOT_ALLOWED",
+          message:"Friendships are only allowed between a customer and a provider."
+        },
+      });
+    }
     const existingRelationship = await db.friendship.findFirst({
       where: {
         OR: [
@@ -449,6 +462,7 @@ export async function friendRoutes(
       select: {
         id: true,
         status: true,
+        role:true
       },
     });
 
@@ -491,6 +505,11 @@ export async function friendRoutes(
         requesterId: true,
         addresseeId: true,
         status: true,
+        requester:{
+          select:{
+            role:true
+          }
+        }
       },
     });
     if (
@@ -503,6 +522,16 @@ export async function friendRoutes(
           code: "REQUEST_NOT_FOUND",
           message: "No pending friend request was found for you.",
         },
+      });
+    }
+    const rolesAllowed=(sender.role === Role.customer && friendRequest.requester.role===Role.provider)||
+                        (sender.role===Role.provider && friendRequest.requester.role === Role.customer);
+    if(!rolesAllowed){
+      return reply.code(403).send({
+        error:{
+            code:"FRIENDSHIP_ROLE_NOT_ALLOWED",
+            message:"Friendships are only allowed between a customer and a provider.",
+        }
       });
     }
     try {

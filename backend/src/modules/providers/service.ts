@@ -110,6 +110,7 @@ export async function getProviderById(id: string, locale: Locale = Locale.fr) {
     where: { id },
     select: {
       id: true,
+      userId: true,
       bio: true,
       hourlyRate: true,
       isAvailable: true,
@@ -142,6 +143,7 @@ export async function getProviderById(id: string, locale: Locale = Locale.fr) {
   }
   return {
     id: provider.id,
+    userId: provider.userId,
     fullName: provider.user.fullName,
     avatarUrl: provider.user.avatarPath,
     city: cityName,
