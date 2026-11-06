@@ -76,7 +76,7 @@
     "register": {
       "title": "أنشئ حسابك",
       "subtitle": "مجاني، ويستغرق دقيقة واحدة.",
-      "roleLegend": "أريد أن…",
+      "roleLegend": "اختر نوع حسابك",
       "roles": {
         "customer": {
           "title": "أحجز عامل نظافة",
