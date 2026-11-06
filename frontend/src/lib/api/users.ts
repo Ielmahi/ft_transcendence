@@ -28,6 +28,7 @@ export type PublicUser = {
   role: Role;
   memberSince: string;
   isOnline: boolean;
+  providerId?: string | null;
   friendship: Friendship;
   friendRequestId: string | null;
 };

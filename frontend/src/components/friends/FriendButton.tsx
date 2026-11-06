@@ -66,6 +66,11 @@ export function FriendButton({ user, onChange, onStale }: Props) {
         toast(t("friends.toast.removed", { name }), "info");
       }
     } catch (error) {
+      if (error instanceof ApiError && error.code === "FRIEND_ROLE_NOT_ALLOWED") {
+        toast(t("errors.FRIEND_ROLE_NOT_ALLOWED"), "error");
+        setConfirmRemove(false);
+        return;
+      }
       const changed = error instanceof ApiError && (error.status === 404 || error.status === 409);
       toast(t(changed ? "friends.toast.changed" : "friends.toast.failed"), changed ? "info" : "error");
       setConfirmRemove(false);

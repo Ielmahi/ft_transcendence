@@ -492,6 +492,7 @@
   },
   "userProfile": {
     "edit": "تعديل ملفي",
+    "book": "احجز {{name}}",
     "role": {
       "customer": "زبون",
       "provider": "عامل نظافة"
@@ -794,6 +795,7 @@
     "PASSWORD_TOO_LONG": "{{max}} حرفاً على الأكثر.",
     "PASSWORD_TOO_COMMON": "كلمة المرور هذه شائعة جداً. اختر كلمة أخرى.",
     "EMAIL_ALREADY_IN_USE": "هناك حساب يستخدم هذا البريد الإلكتروني بالفعل.",
+    "FRIEND_ROLE_NOT_ALLOWED": "الصداقة ممكنة فقط بين زبون وعامل نظافة.",
     "INVALID_FIELD": "تحقق من هذا الحقل.",
     "TOO_LONG": "{{max}} حرفاً على الأكثر.",
     "PHONE_INVALID": "أدخل رقماً مغربياً، مثل 06 12 34 56 78.",
