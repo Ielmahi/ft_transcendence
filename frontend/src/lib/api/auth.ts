@@ -26,6 +26,7 @@ export type NewAccount = {
 
 export const PASSWORD_MIN = 10;
 export const PASSWORD_MAX = 128;
+export const EMAIL_MAX = 254;
 
 type ServerUser = {
   id: string;
