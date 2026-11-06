@@ -72,7 +72,7 @@
     "register": {
       "title": "Créer votre compte",
       "subtitle": "Gratuit, et ça prend une minute.",
-      "roleLegend": "Je veux…",
+      "roleLegend": "Choisissez votre type de compte",
       "roles": {
         "customer": {
           "title": "Réserver un ménage",

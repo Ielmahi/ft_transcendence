@@ -72,7 +72,7 @@
     "register": {
       "title": "Create your account",
       "subtitle": "Free, and it takes a minute.",
-      "roleLegend": "I want to…",
+      "roleLegend": "Choose your account type",
       "roles": {
         "customer": {
           "title": "Book a cleaner",
