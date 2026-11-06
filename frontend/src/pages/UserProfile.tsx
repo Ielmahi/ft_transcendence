@@ -109,6 +109,7 @@ export function UserProfile() {
 
   const { user } = state;
   const isMe = me?.id === user.id;
+  const canBeFriends = !!me && me.role !== user.role;
 
   return (
     <Container className="py-10">
@@ -153,11 +154,13 @@ export function UserProfile() {
                 {t("userProfile.edit")}
               </Link>
             ) : (
-              <FriendButton
-                user={user}
-                onChange={(next) => setState({ status: "done", user: { ...user, ...next } })}
-                onStale={refresh}
-              />
+              canBeFriends && (
+                <FriendButton
+                  user={user}
+                  onChange={(next) => setState({ status: "done", user: { ...user, ...next } })}
+                  onStale={refresh}
+                />
+              )
             )}
           </div>
         </div>

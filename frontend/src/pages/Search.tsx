@@ -16,7 +16,12 @@ import {
   type ProviderFilters,
   type ProviderSort,
 } from "../lib/api/providers";
+import { useToast } from "../components/ui/Toast";
+import { ApiError } from "../lib/api/errors";
+import { sendFriendRequest } from "../lib/api/friends";
+import { useAuth } from "../lib/auth/AuthProvider";
 import { useCities } from "../lib/hooks/useCities";
+import { useFriendLinks } from "../lib/hooks/useFriendLinks";
 import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 const PER_PAGE = 12;
@@ -51,6 +56,24 @@ export function Search() {
   const { t, i18n } = useTranslation();
   const [params, setParams] = useSearchParams();
   const cities = useCities();
+  const { user: me } = useAuth();
+  const toast = useToast();
+  const isCustomer = me?.role === "customer";
+  const { links, mark } = useFriendLinks(isCustomer);
+
+  async function addFriend(userId: string, name: string) {
+    try {
+      const { status } = await sendFriendRequest(userId);
+      mark(userId, status === "accepted" ? "friends" : "pending");
+      toast(t(status === "accepted" ? "friends.toast.accepted" : "friends.toast.sent", { name }), "success");
+    } catch (error) {
+      if (error instanceof ApiError && error.code === "FRIENDSHIP_ROLE_NOT_ALLOWED") {
+        toast(t("errors.FRIENDSHIP_ROLE_NOT_ALLOWED"), "error");
+      } else {
+        toast(t("friends.toast.failed"), "error");
+      }
+    }
+  }
   const [state, setState] = useState<LoadState>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -229,9 +252,17 @@ export function Search() {
           {state.status === "done" && state.result.total > 0 && (
             <>
               <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-                {state.result.data.map((cleaner) => (
-                  <CleanerCard key={cleaner.id} cleaner={cleaner} />
-                ))}
+                {state.result.data.map((cleaner) => {
+                  const userId = cleaner.userId;
+                  const friend =
+                    isCustomer && userId && userId !== me?.id
+                      ? {
+                          status: links.get(userId) ?? ("none" as const),
+                          onAdd: () => addFriend(userId, cleaner.fullName),
+                        }
+                      : undefined;
+                  return <CleanerCard key={cleaner.id} cleaner={cleaner} friend={friend} />;
+                })}
               </div>
 
               <div className="mt-10">

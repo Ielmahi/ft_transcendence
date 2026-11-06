@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router";
+import { FriendButton } from "../components/friends/FriendButton";
 import { Avatar } from "../components/ui/Avatar";
 import { Button, buttonClasses } from "../components/ui/Button";
 import { Container } from "../components/ui/Container";
@@ -11,6 +12,7 @@ import { Rating } from "../components/ui/Rating";
 import { Reveal } from "../components/ui/Reveal";
 import { Skeleton } from "../components/ui/Skeleton";
 import { isNotFound } from "../lib/api/errors";
+import { getUser, type PublicUser } from "../lib/api/users";
 import { useAuth } from "../lib/auth/AuthProvider";
 import {
   getProvider,
@@ -56,6 +58,29 @@ export function CleanerProfile() {
       current = false;
     };
   }, [id, locale, attempt]);
+
+  const [friendUser, setFriendUser] = useState<PublicUser | null>(null);
+  const profileUserId = profile.status === "done" ? profile.profile.userId : undefined;
+  const isCustomer = user?.role === "customer";
+  useEffect(() => {
+    if (!isCustomer || !profileUserId) {
+      setFriendUser(null);
+      return;
+    }
+    let current = true;
+    getUser(profileUserId).then(
+      (found) => current && setFriendUser(found),
+      () => {},
+    );
+    return () => {
+      current = false;
+    };
+  }, [isCustomer, profileUserId]);
+
+  function refreshFriend(): Promise<void> {
+    if (!profileUserId) return Promise.resolve();
+    return getUser(profileUserId).then(setFriendUser, () => {});
+  }
 
   if (profile.status === "loading") return <ProfileSkeleton />;
 
@@ -135,15 +160,26 @@ export function CleanerProfile() {
                   </div>
                 </div>
 
-                <span
-                  className={`self-start sm:self-auto ${
-                    cleaner.isAvailable
-                      ? "rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700"
-                      : "rounded-full bg-sand px-3 py-1 text-sm font-medium text-muted"
-                  }`}
-                >
-                  {cleaner.isAvailable ? t("profile.available") : t("common.unavailable")}
-                </span>
+                <div className="flex flex-wrap items-center gap-3 self-start sm:flex-col sm:items-end sm:self-auto">
+                  <span
+                    className={
+                      cleaner.isAvailable
+                        ? "rounded-full bg-brand-50 px-3 py-1 text-sm font-medium text-brand-700"
+                        : "rounded-full bg-sand px-3 py-1 text-sm font-medium text-muted"
+                    }
+                  >
+                    {cleaner.isAvailable ? t("profile.available") : t("common.unavailable")}
+                  </span>
+                  {friendUser && (
+                    <FriendButton
+                      user={friendUser}
+                      variant="secondary"
+                      compact
+                      onChange={(next) => setFriendUser({ ...friendUser, ...next })}
+                      onStale={refreshFriend}
+                    />
+                  )}
+                </div>
               </div>
             </header>
           </Reveal>

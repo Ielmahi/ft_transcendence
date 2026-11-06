@@ -747,6 +747,7 @@
     "PASSWORD_TOO_LONG": "Au plus {{max}} caractères.",
     "PASSWORD_TOO_COMMON": "Ce mot de passe est trop courant. Choisissez-en un autre.",
     "EMAIL_ALREADY_IN_USE": "Un compte utilise déjà cet e-mail.",
+    "FRIENDSHIP_ROLE_NOT_ALLOWED": "L'amitié n'est possible qu'entre un client et un professionnel.",
     "INVALID_FIELD": "Vérifiez ce champ.",
     "TOO_LONG": "Au plus {{max}} caractères.",
     "PHONE_INVALID": "Saisissez un numéro marocain, par ex. 06 12 34 56 78.",

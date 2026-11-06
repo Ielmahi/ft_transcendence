@@ -747,6 +747,7 @@
     "PASSWORD_TOO_LONG": "At most {{max}} characters.",
     "PASSWORD_TOO_COMMON": "This password is too common. Choose another one.",
     "EMAIL_ALREADY_IN_USE": "An account already uses this email.",
+    "FRIENDSHIP_ROLE_NOT_ALLOWED": "Friends are only possible between a client and a cleaner.",
     "INVALID_FIELD": "Check this field.",
     "TOO_LONG": "At most {{max}} characters.",
     "PHONE_INVALID": "Enter a Moroccan number, e.g. 06 12 34 56 78.",
