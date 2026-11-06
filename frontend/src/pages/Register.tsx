@@ -8,7 +8,7 @@ import { Icon, type IconName } from "../components/ui/Icon";
 import { Input } from "../components/ui/Input";
 import { PasswordInput } from "../components/ui/PasswordInput";
 import { useToast } from "../components/ui/Toast";
-import { PASSWORD_MAX, PASSWORD_MIN, type Locale, type Role } from "../lib/api/auth";
+import { EMAIL_MAX, PASSWORD_MAX, PASSWORD_MIN, type Locale, type Role } from "../lib/api/auth";
 import { ApiError } from "../lib/api/errors";
 import { FULL_NAME_MAX } from "../lib/api/users";
 import i18n from "../i18n";
@@ -55,6 +55,7 @@ export function Register() {
     if (!fullName.trim()) errors.fullName = t("errors.REQUIRED");
     else if (fullName.trim().length > FULL_NAME_MAX) errors.fullName = t("errors.TOO_LONG", { max: FULL_NAME_MAX });
     if (!email.trim()) errors.email = t("errors.REQUIRED");
+    else if (email.trim().length > EMAIL_MAX) errors.email = t("errors.TOO_LONG", { max: EMAIL_MAX });
     else if (!EMAIL_PATTERN.test(email.trim())) errors.email = t("errors.EMAIL_INVALID");
     if (!password) errors.password = t("errors.REQUIRED");
     else if (password.length < PASSWORD_MIN) errors.password = t("errors.PASSWORD_TOO_SHORT", { min: PASSWORD_MIN });
@@ -64,6 +65,7 @@ export function Register() {
 
   const errors: Errors = submitted ? { ...serverErrors, ...validate() } : serverErrors;
   const nameTooLong = fullName.trim().length > FULL_NAME_MAX;
+  const emailTooLong = email.trim().length > EMAIL_MAX;
 
   function edit(field: Field, setter: (value: string) => void) {
     return (value: string) => {
@@ -167,7 +169,7 @@ export function Register() {
           autoComplete="email"
           placeholder={t("auth.emailPlaceholder")}
           value={email}
-          error={errors.email}
+          error={errors.email ?? (emailTooLong ? t("errors.TOO_LONG", { max: EMAIL_MAX }) : undefined)}
           onChange={(e) => edit("email", setEmail)(e.target.value)}
         />
         <PasswordInput
@@ -191,7 +193,7 @@ export function Register() {
           </p>
         )}
 
-        <Button type="submit" size="lg" fullWidth disabled={sending || nameTooLong}>
+        <Button type="submit" size="lg" fullWidth disabled={sending || nameTooLong || emailTooLong}>
           {sending ? t("auth.register.sending") : t("auth.register.submit")}
         </Button>
 
