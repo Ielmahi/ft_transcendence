@@ -13,7 +13,7 @@ const userParamsSchema = z.object({
 });
 
 const updateProfileBodySchema = z.strictObject({
-  fullName: z.string().trim().min(1).optional(),
+  fullName: z.string().trim().min(1).max(70).optional(),
   phone: z
     .string()
     .trim()
@@ -413,15 +413,24 @@ export async function userRoutes(app: FastifyInstance) {
     const avatarUrl = `/uploads/${filename}`;
     await writeFile(fileLocation, imageBuffer, { flag: "wx" });
 
+    let previousAvatarPath: string | null | undefined;
     try {
-      await db.user.update({
-        where: {
-          id: user.id,
-          status: UserStatus.active,
-        },
-        data: {
-          avatarPath: avatarUrl,
-        },
+      previousAvatarPath = await db.$transaction(async (tx) => {
+        // Serialize replacements so concurrent uploads clean up the latest avatar.
+        const [currentUser] = await tx.$queryRaw<{ avatarPath: string | null }[]>`
+          SELECT avatar_path AS "avatarPath" FROM users
+          WHERE id = ${user.id}::uuid FOR UPDATE
+        `;
+        await tx.user.update({
+          where: {
+            id: user.id,
+            status: UserStatus.active,
+          },
+          data: {
+            avatarPath: avatarUrl,
+          },
+        });
+        return currentUser?.avatarPath;
       });
     } catch (error) {
       try {
@@ -445,8 +454,8 @@ export async function userRoutes(app: FastifyInstance) {
       throw error;
     }
 
-    if (user.avatarPath && user.avatarPath.startsWith("/uploads/")) {
-      const previousFilename = user.avatarPath.slice("/uploads/".length);
+    if (previousAvatarPath && previousAvatarPath.startsWith("/uploads/")) {
+      const previousFilename = previousAvatarPath.slice("/uploads/".length);
       const previousFileLocation = new URL(previousFilename, uploadsDirectory);
 
       if (

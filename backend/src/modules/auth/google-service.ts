@@ -37,7 +37,7 @@ export async function createGoogleUser(
         data: {
             googleSub: googleSub,
             email: email,
-            fullName: fullName,
+            fullName: fullName.trim().slice(0, 70),
             role: role,
         },
         select: {

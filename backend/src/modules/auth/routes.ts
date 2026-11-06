@@ -33,7 +33,7 @@ const blockedPasswords = new Set(
 //registerBodySchema is a Zod object-schema instance. Its TypeScript type is a form of ZodObject
 //z.strictObject(...) is a function that returns a validator object
 const registerBodySchema = z.strictObject({
-  fullName: z.string().trim().min(1),
+  fullName: z.string().trim().min(1).max(70),
   email: z.email(),
   password: z
     .string()

@@ -61,7 +61,6 @@ async function main() {
   const passwordHash = await hashPassword(DEMO_PASSWORD);
 
   console.log("Seeding users...");
-  await upsertUser("admin@m3allem.ma", "Admin", null, Role.admin, passwordHash);
 
   const customers = [];
   for (const c of CUSTOMERS) {
