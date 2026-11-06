@@ -10,6 +10,7 @@ import { PasswordInput } from "../components/ui/PasswordInput";
 import { useToast } from "../components/ui/Toast";
 import { PASSWORD_MAX, PASSWORD_MIN, type Locale, type Role } from "../lib/api/auth";
 import { ApiError } from "../lib/api/errors";
+import { FULL_NAME_MAX } from "../lib/api/users";
 import i18n from "../i18n";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { safeNext } from "../lib/auth/safeNext";
@@ -52,6 +53,7 @@ export function Register() {
   function validate(): Errors {
     const errors: Errors = {};
     if (!fullName.trim()) errors.fullName = t("errors.REQUIRED");
+    else if (fullName.trim().length > FULL_NAME_MAX) errors.fullName = t("errors.TOO_LONG", { max: FULL_NAME_MAX });
     if (!email.trim()) errors.email = t("errors.REQUIRED");
     else if (!EMAIL_PATTERN.test(email.trim())) errors.email = t("errors.EMAIL_INVALID");
     if (!password) errors.password = t("errors.REQUIRED");
@@ -154,6 +156,7 @@ export function Register() {
         <Input
           label={t("auth.register.fullName")}
           autoComplete="name"
+          maxLength={FULL_NAME_MAX}
           value={fullName}
           error={errors.fullName}
           onChange={(e) => edit("fullName", setFullName)(e.target.value)}

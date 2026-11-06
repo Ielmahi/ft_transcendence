@@ -117,7 +117,7 @@ export function CleanerProfile() {
                   <Avatar name={cleaner.fullName} src={cleaner.avatarUrl} size="lg" />
 
                   <div className="min-w-0 flex-1">
-                    <h1 dir="auto" className="font-display text-3xl font-semibold tracking-tight">
+                    <h1 dir="auto" className="break-words font-display text-3xl font-semibold tracking-tight">
                       {cleaner.fullName}
                     </h1>
 
@@ -278,7 +278,7 @@ function ReviewsSection({ cleanerId, total }: { cleanerId: string; total: number
                 <Avatar name={review.author.fullName} src={review.author.avatarUrl} size="sm" />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span dir="auto" className="font-medium">
+                    <span dir="auto" className="min-w-0 break-words font-medium">
                       {review.author.fullName}
                     </span>
                     <time dateTime={review.createdAt} className="text-xs text-muted">

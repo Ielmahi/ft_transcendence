@@ -2,7 +2,7 @@ import { knownUser, type Locale, type Role, type User } from "./auth";
 import { api } from "./client";
 import { ApiError } from "./errors";
 
-export const FULL_NAME_MAX = 100;
+export const FULL_NAME_MAX = 70;
 
 export const PHONE_PATTERN = /^(?:\+212|0)[5-7]\d{8}$/;
 

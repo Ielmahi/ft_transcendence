@@ -153,7 +153,7 @@ export function BookingDetail() {
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white">
               <Icon name="check" className="h-5 w-5" />
             </span>
-            <div>
+            <div className="min-w-0 break-words">
               <p className="font-semibold text-brand-700">{t("bookingDetail.sent.title", { name })}</p>
               <p className="text-sm text-brand-700/80">{t("bookingDetail.sent.message", { name })}</p>
             </div>
@@ -163,7 +163,7 @@ export function BookingDetail() {
 
       <Reveal>
         <div className="flex flex-wrap items-center gap-3">
-          <h1 dir="auto" className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
+          <h1 dir="auto" className="min-w-0 break-words font-display text-3xl font-semibold tracking-tight sm:text-4xl">
             {t(as === "customer" ? "bookingDetail.title" : "bookingDetail.titleProvider", { name })}
           </h1>
           <StatusPill status={booking.status} />

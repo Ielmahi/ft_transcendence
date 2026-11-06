@@ -83,7 +83,7 @@ function ToastView({ toast, onDismiss }: { toast: ToastItem; onDismiss: (id: num
       className="pointer-events-auto flex items-start gap-3 rounded-card border border-line bg-surface p-4 shadow-lg"
     >
       <Icon name={icons[toast.variant]} className={`mt-0.5 h-5 w-5 ${iconColours[toast.variant]}`} />
-      <p className="flex-1 text-sm">{toast.message}</p>
+      <p className="min-w-0 flex-1 break-words text-sm">{toast.message}</p>
       <button
         type="button"
         onClick={() => onDismiss(toast.id)}

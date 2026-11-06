@@ -159,8 +159,8 @@ export function LeaveReview() {
       <div className="mx-auto max-w-xl">
         <div className="flex items-center gap-4">
           <Avatar name={name} src={booking.provider.avatarUrl} size="lg" />
-          <div>
-            <h1 dir="auto" className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+          <div className="min-w-0">
+            <h1 dir="auto" className="break-words font-display text-2xl font-semibold tracking-tight sm:text-3xl">
               {t("review.title", { name })}
             </h1>
             <p className="mt-1 text-sm text-muted">

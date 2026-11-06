@@ -23,7 +23,7 @@ export function CleanerCard({ cleaner }: CleanerCardProps) {
         <div className="flex items-start gap-3">
           <Avatar name={fullName} src={avatarUrl} size="md" />
           <div className="min-w-0 flex-1">
-            <h3 dir="auto" className="text-lg font-semibold leading-snug tracking-tight">
+            <h3 dir="auto" className="truncate text-lg font-semibold leading-snug tracking-tight">
               {fullName}
             </h3>
             <p className="flex items-center gap-1 text-sm text-muted">

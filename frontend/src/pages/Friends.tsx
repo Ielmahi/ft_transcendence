@@ -306,7 +306,7 @@ function Row({
   return (
     <li className="relative flex flex-wrap items-center gap-4 p-4 transition-colors hover:bg-sand/60">
       <Avatar name={person.fullName} src={person.avatarUrl} size="md" online={online} />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 break-words">
         <Link
           to={`/users/${person.id}`}
           className="font-semibold after:absolute after:inset-0 focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand-500"

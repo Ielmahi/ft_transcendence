@@ -118,7 +118,7 @@ export function UserProfile() {
             <Avatar name={user.fullName} src={user.avatarUrl} size="lg" online={user.isOnline} />
 
             <div className="min-w-0 flex-1">
-              <h1 className="font-display text-3xl font-semibold tracking-tight">
+              <h1 className="break-words font-display text-3xl font-semibold tracking-tight">
                 <bdi>{user.fullName}</bdi>
               </h1>
 
@@ -147,17 +147,19 @@ export function UserProfile() {
             </div>
           </div>
 
-          {isMe ? (
-            <Link to="/settings" className={buttonClasses({ variant: "secondary" })}>
-              {t("userProfile.edit")}
-            </Link>
-          ) : (
-            <FriendButton
-              user={user}
-              onChange={(next) => setState({ status: "done", user: { ...user, ...next } })}
-              onStale={refresh}
-            />
-          )}
+          <div className="shrink-0">
+            {isMe ? (
+              <Link to="/settings" className={buttonClasses({ variant: "secondary" })}>
+                {t("userProfile.edit")}
+              </Link>
+            ) : (
+              <FriendButton
+                user={user}
+                onChange={(next) => setState({ status: "done", user: { ...user, ...next } })}
+                onStale={refresh}
+              />
+            )}
+          </div>
         </div>
 
         {isMe && <p className="mt-6 rounded-field bg-sand px-4 py-3 text-sm text-muted">{t("userProfile.selfNote")}</p>}

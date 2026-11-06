@@ -305,7 +305,7 @@ function BookingRow({
   return (
     <li className="relative flex flex-wrap items-center gap-4 p-4 transition-colors hover:bg-sand/60">
       <Avatar name={counterpart.fullName} src={counterpart.avatarUrl} size="md" />
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 break-words">
         <Link
           to={`/bookings/${booking.id}`}
           dir="auto"

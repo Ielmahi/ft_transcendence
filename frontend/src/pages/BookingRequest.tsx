@@ -344,7 +344,7 @@ function BookingForm({ provider }: { provider: ProviderProfile }) {
               <div className="flex items-center gap-3">
                 <Avatar name={provider.fullName} src={provider.avatarUrl} size="md" />
                 <div className="min-w-0">
-                  <p dir="auto" className="font-semibold">
+                  <p dir="auto" className="break-words font-semibold">
                     {provider.fullName}
                   </p>
                   <p className="flex items-center gap-1 text-sm text-muted">
