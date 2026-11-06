@@ -10,7 +10,6 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { MessagesMenu } from "./MessagesMenu";
 import { NotificationBell } from "./NotificationBell";
 import { PageFallback } from "./PageFallback";
-import { ServicesMenu } from "./ServicesMenu";
 import { UserMenu } from "./UserMenu";
 
 function navClass({ isActive }: { isActive: boolean }): string {
@@ -79,7 +78,9 @@ export function AppShell() {
                 <NavLink to="/" end className={navClass}>
                   {t("nav.home")}
                 </NavLink>
-                <ServicesMenu className={navClass({ isActive: false })} />
+                <NavLink to="/cleaners" className={navClass}>
+                  {t("nav.findCleaner")}
+                </NavLink>
                 <Link to={{ pathname: "/", hash: "#how" }} className={navClass({ isActive: false })}>
                   {t("nav.howItWorks")}
                 </Link>
