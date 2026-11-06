@@ -110,7 +110,6 @@ export function UserProfile() {
   const { user } = state;
   const isMe = me?.id === user.id;
   const canBeFriends = !!me && me.role !== user.role;
-  const canBook = me?.role === "customer" && user.role === "provider" && !!user.providerId;
 
   return (
     <Container className="py-10">
@@ -149,26 +148,19 @@ export function UserProfile() {
             </div>
           </div>
 
-          <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <div className="shrink-0">
             {isMe ? (
               <Link to="/settings" className={buttonClasses({ variant: "secondary" })}>
                 {t("userProfile.edit")}
               </Link>
             ) : (
-              <>
-                {canBook && (
-                  <Link to={`/cleaners/${user.providerId}/book`} className={buttonClasses()}>
-                    {t("userProfile.book", { name: user.fullName })}
-                  </Link>
-                )}
-                {canBeFriends && (
-                  <FriendButton
-                    user={user}
-                    onChange={(next) => setState({ status: "done", user: { ...user, ...next } })}
-                    onStale={refresh}
-                  />
-                )}
-              </>
+              canBeFriends && (
+                <FriendButton
+                  user={user}
+                  onChange={(next) => setState({ status: "done", user: { ...user, ...next } })}
+                  onStale={refresh}
+                />
+              )
             )}
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { Avatar } from "../ui/Avatar";
@@ -10,9 +11,56 @@ export type { CleanerSummary };
 
 type CleanerCardProps = {
   cleaner: CleanerSummary;
+  friend?: { status: "none" | "friends" | "pending"; onAdd: () => Promise<void> };
 };
 
-export function CleanerCard({ cleaner }: CleanerCardProps) {
+function QuickAdd({
+  status,
+  onAdd,
+  name,
+}: {
+  status: "none" | "friends" | "pending";
+  onAdd: () => Promise<void>;
+  name: string;
+}) {
+  const { t } = useTranslation();
+  const [sending, setSending] = useState(false);
+
+  if (status !== "none") {
+    const label = t(status === "friends" ? "friends.friends" : "friends.requestSent");
+    return (
+      <span
+        title={label}
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600"
+      >
+        <Icon name={status === "friends" ? "check" : "clock"} className="h-4 w-4" />
+        <span className="sr-only">{label}</span>
+      </span>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      disabled={sending}
+      title={t("friends.add")}
+      aria-label={`${t("friends.add")}: ${name}`}
+      onClick={async () => {
+        setSending(true);
+        try {
+          await onAdd();
+        } finally {
+          setSending(false);
+        }
+      }}
+      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line text-brand-600 transition-colors hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-50"
+    >
+      <Icon name="plus" className="h-4 w-4" />
+    </button>
+  );
+}
+
+export function CleanerCard({ cleaner, friend }: CleanerCardProps) {
   const { t } = useTranslation();
   const { id, fullName, avatarUrl, city, hourlyRate, ratingAvg, reviewCount, bio, isAvailable } =
     cleaner;
@@ -31,6 +79,7 @@ export function CleanerCard({ cleaner }: CleanerCardProps) {
               <span dir="auto">{city}</span>
             </p>
           </div>
+          {friend && <QuickAdd status={friend.status} onAdd={friend.onAdd} name={fullName} />}
         </div>
 
         <div className="flex items-center justify-between gap-2">

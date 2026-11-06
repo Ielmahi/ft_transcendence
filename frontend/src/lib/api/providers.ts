@@ -3,6 +3,7 @@ import { ApiError, type ErrorDetail } from "./errors";
 
 export type CleanerSummary = {
   id: string;
+  userId?: string;
   fullName: string;
   avatarUrl?: string | null;
   city: string;
@@ -116,6 +117,7 @@ export async function searchProviders(filters: ProviderFilters, locale: Locale):
   return {
     data: result.data.map((cleaner) => ({
       id: cleaner.id,
+      userId: cleaner.user.id,
       fullName: cleaner.user.fullName,
       avatarUrl: cleaner.user.avatarUrl ?? null,
       city: cityLabel(cleaner.city, locale),
