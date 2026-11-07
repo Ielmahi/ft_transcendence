@@ -18,8 +18,8 @@ export default defineConfig({
   },
   server: {
     proxy: {
-      "/api": "http://localhost:3000",
-      "/ws":  { target: "ws://localhost:3000", ws: true },
+      "/api": { target: "https://localhost", secure: false },
+      "/ws":  { target: "wss://localhost", ws: true, secure: false },
       "/uploads": { target: "https://localhost", secure: false },
     },
   },

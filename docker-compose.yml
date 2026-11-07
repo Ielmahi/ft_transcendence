@@ -42,9 +42,8 @@ services:
       ACCESS_TOKEN_TTL:   ${ACCESS_TOKEN_TTL:-15m}
       REFRESH_TOKEN_TTL:  ${REFRESH_TOKEN_TTL:-30d}
       PUBLIC_URL:         ${PUBLIC_URL:-https://localhost}
-      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-http://localhost:3000/api/v1/auth/google/callback}
-    ports:
-      - "127.0.0.1:3000:3000"   # direct API access for Postman / vite dev
+      GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-https://localhost/api/v1/auth/google/callback}
+    # No published port: every client reaches the API through nginx over HTTPS.
     volumes:
       - uploads_data:/repo/backend/uploads
       - vault_approle:/vault/approle:ro
