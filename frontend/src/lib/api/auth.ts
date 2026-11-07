@@ -2,6 +2,7 @@ import i18n, { LOCALES, type Locale } from "../../i18n";
 import { api, refreshAccessToken } from "./client";
 import { setAccessToken } from "./token";
 import { ApiError } from "./errors";
+import type { MyProviderProfile } from "./providers";
 
 export type Role = "customer" | "provider";
 export type { Locale };
@@ -88,15 +89,15 @@ export async function refresh(): Promise<{ accessToken: string }> {
   return { accessToken };
 }
 
-export async function me(): Promise<{ user: User }> {
-  const data = await api.get<{ user: ServerUser }>("/auth/me");
+export async function me(): Promise<{ user: User; providerProfile: MyProviderProfile | null }> {
+  const data = await api.get<{ user: ServerUser; providerProfile?: MyProviderProfile | null }>("/auth/me");
   if (data.user.avatarUrl === undefined) {
     const profile = await api
       .get<{ avatarUrl: string | null }>(`/users/${data.user.id}`)
       .catch(() => ({ avatarUrl: null }));
     data.user.avatarUrl = profile.avatarUrl;
   }
-  return { user: toUser(data.user) };
+  return { user: toUser(data.user), providerProfile: data.providerProfile ?? null };
 }
 
 export async function logout(): Promise<void> {

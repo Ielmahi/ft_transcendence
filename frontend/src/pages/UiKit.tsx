@@ -15,6 +15,7 @@ import { Skeleton } from "../components/ui/Skeleton";
 import { StatusPill, type BookingStatus } from "../components/ui/StatusPill";
 import { Tabs } from "../components/ui/Tabs";
 import { useToast } from "../components/ui/Toast";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 const ICON_NAMES: IconName[] = [
   "search", "pin", "calendar", "clock", "check", "close",
@@ -59,6 +60,7 @@ export function UiKit() {
   const [tab, setTab] = useState<BookingStatus>("requested");
   const [page, setPage] = useState(6);
   const { t } = useTranslation();
+  usePageTitle("Design system");
 
   return (
     <div className="mx-auto max-w-6xl space-y-8 px-4 py-12">

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Container } from "../components/ui/Container";
+import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 /* Public status page. Polls the backend's /health (outside /api/v1, so it
    answers even when the app is broken) and keeps the last checks in memory
@@ -48,6 +49,7 @@ export function Status() {
   const [health, setHealth] = useState<Health | null>(null);
   const [loaded, setLoaded] = useState(false);
   const [history, setHistory] = useState<Level[]>([]);
+  usePageTitle(t("statusPage.title"));
 
   useEffect(() => {
     let cancelled = false;

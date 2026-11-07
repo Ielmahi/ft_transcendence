@@ -208,7 +208,7 @@ users ─┬─< refresh_tokens
 
 | Table | Key fields | Relations |
 |---|---|---|
-| `users` | `email` (citext, unique), `password_hash` (null for Google-only accounts), `google_sub`, `full_name`, `phone`, `avatar_path`, `role` (customer · provider · admin), `locale` (fr · ar · en), `status` (active · banned) | has one `provider_profiles` row when the user is a cleaner |
+| `users` | `email` (citext, unique), `password_hash` (null for Google-only accounts), `google_sub`, `full_name`, `phone`, `avatar_path`, `role` (customer · provider), `locale` (fr · ar · en), `status` (active · banned) | has one `provider_profiles` row when the user is a cleaner |
 | `refresh_tokens` | `token_hash` (unique), `expires_at`, `revoked_at` | belongs to a user |
 | `friendships` | `requester_id`, `addressee_id`, `status` (pending · accepted), `accepted_at` | two users; unique per pair |
 | `cities` | `slug`, `name_fr`, `name_ar`, `name_en` | cleaners and bookings |
@@ -235,7 +235,7 @@ already run: add a new one.
 |---|---|---|
 | Landing page | Hero with city search, services (regular / deep cleaning), how it works, why M3allem, become a cleaner, FAQ | Ilias |
 | Sign up / log in | Customer or cleaner accounts, field-by-field errors translated from the API's error codes, session kept with a refresh token | Ilias (UI), Iman (API) |
-| Google sign-in | "Continue with Google" on login and customer sign-up; returns to the page the user was heading to; Google errors shown translated | Ilias (UI), Iman (API) |
+| Google sign-in | "Continue with Google" on login and on sign-up (client or cleaner); returns to the page the user was heading to; Google errors shown translated | Ilias (UI), Iman (API) |
 | Settings | Edit name, phone (Moroccan format), language; upload an avatar (JPG/PNG/WebP, 5 MB) with a default avatar made of initials | Ilias (UI), Iman (API) |
 | Cleaner onboarding | A cleaner sets city, hourly rate, bio and availability | Ilias (UI), Iman (API) |
 | Search | Filter by city, max hourly rate, minimum rating, available now; sort; paginate; filters kept in the URL | Ilias (UI), Oumaima (API) |
@@ -331,8 +331,9 @@ redirects to `/login`. The app then finds the session as after any reload, so
 no token ever travels in a URL. The page the user was heading to waits in
 `sessionStorage` during the trip. Errors come back as `/login?error=CODE`; only
 known codes are shown (translated), so a crafted link cannot put text on the
-page. Shown on login and on customer sign-up only: the server creates every
-new Google account as a customer.
+page. Shown on login and on sign-up: the account type picked on the sign-up
+page (client or cleaner) is sent with the link, so a new Google account gets
+that role.
 
 **Advanced search (frontend side).** Filters, sort and page live in the URL,
 so a search can be shared and the back button works.
@@ -363,7 +364,7 @@ The count always comes from the server, never from adding up what one tab saw.
   profiles, notifications, contact, legal pages, 404.
 - **Google sign-in**: the button, the return to the requested page, the
   translated error messages.
-- **Header**: transparent over the hero, a services menu, a language menu, the
+- **Header**: transparent over the hero, a "Find a cleaner" link, a language menu, the
   🔔 notifications bell and the 💬 conversations menu, a mobile menu.
 - **i18n and RTL**: the three languages and the Arabic mirrored layout.
 - **API and real-time integration**: the API client with token renewal, every

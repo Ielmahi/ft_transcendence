@@ -174,7 +174,7 @@ export async function listReviews(id: string, page: number, perPage: number): Pr
 function withProfileCodes(error: unknown): unknown {
   if (!(error instanceof ApiError) || error.code !== "VALIDATION_FAILED") return error;
   const rules: Record<string, Pick<ErrorDetail, "code" | "params">> = {
-    cityId: { code: "REQUIRED" },
+    cityId: { code: "CITY_INVALID" },
     hourlyRate: { code: "RATE_OUT_OF_RANGE", params: { min: RATE_MIN, max: RATE_MAX } },
     bio: { code: "TOO_LONG", params: { max: BIO_MAX } },
   };

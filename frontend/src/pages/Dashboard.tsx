@@ -46,7 +46,7 @@ export function Dashboard() {
   usePageTitle(t(user?.role === "provider" ? "nav.myJobs" : "nav.myBookings"));
 
   useEffect(() => {
-    if (role !== "provider") return;
+    if (role !== "provider" || needsOnboarding) return;
     let current = true;
     getMyProvider().then(
       ({ providerProfile: fresh }) => current && setProviderProfile(fresh),
@@ -55,7 +55,7 @@ export function Dashboard() {
     return () => {
       current = false;
     };
-  }, [role, setProviderProfile]);
+  }, [role, needsOnboarding, setProviderProfile]);
 
   useEffect(() => {
     if (role !== "provider") return;

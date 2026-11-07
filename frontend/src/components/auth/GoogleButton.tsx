@@ -1,5 +1,6 @@
 import { useTranslation } from "react-i18next";
 import type { Role } from "../../lib/api/auth";
+import { setSessionHint } from "../../lib/auth/sessionHint";
 
 export const GOOGLE_NEXT_KEY = "m3allem.googleNext";
 
@@ -15,6 +16,7 @@ export function GoogleButton({ next, role, className = "mt-8" }: { next: string;
   const { t } = useTranslation();
 
   function rememberNext() {
+    setSessionHint(true);
     try {
       sessionStorage.setItem(GOOGLE_NEXT_KEY, next);
     } catch {

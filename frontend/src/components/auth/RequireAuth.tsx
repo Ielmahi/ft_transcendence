@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link, Navigate, Outlet, useLocation } from "react-router";
 import type { Role } from "../../lib/api/auth";
 import { useAuth } from "../../lib/auth/AuthProvider";
+import { usePageTitle } from "../../lib/hooks/usePageTitle";
 import { buttonClasses } from "../ui/Button";
 import { Container } from "../ui/Container";
 import { EmptyState } from "../ui/EmptyState";
@@ -29,22 +30,28 @@ export function RequireAuth({ role }: { role?: Role }) {
     return <Navigate to={`/login?next=${encodeURIComponent(next)}`} replace />;
   }
 
-  if (role && user?.role !== role) {
-    return (
-      <Container className="py-20">
-        <EmptyState
-          icon="user"
-          title={t(`auth.wrongRole.${role}.title`)}
-          message={t(`auth.wrongRole.${role}.message`)}
-          action={
-            <Link to="/" className={buttonClasses({ variant: "secondary", size: "sm" })}>
-              {t("notFound.back")}
-            </Link>
-          }
-        />
-      </Container>
-    );
-  }
+  if (role && user?.role !== role) return <WrongRole role={role} />;
 
   return <Outlet />;
+}
+
+function WrongRole({ role }: { role: Role }) {
+  const { t } = useTranslation();
+  const title = t(`auth.wrongRole.${role}.title`);
+  usePageTitle(title);
+
+  return (
+    <Container className="py-20">
+      <EmptyState
+        icon="user"
+        title={title}
+        message={t(`auth.wrongRole.${role}.message`)}
+        action={
+          <Link to="/" className={buttonClasses({ variant: "secondary", size: "sm" })}>
+            {t("notFound.back")}
+          </Link>
+        }
+      />
+    </Container>
+  );
 }

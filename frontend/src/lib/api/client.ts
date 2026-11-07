@@ -1,5 +1,6 @@
 import { ApiError, type ErrorDetail } from "./errors";
 import { getAccessToken, setAccessToken } from "./token";
+import { setSessionHint } from "../auth/sessionHint";
 
 const BASE = "/api/v1";
 
@@ -50,6 +51,7 @@ async function send(method: Method, path: string, { body, auth = true }: Options
     const fresh = await refreshAccessToken();
     if (fresh) return send(method, path, { body, auth }, true);
     setAccessToken(null);
+    setSessionHint(false);
   }
   return response;
 }
