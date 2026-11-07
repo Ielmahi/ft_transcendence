@@ -1,8 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import i18n from "../../i18n";
 import * as api from "../api/auth";
-import { getMyProvider, type MyProviderProfile } from "../api/providers";
+import type { MyProviderProfile } from "../api/providers";
 import { setAccessToken } from "../api/token";
+import { updateMe } from "../api/users";
+import { hasSessionHint, setSessionHint } from "./sessionHint";
 
 type AuthState =
   | { status: "loading" }
@@ -30,15 +32,19 @@ export function useAuth(): AuthContextValue {
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState<AuthState>({ status: "loading" });
+  const [restoring] = useState(hasSessionHint);
+  const [state, setState] = useState<AuthState>(restoring ? { status: "loading" } : { status: "guest" });
 
-  const startSession = useCallback(async (user: api.User) => {
-    const providerProfile = user.role === "provider" ? await loadProviderProfile() : null;
+  const startSession = useCallback(async (user: api.User, profile?: MyProviderProfile | null) => {
+    setSessionHint(true);
+    let providerProfile: MyProviderProfile | null = null;
+    if (user.role === "provider") providerProfile = profile !== undefined ? profile : await loadProviderProfile();
     setState({ status: "user", user, providerProfile });
     if (user.locale !== i18n.language) await i18n.changeLanguage(user.locale);
   }, []);
 
   useEffect(() => {
+    if (!restoring) return;
     let current = true;
     api
       .refresh()
@@ -47,13 +53,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return api.me();
       })
       .then(
-        ({ user }) => current && void startSession(user),
-        () => current && setState({ status: "guest" }),
+        ({ user, providerProfile }) => current && void startSession(user, providerProfile),
+        () => {
+          setSessionHint(false);
+          if (current) setState({ status: "guest" });
+        },
       );
     return () => {
       current = false;
     };
-  }, [startSession]);
+  }, [restoring, startSession]);
 
   const login = useCallback(
     async (email: string, password: string) => {
@@ -68,15 +77,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const register = useCallback(
     async (account: api.NewAccount) => {
       await api.register(account);
-      return login(account.email, account.password);
+      const { accessToken, user } = await api.login(account.email, account.password);
+      setAccessToken(accessToken);
+      let saved = user;
+      if (user.locale !== account.locale) {
+        saved = await updateMe({ locale: account.locale }).then(
+          ({ user: updated }) => ({ ...user, locale: updated.locale }),
+          () => user,
+        );
+      }
+      await startSession(saved);
+      return saved;
     },
-    [login],
+    [startSession],
   );
 
   const logout = useCallback(async () => {
     try {
       await api.logout();
     } finally {
+      setSessionHint(false);
       setAccessToken(null);
       setState({ status: "guest" });
     }
@@ -110,7 +130,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 async function loadProviderProfile(): Promise<MyProviderProfile | null> {
   try {
-    return (await getMyProvider()).providerProfile;
+    return (await api.me()).providerProfile;
   } catch {
     return null;
   }

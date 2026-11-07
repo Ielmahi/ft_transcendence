@@ -779,6 +779,7 @@
   },
   "errors": {
     "REQUIRED": "هذا الحقل إلزامي.",
+    "CITY_INVALID": "اختر مدينة من القائمة.",
     "ADDRESS_TOO_SHORT": "{{min}} أحرف على الأقل.",
     "DATE_IN_PAST": "اختر تاريخاً ووقتاً في المستقبل.",
     "HOURS_OUT_OF_RANGE": "بين {{min}} و{{max}} ساعات.",

@@ -735,6 +735,7 @@
   },
   "errors": {
     "REQUIRED": "This field is required.",
+    "CITY_INVALID": "Choose a city from the list.",
     "ADDRESS_TOO_SHORT": "At least {{min}} characters.",
     "DATE_IN_PAST": "Pick a date and time in the future.",
     "HOURS_OUT_OF_RANGE": "Between {{min}} and {{max}} hours.",
