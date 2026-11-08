@@ -527,18 +527,16 @@ TODO
 
 ### How AI was used
 
-**Frontend (Ilias).** Claude Code (Anthropic) was used as a coding assistant
-for:
+**Frontend (Ilias).** Claude Code (Anthropic) was used as an assistant for:
 
-- writing and refactoring React components and pages from the designs and
-  the API contracts;
-- the API layer, the fakes and the WebSocket client;
-- the translations (French, Arabic, English), checked by the team;
-- reviewing code for bugs, accessibility and responsive issues, and testing
-  pages in the browser.
+- explaining concepts (React, TypeScript, tokens and refresh, WebSockets,
+  RTL) while I learned them;
+- help with debugging and with some refactors;
+- drafting the translations (French, Arabic, English), checked by the team;
+- reviewing my code for bugs, accessibility and responsive issues.
 
-Every change was read, run and tested before being merged; design decisions
-(what to build, how it should look and behave) were made by us.
+The design, the structure and the decisions are mine. Every suggestion was
+read, understood, run and tested before being merged.
 
 **Images.** The photos on the landing page (`frontend/public/images/`) are
 AI-generated with ChatGPT. No real person is shown.
