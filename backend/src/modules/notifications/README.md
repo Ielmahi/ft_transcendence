@@ -96,6 +96,13 @@ two participants after a message is sent or incoming messages are marked read.
 Refetch `/api/v1/chat/conversations` when this event arrives. It is an update
 hint, not a notification record; do not increment the notification bell for it.
 
+When connection presence changes, authenticated notification sockets receive
+`{ type: "presence.updated" }`. Refetch visible profile/friend data to get the
+current online status through the existing endpoints. This event contains no
+user IDs, creates no notification record, and does not change the bell count.
+Refresh presence data after connecting or reconnecting as well, because events
+sent while disconnected are not replayed.
+
 The socket closes with code `1008` when its token expires. Refresh the token,
 reconnect, and fetch the notification list to recover missed items. Delivery
 also checks that the recipient account is still active; deleted or disabled
