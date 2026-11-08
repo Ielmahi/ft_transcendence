@@ -444,6 +444,7 @@ Challenges.
 - Managing refresh tokens. /refresh validates the existing refresh token and returns a new access token without creating another refresh-token record. Logout revokes the refresh token and clears its cookie.
 
 **Challenges.**
+
 - Google sign-in security. I used signed state and nonce cookies to connect the callback to the original login attempt, then verified Google’s ID token before allowing access.
 - Connecting Google users to database accounts. I used googleSub to recognize returning Google users and handled conflicts when an email already belonged to an unlinked account.
 - Frontend integration. I adjusted API responses to include missing fields such as phone, locale, avatar URL and friend-request creation dates.
