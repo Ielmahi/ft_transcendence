@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by ielmahi, imiqor, oukadir, otouayri, TODO-chaka-login.*
+*This project has been created as part of the 42 curriculum by ielmahi, imiqor, oukadir, ostouayr, TODO-chaka-login.*
 
 <!-- TODO(team): check every login above against your 42 intra login. -->
 
@@ -151,7 +151,7 @@ machine, not from the network.
 | Ilias (ielmahi) | `@Ielmahi` | Frontend lead, TODO | The whole frontend: design system, every screen, i18n and RTL, wiring the frontend to the API and WebSockets |
 | Iman (imiqor) | `@iman-iqor` | TODO | Database schema, authentication (JWT, Google OAuth), users, cleaner profiles, friends |
 | Oumaima (oukadir) | `@Ouuuumyy` | TODO | Bookings, reviews, search and cities |
-| Boxee (otouayri) | `@ossamatouayri` | TODO | Chat, WebSockets, presence, notifications |
+| Boxee (ostouayr) | `@ossamatouayri` | Backend developer | Chat, WebSockets, presence, notifications |
 | Chaka (TODO) | `@ismailchaka1` | TODO | Docker, nginx, CI, WAF, Vault, health checks and backups |
 
 ## Project Management
@@ -185,7 +185,7 @@ machine, not from the network.
 | Validation | Zod | TODO(backend team) |
 | Database | PostgreSQL | TODO(Iman): why PostgreSQL |
 | ORM | Prisma | TODO(Iman) |
-| Real-time | @fastify/websocket | TODO(Boxee) |
+| Real-time | @fastify/websocket | Live chat and notification delivery integrated with Fastify's authentication hooks and access checks |
 | Authentication | JWT (short access token + rotating refresh token) · argon2 · Google OAuth 2.0 | TODO(Iman) |
 | Testing | Vitest | |
 | Infrastructure | Docker Compose · nginx · TLS · ModSecurity WAF · Vault | Chaka |
@@ -351,7 +351,39 @@ keep each browser's native look.
 between the bell and the notifications page, so reading one updates the other.
 The count always comes from the server, never from adding up what one tab saw.
 
-<!-- TODO(team): how each backend / DevOps module was implemented. -->
+### How the real-time backend modules were implemented
+
+**Chat and WebSockets (Boxee).** Each chat belongs to a booking. Only its
+customer and cleaner can read history or join the booking's WebSocket room.
+Sending uses an authenticated HTTP endpoint with Zod validation and requires
+an accepted booking. A transaction locks the booking row with `FOR UPDATE`
+while checking its status and saving the message. After commit, the saved
+message is broadcast to the room's eligible connections, including the
+sender's tabs. Cursor pagination, conversation previews, incoming unread
+counts and explicit read operations complete the chat API. See the
+[chat API contract](backend/src/modules/chat/README.md).
+
+**Notifications (Boxee).** Authenticated endpoints list the current user's
+notifications, return the total unread count, and mark one or all as read.
+Booking, review and friendship actions save notifications in the same
+transaction as the action, then publish them after commit. Personal
+connections are grouped by user ID to support multiple tabs. Offline users
+can fetch saved records later. The notification socket also sends
+`chat.updated` hints to refresh conversation lists without creating new
+notification rows. See the
+[notification API contract](backend/src/modules/notifications/README.md).
+
+**Connection security and presence (Boxee).** Socket authentication reuses
+the existing JWT verification helpers. Browser connections provide the
+access token through the WebSocket protocol list; the server selects only
+the public protocol name. Connections close at token expiry, and delivery
+rechecks expiry and recipient account status. A user is online while at
+least one authenticated, unexpired chat or notification connection remains
+open. Ping/pong heartbeats run every 30 seconds to clean up lost connections.
+Rooms and presence are stored in memory on one backend instance. See the
+[presence documentation](backend/src/lib/ws/README.md).
+
+<!-- TODO(team): how the remaining backend / DevOps modules were implemented. -->
 
 ## Individual Contributions
 
@@ -400,9 +432,40 @@ TODO
 
 TODO
 
-### Boxee (otouayri)
+### Boxee (ostouayr)
 
-TODO
+- **Booking chat API**: participant access checks, validated message sending,
+  paginated history, conversation previews, unread counts and marking incoming
+  messages as read. Sending is restricted to accepted bookings; participants
+  can still read history after completion or cancellation.
+- **Chat WebSockets**: authenticated connections grouped by booking,
+  broadcasting saved messages and read events, multiple-tab support, and
+  cleanup when connections close or expire.
+- **Notifications**: authenticated listing, pagination, unread totals,
+  mark-one and mark-all operations, and personal WebSocket delivery.
+  Integrated notification persistence and delivery into booking, review
+  and friendship actions alongside the owners of those modules.
+- **Online presence**: a shared connection tracker used by profile and friend
+  routes, with ping/pong heartbeats, expiry checks and cleanup. A user stays
+  online while at least one valid connection remains open.
+- **API documentation**: documented authentication, endpoint behavior, event
+  payloads and delivery limits in the chat, notification and presence READMEs.
+
+**Challenges.**
+
+- *Booking status changing during a send.* The message transaction locks the
+  booking row until it finishes, preventing a completion or cancellation
+  from changing that row between the status check and message insertion.
+- *Authentication after connection.* A valid token can expire while its
+  socket stays open. An expiry timer closes the connection, and delivery
+  checks expiry again in case the timer runs late. Recipient account checks
+  also block delivery to disabled or deleted users.
+- *Offline users and broken connections.* Messages and notifications are
+  saved before live delivery. Expected socket failures do not undo committed
+  data; clients can retrieve saved records through the HTTP endpoints.
+- *Multiple tabs and network loss.* Each tab has its own connections. Close
+  handlers remove disconnected sockets, and ping/pong heartbeats detect
+  connections lost without a normal close event.
 
 ### Chaka (TODO)
 
@@ -454,6 +517,12 @@ Every change was read, run and tested before being merged; design decisions
 
 **Images.** The photos on the landing page (`frontend/public/images/`) are
 AI-generated: TODO name the tool. No real person is shown.
+
+**Boxee (ostouayr).** Codex (OpenAI) was used to explain the existing chat,
+WebSocket, notification and presence code, trace backend request flows,
+prepare defense questions, explain endpoint testing with browser developer
+tools and curl, and help write these README sections using the code and
+Git history as references.
 
 **Rest of the team.** TODO(each member): which AI tools, for which tasks and
 which parts.
