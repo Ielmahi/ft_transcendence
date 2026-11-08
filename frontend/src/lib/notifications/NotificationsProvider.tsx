@@ -17,6 +17,7 @@ type ChatListener = (bookingId: string | null) => void;
 
 type NotificationsContextValue = {
   unread: number;
+  presenceVersion: number;
   subscribe: (listener: Listener) => () => void;
   markRead: (notification: AppNotification) => Promise<void>;
   markAllRead: () => Promise<void>;
@@ -36,6 +37,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const [unread, setUnread] = useState(0);
+  const [presenceVersion, setPresenceVersion] = useState(0);
   const listeners = useRef(new Set<Listener>());
   const chatListeners = useRef(new Set<ChatListener>());
 
@@ -62,6 +64,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         listeners.current.forEach((listener) => listener({ type: "deleted", id }));
       },
       onChatUpdated: (bookingId) => chatListeners.current.forEach((listener) => listener(bookingId)),
+      onPresenceChanged: () => setPresenceVersion(version => version + 1),
       onReconnect: () => {
         void refresh();
         chatListeners.current.forEach((listener) => listener(null));
@@ -117,8 +120,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   );
 
   const value = useMemo(
-    () => ({ unread, subscribe, markRead, markAllRead, markRequestRead, subscribeChat }),
-    [unread, subscribe, markRead, markAllRead, markRequestRead, subscribeChat],
+    () => ({ unread, presenceVersion, subscribe, markRead, markAllRead, markRequestRead, subscribeChat }),
+    [unread, presenceVersion, subscribe, markRead, markAllRead, markRequestRead, subscribeChat],
   );
 
   return <NotificationsContext.Provider value={value}>{children}</NotificationsContext.Provider>;

@@ -7,7 +7,8 @@ import { withActorNames } from "./actors.ts";
 
 export type UserEvent =
   | { type: "notification.deleted"; notificationId: string }
-  | { type: "chat.updated"; bookingId: string };
+  | { type: "chat.updated"; bookingId: string }
+  | { type: "presence.updated" };
 
 export function createNotificationConnections(onLookupError: (error: unknown) => void) {
   const users = new Map<string, Map<WebSocket, NotificationUser>>();
@@ -36,6 +37,12 @@ export function createNotificationConnections(onLookupError: (error: unknown) =>
 
   async function publishEvent(userId: string, event: UserEvent) {
     await deliver(userId, event);
+  }
+
+  async function broadcastPresence() {
+    // Invalidate existing views without disclosing user IDs or an online-user list.
+    // Clients refetch through the existing profile/friend permission checks.
+    await Promise.all(Array.from(users.keys(), userId => publishEvent(userId, { type: "presence.updated" })));
   }
 
   async function deliver(userId: string, event: object) {
@@ -100,7 +107,7 @@ export function createNotificationConnections(onLookupError: (error: unknown) =>
     }
   }
 
-  return { addConnection, removeConnection, publish, publishEvent };
+  return { addConnection, removeConnection, publish, publishEvent, broadcastPresence };
 }
 
 export type NotificationConnections = ReturnType<typeof createNotificationConnections>;

@@ -21,6 +21,18 @@ no JavaScript message is needed. A missing pong ends the connection on the next
 check, so a lost network connection is normally detected within 60 seconds.
 Expired tokens do not count as online, even if their close timer is delayed.
 
+When a user's first qualifying connection opens or their last one closes, the
+backend sends `{ type: "presence.updated" }` to authenticated notification
+connections. This is an update hint without user IDs, not a notification row.
+The friends page and open user profile refetch their existing endpoints, so
+online status updates without a page reload. They also refetch after their
+notification connection opens, recovering any changes missed while disconnected.
+Background updates keep the current content visible while the request runs.
+
+Logging out closes the current tab's connections. Other open tabs or devices
+can keep the user online. Network failures still require heartbeat detection;
+the resulting offline change is published when the dead connection is removed.
+
 This is connection presence in memory on one backend instance. It is not a
-database field or a last-seen timestamp, and it does not emit frontend presence
-events. Multiple backend instances would need a shared presence store.
+database field or a last-seen timestamp. Multiple backend instances would need
+a shared presence store and event distribution.

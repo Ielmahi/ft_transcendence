@@ -52,15 +52,19 @@ export async function buildApp(): Promise<FastifyInstance> {
     },
   });
 
-  const presence = createPresence();
+  const notificationConnections = createNotificationConnections((error) => {
+    app.log.error({ err: error }, "Failed to verify notification recipient");
+  });
+  const presence = createPresence(() => {
+    void notificationConnections.broadcastPresence().catch(error => {
+      app.log.error({ err: error }, "Failed to deliver presence update");
+    });
+  });
   app.decorate("isUserOnline", presence.isUserOnline);
   app.addHook("onClose", async () => {
     presence.close();
   });
 
-  const notificationConnections = createNotificationConnections((error) => {
-    app.log.error({ err: error }, "Failed to verify notification recipient");
-  });
   const bookings = new BookingService(
     notificationConnections.publish,
     (error) => {

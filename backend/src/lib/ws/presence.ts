@@ -17,11 +17,22 @@ interface Connection {
 const uuidFormat = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const HEARTBEAT_MS = 30_000;
 
-export function createPresence() {
+export function createPresence(onChange: () => void = () => {}) {
   // Every app has its own tracker. A socket belongs to one verified identity.
   const connections = new Map<WebSocket, Connection>();
+  const onlineUsers = new Set<string>();
   let timer: ReturnType<typeof setInterval> | undefined;
   let closed = false;
+
+  function updatePresence(userId: string) {
+    const online = Array.from(connections).some(([socket, connection]) =>
+      connection.userId === userId && socket.readyState === socket.OPEN && connection.expiresAt > Date.now()
+    );
+    if (online === onlineUsers.has(userId)) return;
+    if (online) onlineUsers.add(userId);
+    else onlineUsers.delete(userId);
+    if (!closed) onChange();
+  }
 
   function removeConnection(socket: WebSocket) {
     const connection = connections.get(socket);
@@ -33,6 +44,7 @@ export function createPresence() {
       clearInterval(timer);
       timer = undefined;
     }
+    updatePresence(connection.userId);
   }
 
   function isConnected(socket: WebSocket, connection: Connection) {
@@ -84,6 +96,7 @@ export function createPresence() {
     connections.set(socket, connection);
     socket.on("pong", connection.onPong);
     socket.once("close", connection.onClose);
+    updatePresence(connection.userId);
     if (timer === undefined) {
       timer = setInterval(heartbeat, HEARTBEAT_MS);
       timer.unref();
@@ -102,6 +115,7 @@ export function createPresence() {
   function close() {
     closed = true;
     for (const socket of connections.keys()) removeConnection(socket);
+    onlineUsers.clear();
   }
 
   return { trackConnection, isUserOnline, close };

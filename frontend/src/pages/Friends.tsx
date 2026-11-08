@@ -50,26 +50,26 @@ export function Friends() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [removing, setRemoving] = useState<Friend | null>(null);
   const inFlight = useRef(false);
+  const { subscribe, markRequestRead, presenceVersion } = useNotifications();
   usePageTitle(t("friendsPage.title"));
 
   useEffect(() => {
     let current = true;
-    setState({ status: "loading" });
+    setState(previous => previous.status === "done" ? previous : { status: "loading" });
     loadAll().then(
       (data) => current && setState({ status: "done", data }),
-      () => current && setState({ status: "error" }),
+      () => current && setState(previous => previous.status === "done" ? previous : { status: "error" }),
     );
     return () => {
       current = false;
     };
-  }, [attempt]);
+  }, [attempt, presenceVersion]);
 
   const reload = useCallback(
     () => loadAll().then((data) => setState({ status: "done", data }), () => {}),
     [],
   );
 
-  const { subscribe, markRequestRead } = useNotifications();
   useEffect(
     () =>
       subscribe((change) => {

@@ -28,11 +28,12 @@ export function UserProfile() {
   const { user: me } = useAuth();
   const [state, setState] = useState<State>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  const { subscribe, presenceVersion } = useNotifications();
   usePageTitle(state.status === "done" ? state.user.fullName : undefined);
 
   useEffect(() => {
     let current = true;
-    setState({ status: "loading" });
+    setState(previous => previous.status === "done" && previous.user.id === id ? previous : { status: "loading" });
     getUser(id).then(
       (user) => current && setState({ status: "done", user }),
       (error) => current && setState({ status: isNotFound(error) ? "notFound" : "error" }),
@@ -40,9 +41,8 @@ export function UserProfile() {
     return () => {
       current = false;
     };
-  }, [id, attempt]);
+  }, [id, attempt, presenceVersion]);
 
-  const { subscribe } = useNotifications();
   useEffect(
     () =>
       subscribe((change) => {
