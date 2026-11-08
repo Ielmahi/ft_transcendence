@@ -1,4 +1,4 @@
-*This project has been created as part of the 42 curriculum by ielmahi, imiqor, oukadir, ostouayr, TODO-chaka-login.*
+*This project has been created as part of the 42 curriculum by ielmahi, imiqor, oukadir, ostouayr, ichakank.*
 
 <!-- TODO(team): check every login above against your 42 intra login. -->
 
@@ -426,7 +426,29 @@ Rooms and presence are stored in memory on one backend instance. See the
 
 ### Iman (imiqor)
 
-TODO
+Imane: backend — authentication, users, providers and friendships
+- Authentication: registration, login, authenticated-user retrieval, access-token renewal and logout. Passwords are hashed with Argon2id; JWTs are signed and verified with jose.
+- Session management: refresh tokens stored in HttpOnly cookies, with their SHA-256 hashes stored in PostgreSQL for validation and revocation.
+- Google sign-in: the authorization-code flow, signed state and nonce cookies, server-to-server code exchange, Google ID-token verification, customer and provider signup, and redirects to the frontend.
+- User profiles: public profiles, profile updates, phone and language preferences, and avatar uploads with size and format validation.
+- Cleaner profiles: profile creation and updates, provider search, and public profile responses with localized city names.
+- Friendships: sending requests, listing incoming and outgoing requests with creation dates, accepting, rejecting or cancelling requests, listing friends and removing friendships.
+- Shared authentication: a reusable helper that verifies access tokens and checks that the account exists and is active before protected operations.
+- Validation and testing: TypeScript, Zod input validation, Postman, browser integration checks and focused automated tests.
+Challenges.
+- Connecting Google authentication to our own accounts. Google identifies users through sub, stored as googleSub. Existing linked accounts log in; new accounts receive their own application user ID.
+- Protecting the Google login attempt. Signed cookies preserve state and nonce. The callback checks state, then verifies Google’s token signature, issuer, audience, expiration and nonce before authenticating the user.
+- Integrating with the frontend. Response fields were adjusted to the agreed contract, including phone, locale and avatar URL in /auth/me, and creation dates in friend requests.
+- Replacing avatars correctly. Uploading a new picture must also remove the previous file. Cleanup handles failed database updates and concurrent replacements.
+- Validating names consistently. Full names are trimmed and limited to 1–70 characters during registration and profile updates.
+- Managing refresh tokens. /refresh validates the existing refresh token and returns a new access token without creating another refresh-token record. Logout revokes the refresh token and clears its cookie.
+
+**Challenges.**
+- Google sign-in security. I used signed state and nonce cookies to connect the callback to the original login attempt, then verified Google’s ID token before allowing access.
+- Connecting Google users to database accounts. I used googleSub to recognize returning Google users and handled conflicts when an email already belonged to an unlinked account.
+- Frontend integration. I adjusted API responses to include missing fields such as phone, locale, avatar URL and friend-request creation dates.
+- Avatar replacement. I handled deleting the previous image while keeping file storage and database updates consistent, including concurrent uploads.
+- Session management. I implemented access-token renewal, refresh-token validation and revocation, and cookie cleanup during logout.
 
 ### Oumaima (oukadir)
 
@@ -468,7 +490,7 @@ TODO
   connections lost without a normal close event.
 
 ### Chaka (TODO)
-
+alleeeeee chaka
 TODO
 
 ## Resources
