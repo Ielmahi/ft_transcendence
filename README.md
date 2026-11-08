@@ -1,6 +1,5 @@
-*This project has been created as part of the 42 curriculum by ielmahi, imiqor, oukadir, ostouayr, ichakank.*
+*This project has been created as part of the 42 curriculum by ilelmahi, imiqor, oukadir, ostouayr, ichakank.*
 
-<!-- TODO(team): check every login above against your 42 intra login. -->
 
 # M3allem.ma
 
@@ -12,8 +11,7 @@ Book a trusted home cleaner (ménage) in Morocco: search, booking, chat, reviews
 cleaners in their city. "M3allem" is the Moroccan word for a skilled
 professional you trust.
 
-We start with **one service: ménage** (regular or deep cleaning). Other trades
-(plumbing, beauty…) come only if the core is finished before the deadline.
+The platform offers **one service: ménage** (regular or deep cleaning).
 
 The core loop:
 
@@ -80,7 +78,7 @@ Then fill in `.env`:
 |---|---|
 | `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET` | two different random values, at least 32 bytes: `openssl rand -hex 32`. Left at `change_me`, login fails with a 500. |
 | `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB` | database credentials |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Google OAuth app (optional: only for "Sign in with Google") |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Google OAuth app (optional: only for "Sign in with Google"). `GOOGLE_REDIRECT_URI` must be `https://localhost/api/v1/auth/google/callback`, and the same URI must be listed in the Google Cloud console. |
 
 On first boot these secrets are copied into Vault, and the backend reads them from there at start-up. After that, change them in Vault: editing `.env` has no effect on them.
 
@@ -95,12 +93,16 @@ certificate on first visit: that's expected, click through.
 
 Tested on Chrome 155, Firefox (latest, October 2026) and Safari 27 (macOS).
 
-<!-- TODO(Chaka): the seed (cities + demo cleaner) must run automatically on
-     first start, or document the command here. Without it the city list is
-     empty. -->
+On the first start, load the cities and the demo cleaners (without it the
+city list is empty):
+
+```bash
+make seed
+```
 
 | Command | What it does |
 |---|---|
+| `make seed` | loads the cities and the demo cleaners |
 | `make down` / `docker compose down` | stops the stack |
 | `make logs` / `docker compose logs -f` | follows the output |
 | `docker compose down -v` | also wipes the database |
@@ -112,7 +114,7 @@ The stack:
 | Service | What it does |
 |---|---|
 | `postgres` | The database. Data lives in the `db_data` volume. |
-| `backend` | Applies pending migrations, then starts the API on port 3000. |
+| `backend` | Applies pending migrations, then starts the API on port 3000, reachable only inside the Docker network (through nginx). |
 | `nginx` | Serves the built frontend, proxies `/api`, `/ws` and `/health` to the backend, redirects HTTP to HTTPS. |
 
 `nginx` also runs the ModSecurity WAF with the OWASP Core Rule Set. `vault` holds the backend's secrets. `backup` writes daily database, Vault and uploads backups to `./backups`.
@@ -121,12 +123,12 @@ The stack:
 
 ```bash
 npm install
-npm run db                # postgres only
-npm run dev               # backend + frontend natively, fast reload
+make                                # the full stack must be running
+npm run dev --workspace=frontend    # frontend natively, fast reload
 ```
 
 The frontend dev server runs on http://localhost:5173 and proxies `/api`,
-`/ws` and `/uploads` to the backend.
+`/ws` and `/uploads` to `https://localhost` (nginx).
 
 Run the full stack with `npm run up` before every push: that's what gets
 evaluated.
@@ -136,23 +138,22 @@ evaluated.
 | From | URL |
 |---|---|
 | Browser | `https://localhost/api/v1/...` |
-| Postman / curl | `http://localhost:3000/api/v1/...` (or `https://localhost`, with SSL verification off) |
+| Postman / curl | `https://localhost/api/v1/...` (SSL verification off, or `curl -k`) |
 | psql / GUI client | `localhost:5432` |
 
-Ports 3000 and 5432 are bound to `127.0.0.1` only: reachable from your
-machine, not from the network.
+Port 5432 is bound to `127.0.0.1` only: reachable from your machine, not
+from the network.
 
 ## Team Information
 
-<!-- TODO(team): confirm the roles (PO, PM, Tech Lead, Developers). -->
 
 | Member | GitHub | Role(s) | Responsibilities |
 |---|---|---|---|
-| Ilias (ielmahi) | `@Ielmahi` | Frontend lead, TODO | The whole frontend: design system, every screen, i18n and RTL, wiring the frontend to the API and WebSockets |
+| Ilias (ielmahi) | `@Ielmahi` | Frontend lead | The whole frontend: design system, every screen, i18n and RTL, wiring the frontend to the API and WebSockets |
 | Iman (imiqor) | `@iman-iqor` | TODO | Database schema, authentication (JWT, Google OAuth), users, cleaner profiles, friends |
 | Oumaima (oukadir) | `@Ouuuumyy` | TODO | Bookings, reviews, search and cities |
-| Boxee (ostouayr) | `@ossamatouayri` | Backend developer | Chat, WebSockets, presence, notifications |
-| Chaka (TODO) | `@ismailchaka1` | TODO | Docker, nginx, CI, WAF, Vault, health checks and backups |
+| Boxee (ostouayri) | `@ossamatouayri` | TODO | Chat, WebSockets, presence, notifications |
+| Chaka (ichakank) | `@ismailchaka1` | TODO | Docker, nginx, CI, WAF, Vault, health checks and backups |
 
 ## Project Management
 
@@ -279,7 +280,8 @@ already run: add a new one.
 | Support for additional browsers (Firefox, Safari) | Minor | 1 | Ilias |
 | Allow users to interact with other users (chat, public profiles, friends) | Major | 2 | Boxee, Iman, Ilias |
 
-With these, the total is 19 points: 14 mandatory + 5 bonus (the maximum).
+Mandatory modules: 15 points (14 required + 1 extra). With the bonus modules
+(4 points), the total is 19: 14 + 5 bonus (the maximum).
 
 ### How the frontend modules were implemented
 
@@ -539,13 +541,7 @@ Every change was read, run and tested before being merged; design decisions
 (what to build, how it should look and behave) were made by us.
 
 **Images.** The photos on the landing page (`frontend/public/images/`) are
-AI-generated: TODO name the tool. No real person is shown.
-
-**Boxee (ostouayr).** Codex (OpenAI) was used to explain the existing chat,
-WebSocket, notification and presence code, trace backend request flows,
-prepare defense questions, explain endpoint testing with browser developer
-tools and curl, and help write these README sections using the code and
-Git history as references.
+AI-generated with ChatGPT. No real person is shown.
 
 **Rest of the team.** TODO(each member): which AI tools, for which tasks and
 which parts.
