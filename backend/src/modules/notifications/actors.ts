@@ -1,8 +1,6 @@
 import { db } from "../../lib/db.ts";
 import type { Notification } from "../../generated/prisma/client.js";
 
-// Older booking notifications use customerId; newer events use actorId.
-// Resolve names in one query, not one query for every notification row.
 export async function withActorNames(notifications: Notification[]) {
   const actors = notifications.map(notification => {
     const payload = notification.payload;

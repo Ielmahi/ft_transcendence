@@ -29,7 +29,6 @@ export function createNotificationConnections(onLookupError: (error: unknown) =>
   }
 
   async function publish(notification: Notification) {
-    // Skip name lookups when nobody is listening; the list resolves names later.
     if (!users.has(notification.userId)) return;
     const [namedNotification] = await withActorNames([notification]);
     await deliver(notification.userId, { type: "notification.created", notification: namedNotification });
@@ -40,14 +39,12 @@ export function createNotificationConnections(onLookupError: (error: unknown) =>
   }
 
   async function broadcastPresence() {
-    // Invalidate existing views without disclosing user IDs or an online-user list.
-    // Clients refetch through the existing profile/friend permission checks.
     await Promise.all(Array.from(users.keys(), userId => publishEvent(userId, { type: "presence.updated" })));
   }
 
   async function deliver(userId: string, event: object) {
     const connections = users.get(userId);
-    if (connections === undefined) return; // Offline users can fetch their list later.
+    if (connections === undefined) return;
 
     function canReceive(socket: WebSocket, user: NotificationUser) {
       if (users.get(userId)?.get(socket) !== user) return false;
@@ -66,7 +63,6 @@ export function createNotificationConnections(onLookupError: (error: unknown) =>
     const recipients = Array.from(connections).filter(([socket, user]) => canReceive(socket, user));
     if (recipients.length === 0) return;
 
-    // Recheck the recipient before delivery, just as chat broadcasts do.
     let account;
     try {
       account = await db.user.findUnique({

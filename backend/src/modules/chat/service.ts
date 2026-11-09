@@ -42,8 +42,6 @@ export async function sendMessage(
   }
 
   return db.$transaction(async tx => {
-    // Hold this booking's row until the message commits. A simultaneous
-    // completion/cancellation must not slip between the status check and save.
     await tx.$queryRaw`SELECT id FROM bookings WHERE id = ${bookingId}::uuid FOR UPDATE`;
     const booking = await tx.booking.findUnique({
       where: { id: bookingId }, include: { provider: { select: { userId: true } } }
@@ -78,8 +76,6 @@ export async function getConversations(userId: string) {
   const bookings = await db.booking.findMany({
     where: {
       OR: [{ customerId: userId }, { provider: { userId } }],
-      // Accepted bookings can start a conversation. Keep existing history
-      // visible even if the booking was later completed or cancelled.
       AND: [{ OR: [{ status: "accepted" }, { messages: { some: {} } }] }]
     },
     select: {
@@ -156,14 +152,12 @@ export async function getMessageHistory(
   }
 
   if (cursor !== undefined) {
-    // Message IDs use the UUID format stored in our database.
     const uuidFormat = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
     if (typeof cursor !== "string" || !uuidFormat.test(cursor)) {
       throw new MessageHistoryError("INVALID_HISTORY_CURSOR", "Invalid message history cursor");
     }
 
-    // A cursor must belong to this booking, not another conversation.
     const cursorMessage = await db.message.findFirst({
       where: { id: cursor, bookingId },
       select: { id: true }
@@ -176,18 +170,16 @@ export async function getMessageHistory(
 
   const query: Prisma.MessageFindManyArgs = {
     where: { bookingId },
-    // Fetch newest first; the ID breaks ties for equal timestamps.
     orderBy: [
       { createdAt: "desc" },
       { id: "desc" }
     ],
-    // One extra message lets us check whether another page exists.
     take: limit + 1
   };
 
   if (cursor !== undefined) {
     query.cursor = { id: cursor };
-    query.skip = 1; // Do not include the cursor message again.
+    query.skip = 1;
   }
 
   const rows = await db.message.findMany(query);
@@ -195,7 +187,6 @@ export async function getMessageHistory(
   const hasMore = rows.length > limit;
   const messages = rows.slice(0, limit);
 
-  // The database gives us newest first. The chat displays oldest first.
   messages.reverse();
 
   let nextCursor: string | null = null;

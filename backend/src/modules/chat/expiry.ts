@@ -1,6 +1,5 @@
 import type { WebSocket } from "ws";
 
-// Node clamps longer timeout delays to 1 ms. Wait in chunks for long-lived tokens.
 const MAX_TIMEOUT_MS = 2_147_483_647;
 
 export function closeSocketOnExpiry(socket: WebSocket, expiresAt: number, onExpire: () => void) {

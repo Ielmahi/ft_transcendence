@@ -24,8 +24,6 @@ export async function getNotifications(
   userId: string,
   options: NotificationListOptions = {}
 ) {
-  // The caller must supply the verified user's ID, not an ID from the client.
-  // Reject missing IDs so Prisma can never omit the user filter.
   if (typeof userId !== "string" || !uuidFormat.test(userId)) {
     throw new NotificationListError("INVALID_USER_ID", "A valid user ID is required");
   }
@@ -46,7 +44,6 @@ export async function getNotifications(
       throw new NotificationListError("INVALID_NOTIFICATION_CURSOR", "Invalid notification cursor");
     }
 
-    // A cursor must belong to this user, not someone else's notification list.
     const cursorNotification = await db.notification.findFirst({
       where: { id: cursor, userId },
       select: { id: true }
@@ -59,14 +56,13 @@ export async function getNotifications(
 
   const query: Prisma.NotificationFindManyArgs = {
     where: { userId, ...(options.unread ? { readAt: null } : {}) },
-    // The ID gives a stable order when notifications share a timestamp.
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: limit + 1 // One extra row tells us whether another page exists.
+    take: limit + 1
   };
 
   if (cursor !== undefined) {
     query.cursor = { id: cursor };
-    query.skip = 1; // Do not repeat the cursor notification.
+    query.skip = 1;
   }
 
   const [rows, unreadTotal] = await Promise.all([
@@ -83,7 +79,6 @@ export async function getNotifications(
     nextCursor = lastNotification.id;
   }
 
-  // Unlike chat messages, a notification list stays newest first.
   return { notifications, nextCursor, unreadTotal };
 }
 
@@ -106,8 +101,6 @@ export async function markNotificationAsRead(userId: string, notificationId: str
   }
 
   return await db.$transaction(async tx => {
-    // Only the owner can update an unread notification. Checking readAt in the
-    // update itself preserves the first read time even for simultaneous calls.
     await tx.notification.updateMany({
       where: { id: notificationId, userId, readAt: null },
       data: { readAt: new Date() }
@@ -117,7 +110,6 @@ export async function markNotificationAsRead(userId: string, notificationId: str
       where: { id: notificationId, userId }
     });
 
-    // Use the same error for absent records and records owned by someone else.
     if (notification === null) {
       throw new NotificationReadError("NOTIFICATION_NOT_FOUND", "Notification not found");
     }
@@ -130,7 +122,6 @@ export async function markAllNotificationsAsRead(userId: string) {
   if (typeof userId !== "string" || !uuidFormat.test(userId)) {
     throw new NotificationReadError("INVALID_USER_ID", "A valid user ID is required");
   }
-  // Already-read rows keep their original timestamp.
   return db.notification.updateMany({
     where: { userId, readAt: null }, data: { readAt: new Date() }
   });

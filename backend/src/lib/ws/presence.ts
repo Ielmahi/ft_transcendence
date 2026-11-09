@@ -18,7 +18,6 @@ const uuidFormat = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 const HEARTBEAT_MS = 30_000;
 
 export function createPresence(onChange: () => void = () => {}) {
-  // Every app has its own tracker. A socket belongs to one verified identity.
   const connections = new Map<WebSocket, Connection>();
   const onlineUsers = new Set<string>();
   let timer: ReturnType<typeof setInterval> | undefined;
@@ -84,7 +83,6 @@ export function createPresence(onChange: () => void = () => {}) {
   }
 
   function trackConnection(socket: WebSocket, user: { id: string; expiresAt: number }) {
-    // Routes call this only after validating the token and account.
     if (closed || connections.has(socket) || socket.readyState !== socket.OPEN) return;
     if (!uuidFormat.test(user.id) || !Number.isFinite(user.expiresAt) || user.expiresAt <= Date.now()) return;
 

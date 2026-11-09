@@ -5,11 +5,9 @@ import { db } from "../../lib/db.ts";
 import type { ChatUser } from "./auth.ts";
 
 export function createChatRooms(onLookupError: (error: unknown) => void = () => {}) {
-  // Keep the verified identity and expiry for every connection.
   const rooms = new Map<string, Map<WebSocket, ChatUser>>();
 
   function addConnection(bookingId: string, socket: WebSocket, user: ChatUser) {
-    // UUIDs with uppercase and lowercase letters refer to the same booking.
     const roomId = bookingId.toLowerCase();
     let connections = rooms.get(roomId);
 
@@ -39,7 +37,6 @@ export function createChatRooms(onLookupError: (error: unknown) => void = () => 
 
     if (connections === undefined) return [];
 
-    // Return a copy so callers cannot change the group's membership directly.
     return Array.from(connections.keys());
   }
 
@@ -73,14 +70,12 @@ export function createChatRooms(onLookupError: (error: unknown) => void = () => 
     if (connections === undefined) return;
 
     function canReceive(socket: WebSocket, user: ChatUser) {
-      // Connections can disconnect or expire while the account query runs.
       if (rooms.get(roomId)?.get(socket) !== user) return false;
       if (socket.readyState !== socket.OPEN) {
         removeConnection(bookingId, socket);
         return false;
       }
 
-      // A busy event loop may delay the expiry timer; check again before delivery.
       if (!Number.isFinite(user.expiresAt) || user.expiresAt <= Date.now()) {
         removeConnection(bookingId, socket);
         socket.close(1008, "Access token expired");
@@ -101,7 +96,6 @@ export function createChatRooms(onLookupError: (error: unknown) => void = () => 
       activeUserIds = new Set(accounts.filter(user => user.status === UserStatus.active).map(user => user.id));
     } catch (error) {
       onLookupError(error);
-      // The message is already saved. Stop delivery without undoing that success.
       for (const [socket, user] of recipients) {
         if (!canReceive(socket, user)) continue;
         removeConnection(bookingId, socket);
@@ -117,7 +111,6 @@ export function createChatRooms(onLookupError: (error: unknown) => void = () => 
         continue;
       }
 
-      // A failed connection must not interrupt delivery to the other sockets.
       try {
         socket.send(payload, error => {
           if (error) {
