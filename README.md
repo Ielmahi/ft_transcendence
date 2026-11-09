@@ -108,6 +108,8 @@ make seed
 | `docker compose down -v` | also wipes the database |
 | `make studio` | opens Prisma Studio on the running database |
 | `make psql` | lists the tables, then opens `psql` |
+| `make backup` / `make backups` | takes a backup now / lists the backups |
+| `make restore FILE=latest` | restores the database from a backup (disaster recovery) |
 
 The stack:
 
@@ -146,32 +148,32 @@ from the network.
 
 ## Team Information
 
-
 | Member | GitHub | Role(s) | Responsibilities |
 |---|---|---|---|
-| Ilias (ilelmahi) | `@Ielmahi` | Frontend lead | The whole frontend: design system, every screen, i18n and RTL, wiring the frontend to the API and WebSockets |
-| Iman (imiqor) | `@iman-iqor` | TODO | Database schema, authentication (JWT, Google OAuth), users, cleaner profiles, friends |
+| Ilias (ilelmahi) | `@Ielmahi` | Product Owner, Frontend lead, Developer | Product vision and feature priorities, validates finished features; the whole frontend: design system, every screen, i18n and RTL, wiring the frontend to the API and WebSockets |
+| Iman (imiqor) | `@iman-iqor` | Technical Lead, Backend developer | Architecture and technical decisions, reviews critical changes; database schema, authentication (JWT, Google OAuth), users, cleaner profiles, friends |
 | Oumaima (oukadir) | `@Ouuuumyy` | Backend developer | Bookings, reviews, search and cities |
 | Boxee (ostouayr) | `@ossamatouayri` | Backend developer | Chat, WebSockets, presence, notifications |
-| Chaka (ichakank) | `@ismailchaka1` | DevOps & security | Docker, nginx, CI, WAF, Vault, health checks and backups |
+| Chaka (ichakank) | `@ismailchaka1` | Project Manager, DevOps & security, Developer | Organizes the weekly meetings, tracks progress and deadlines, removes blockers; Docker, nginx, CI, WAF, Vault, health checks and backups |
 
 ## Project Management
-
-<!-- TODO(team): fill in meetings and channels. -->
 
 - **Work split**: by feature. Each person owns one area (table above) and the
   backend has one folder per feature, so people rarely edit the same file.
   Ownership is by convention: anyone can open a PR anywhere; the owner is the
   person to ask.
 - **Contracts first**: before a feature is built, its API contract (paths,
-  fields, error codes) is agreed and written in the module's README, so the
-  frontend and the backend can be built in parallel.
+  fields, error codes) is agreed and written in our shared M3allem.ma
+  Blueprint document (and, for chat and notifications, in the module's
+  README), so the frontend and the backend can be built in parallel.
 - **Git workflow**: small branches merged within a few days through pull
   requests on GitHub, one approval, CI green. `main` always runs. See
   `CONTRIBUTING.md`.
 - **Tools**: GitHub (repository, pull requests, code review, Actions CI),
-  TODO.
-- **Communication**: TODO (Discord / WhatsApp…), meetings TODO.
+  Discord, and the shared M3allem.ma Blueprint document for the API
+  contracts.
+- **Communication**: Discord for daily messages, and a meeting once a week
+  in person at school.
 
 ## Technical Stack
 
@@ -182,12 +184,12 @@ from the network.
 | Styling | Tailwind CSS v4 with `@theme` design tokens | One place for colors, radii and fonts; logical properties (`ms-`, `me-`, `start-`, `end-`) make the RTL layout mirror itself |
 | Animation | Motion | Small entrance animations; respects "reduce motion" |
 | i18n | i18next · react-i18next | Plurals for French, English and Arabic (6 forms), interpolation, language detection |
-| Backend | Fastify · TypeScript | TODO(backend team) |
-| Validation | Zod | TODO(backend team) |
-| Database | PostgreSQL | TODO(Iman): why PostgreSQL |
-| ORM | Prisma | TODO(Iman) |
+| Backend | Fastify · TypeScript | Fast and light, with a plugin system that gives each feature its own module and route prefix; the same language as the frontend, so the whole team reads one codebase |
+| Validation | Zod | One schema validates a request body and gives its TypeScript type, so invalid input is rejected with a clear field-by-field error before it reaches the database |
+| Database | PostgreSQL | Relational data (users, cleaners, bookings, reviews) with real foreign keys and constraints, transactions with row locks for the booking state machine, `citext` for case-insensitive emails and `jsonb` for notification payloads |
+| ORM | Prisma | One schema file is the source of truth: it generates typed queries and the migrations, so a renamed field breaks the build instead of production |
 | Real-time | @fastify/websocket | Live chat and notification delivery integrated with Fastify's authentication hooks and access checks |
-| Authentication | JWT (short access token + rotating refresh token) · argon2 · Google OAuth 2.0 | TODO(Iman) |
+| Authentication | JWT (short access token + refresh token) · argon2 · Google OAuth 2.0 | A 15-minute access token kept in memory limits the damage if one leaks; the 30-day refresh token lives in an HttpOnly cookie and is stored hashed in the database, so it can be revoked at logout; argon2id is the recommended password hash; Google sign-in saves users a new password |
 | Infrastructure | Docker Compose · nginx · TLS · ModSecurity WAF · Vault | Chaka |
 
 ## Database Schema
@@ -250,7 +252,9 @@ already run: add a new one.
 | Languages | French, Arabic, English, switchable anywhere; Arabic mirrors the whole layout | Ilias |
 | Legal pages | Privacy policy and terms of service, in the three languages | Ilias |
 | Design system | 20 reusable components, colors, type and icons; living showcase at `/ui` | Ilias |
-| TODO | backend, DevOps and security features | TODO |
+| Status page | `/status`: live state of the API, database, Vault and last backup | Ilias (UI), Chaka (health check) |
+| Security | HTTPS everywhere, WAF with the OWASP Core Rule Set, rate-limited login, secrets in Vault | Chaka |
+| Backups and recovery | Daily backups of the database, Vault and uploads, kept 7 days; one-command restore | Chaka |
 
 ## Modules
 
@@ -266,7 +270,7 @@ already run: add a new one.
 | Standard user management and authentication | Major | 2 | Iman, Ilias |
 | Advanced search (filters, sorting, pagination) | Minor | 1 | Oumaima, Ilias |
 | Complete notification system | Minor | 1 | Boxee, Ilias |
-| Health check, status page, automated backups | Minor | 1 | Chaka |
+| Health check, status page, automated backups and disaster recovery | Minor | 1 | Chaka |
 | WAF/ModSecurity + HashiCorp Vault | Major | 2 | Chaka |
 | **Total** | | **15** | |
 
@@ -390,7 +394,36 @@ The review engine guarantees a strict 1-to-1 relationship per booking via a uniq
 
 The search engine features multi-criteria filtering (by localized city slug, maximum hourly rate, minimum average rating, and real-time availability toggle), dynamic sorting (rating, price ascending/descending), and pagination. Localized city entities are seeded with multi-language name fields (`name_fr`, `name_ar`, `name_en`) and slug routes.
 
-<!-- TODO(team): how the remaining backend / DevOps modules were implemented. -->
+**User management, authentication and ORM (Iman).** Passwords are hashed
+with argon2id. Login returns a 15-minute JWT access token (signed with `jose`)
+and sets a 30-day refresh token in an HttpOnly, Secure cookie limited to
+`/api/v1/auth`; only its SHA-256 hash is stored, so logout revokes it. A shared
+helper checks the token and that the account still exists and is active
+before every protected route. Users edit their profile and upload an avatar
+(type and size checked, the old file removed). Friendships go through a
+request that can be accepted, declined or cancelled. The whole schema lives
+in `schema.prisma`; Prisma generates the typed client and the migrations,
+which the backend applies on start.
+
+**OAuth 2.0 with Google (Iman).** Authorization-code flow: the backend
+redirects to Google with a signed `state` and `nonce` in cookies, exchanges
+the code server to server, verifies the ID token (signature, issuer,
+audience, expiry, nonce), then links the account by Google's `sub`, or
+creates it with the role picked on the sign-up page. It ends by setting the
+refresh cookie and redirecting to the frontend; no token travels in a URL.
+
+**WAF and Vault (Chaka).** nginx runs ModSecurity with the OWASP Core Rule
+Set; the few routes that legitimately trip a rule (such as the Google
+callback) get a narrow exclusion instead of a rule turned off globally.
+Vault initializes and unseals itself, stores the backend secrets in KV v2,
+and the backend reads them at start through an AppRole with a read-only
+policy.
+
+**Health check, backups and disaster recovery (Chaka).** `/health` reports
+the database, Vault and the last successful backup, and the `/status` page
+shows it live. A backup service dumps PostgreSQL and archives Vault and the
+uploads every day, keeping 7 days. To recover, `make restore FILE=latest`
+(or a given file) restores the database from a dump.
 
 ## Individual Contributions
 
@@ -423,8 +456,8 @@ The search engine features multi-criteria filtering (by localized city slug, max
   formats, missing fields). Each was mapped in the API layer, so screens see
   one shape, and reported to the owner to fix on the backend.
 - *Token expiry with many requests at once.* Several requests failing
-  together used to start several refreshes, and the refresh token is single
-  use. Fixed with one shared refresh that every failed request waits for.
+  together used to start several refreshes at once. Fixed with one shared
+  refresh that every failed request waits for.
 - *Arabic layout.* Using logical CSS properties everywhere from the start made
   RTL a direction switch instead of a second stylesheet.
 - *Phones.* Long names and wide grids overflowed on small screens; fixed with
@@ -433,7 +466,8 @@ The search engine features multi-criteria filtering (by localized city slug, max
 
 ### Iman (imiqor)
 
-Imane: backend — authentication, users, providers and friendships
+Backend: authentication, users, cleaner profiles and friendships.
+
 - Authentication: registration, login, authenticated-user retrieval, access-token renewal and logout. Passwords are hashed with Argon2id; JWTs are signed and verified with jose.
 - Session management: refresh tokens stored in HttpOnly cookies, with their SHA-256 hashes stored in PostgreSQL for validation and revocation.
 - Google sign-in: the authorization-code flow, signed state and nonce cookies, server-to-server code exchange, Google ID-token verification, customer and provider signup, and redirects to the frontend.
@@ -442,13 +476,6 @@ Imane: backend — authentication, users, providers and friendships
 - Friendships: sending requests, listing incoming and outgoing requests with creation dates, accepting, rejecting or cancelling requests, listing friends and removing friendships.
 - Shared authentication: a reusable helper that verifies access tokens and checks that the account exists and is active before protected operations.
 - Validation and testing: TypeScript, Zod input validation, Postman, browser integration checks and focused automated tests.
-Challenges.
-- Connecting Google authentication to our own accounts. Google identifies users through sub, stored as googleSub. Existing linked accounts log in; new accounts receive their own application user ID.
-- Protecting the Google login attempt. Signed cookies preserve state and nonce. The callback checks state, then verifies Google’s token signature, issuer, audience, expiration and nonce before authenticating the user.
-- Integrating with the frontend. Response fields were adjusted to the agreed contract, including phone, locale and avatar URL in /auth/me, and creation dates in friend requests.
-- Replacing avatars correctly. Uploading a new picture must also remove the previous file. Cleanup handles failed database updates and concurrent replacements.
-- Validating names consistently. Full names are trimmed and limited to 1–70 characters during registration and profile updates.
-- Managing refresh tokens. /refresh validates the existing refresh token and returns a new access token without creating another refresh-token record. Logout revokes the refresh token and clears its cookie.
 
 **Challenges.**
 
@@ -457,6 +484,7 @@ Challenges.
 - Frontend integration. I adjusted API responses to include missing fields such as phone, locale, avatar URL and friend-request creation dates.
 - Avatar replacement. I handled deleting the previous image while keeping file storage and database updates consistent, including concurrent uploads.
 - Session management. I implemented access-token renewal, refresh-token validation and revocation, and cookie cleanup during logout.
+- Consistent names. Full names are trimmed and limited to 1–70 characters, both at registration and on profile updates.
 
 ### Oumaima (oukadir)
 
@@ -567,7 +595,10 @@ Challenges.
 - [OWASP JSON Web Token cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/JSON_Web_Token_for_Java_Cheat_Sheet.html)
 - [Docker Compose](https://docs.docker.com/compose/)
 - [nginx](https://nginx.org/en/docs/)
-- TODO(team): add yours
+- [ModSecurity](https://github.com/owasp-modsecurity/ModSecurity) and the [OWASP Core Rule Set](https://coreruleset.org/docs/)
+- [HashiCorp Vault](https://developer.hashicorp.com/vault/docs)
+- [Google: OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect)
+- [OWASP Password Storage cheat sheet](https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html)
 
 ### How AI was used
 
@@ -606,8 +637,10 @@ prepare defense questions, explain endpoint testing with browser developer
 tools and curl, and help write these README sections using the code and
 Git history as references.
 
-**Rest of the team.** TODO(each member): which AI tools, for which tasks and
-which parts.
+**Authentication, users and friendships (Iman).** ChatGPT was used to
+explain concepts (JWT, refresh tokens, OAuth 2.0 and OpenID Connect, argon2)
+and to double-check parts of the implementation. The code was written,
+tested and reviewed by me.
 
 ## Rules
 
@@ -622,7 +655,7 @@ which parts.
 backend/
   prisma/                schema.prisma + migrations + seed
   src/
-    modules/<feature>/   one folder per feature, each with its README (the API contract)
+    modules/<feature>/   one folder per feature (routes, service, schemas)
     lib/                 auth · ws · mail · http helpers
 frontend/
   src/
@@ -643,8 +676,6 @@ infra/
 ```
 
 ## Known limitations
-
-<!-- TODO(team): update before the evaluation. -->
 
 - One service only (ménage).
 - Payment happens directly between customer and cleaner, outside the site.
