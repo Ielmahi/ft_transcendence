@@ -151,7 +151,7 @@ from the network.
 |---|---|---|---|
 | Ilias (ielmahi) | `@Ielmahi` | Frontend lead | The whole frontend: design system, every screen, i18n and RTL, wiring the frontend to the API and WebSockets |
 | Iman (imiqor) | `@iman-iqor` | TODO | Database schema, authentication (JWT, Google OAuth), users, cleaner profiles, friends |
-| Oumaima (oukadir) | `@Ouuuumyy` | TODO | Bookings, reviews, search and cities |
+| Oumaima (oukadir) | `@Ouuuumyy` | Backend developer | Bookings, reviews, search and cities |
 | Boxee (ostouayri) | `@ossamatouayri` | TODO | Chat, WebSockets, presence, notifications |
 | Chaka (ichakank) | `@ismailchaka1` | DevOps & security | Docker, nginx, CI, WAF, Vault, health checks and backups |
 
