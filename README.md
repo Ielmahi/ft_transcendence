@@ -151,15 +151,9 @@ from the network.
 |---|---|---|---|
 | Ilias (ilelmahi) | `@Ielmahi` | Frontend lead | The whole frontend: design system, every screen, i18n and RTL, wiring the frontend to the API and WebSockets |
 | Iman (imiqor) | `@iman-iqor` | TODO | Database schema, authentication (JWT, Google OAuth), users, cleaner profiles, friends |
-<<<<<<< Updated upstream
 | Oumaima (oukadir) | `@Ouuuumyy` | Backend developer | Bookings, reviews, search and cities |
-| Boxee (ostouayri) | `@ossamatouayri` | TODO | Chat, WebSockets, presence, notifications |
-| Chaka (ichakank) | `@ismailchaka1` | DevOps & security | Docker, nginx, CI, WAF, Vault, health checks and backups |
-=======
-| Oumaima (oukadir) | `@Ouuuumyy` | TODO | Bookings, reviews, search and cities |
 | Boxee (ostouayr) | `@ossamatouayri` | Backend developer | Chat, WebSockets, presence, notifications |
-| Chaka (ichakank) | `@ismailchaka1` | TODO | Docker, nginx, CI, WAF, Vault, health checks and backups |
->>>>>>> Stashed changes
+| Chaka (ichakank) | `@ismailchaka1` | DevOps & security | Docker, nginx, CI, WAF, Vault, health checks and backups |
 
 ## Project Management
 
@@ -600,20 +594,17 @@ write it.
 **Images.** The photos on the landing page (`frontend/public/images/`) are
 AI-generated with ChatGPT. No real person is shown.
 
-<<<<<<< Updated upstream
-
 **Bookings & reviews, search & cities (oukadir).** Gemini was used as a technical thought partner for:
 - Reviewing PostgreSQL isolation levels and interactive transaction patterns with Prisma for the booking state machine;
 - Verifying the mathematical consistency of write-time aggregate recalculations for cleaner ratings;
 - Formulating defense questions on database indexing, schema relations, and search query performance.
 All final logic, Zod validation schemas, and database migrations were implemented, tested, and reviewed by the team.
-=======
+
 **Boxee (ostouayr).** Codex (OpenAI) was used to explain the existing chat,
 WebSocket, notification and presence code, trace backend request flows,
 prepare defense questions, explain endpoint testing with browser developer
 tools and curl, and help write these README sections using the code and
 Git history as references.
->>>>>>> Stashed changes
 
 **Rest of the team.** TODO(each member): which AI tools, for which tasks and
 which parts.
