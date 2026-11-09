@@ -1,12 +1,4 @@
 #!/bin/sh
-# Dumps Postgres and archives Vault's storage + keys and the uploads into /backups.
-#
-#   backup.sh          one backup now
-#   backup.sh --loop   one backup every BACKUP_INTERVAL seconds (the service)
-#
-# Old files past BACKUP_KEEP_DAYS are deleted. On success, /backup-status/last_success
-# holds the timestamp the backend's /health reports. The backend mounts only that
-# directory, because the Vault archives contain the root token.
 
 set -eu
 
@@ -16,8 +8,6 @@ INTERVAL="${BACKUP_INTERVAL:-86400}"
 KEEP_DAYS="${BACKUP_KEEP_DAYS:-7}"
 export PGPASSWORD="$POSTGRES_PASSWORD"
 
-# Every step checks for failure itself: `backup_once || ...` below turns off set -e
-# inside the function, so without these a failed dump would count as a success.
 backup_once() {
     stamp="$(date -u +%Y-%m-%dT%H%M%SZ)"
     mkdir -p "$DIR" || return 1
@@ -27,7 +17,6 @@ backup_once() {
         || { rm -f "$DIR/db-$stamp.dump.tmp"; return 1; }
     mv "$DIR/db-$stamp.dump.tmp" "$DIR/db-$stamp.dump" || return 1
 
-    # Vault's data is useless without the unseal key, so both go together.
     tar -czf "$DIR/vault-$stamp.tar.gz" -C / vault/file vault/keys || return 1
     tar -czf "$DIR/uploads-$stamp.tar.gz" -C / uploads || return 1
 
@@ -39,7 +28,6 @@ backup_once() {
 }
 
 if [ "${1:-}" = "--loop" ]; then
-    # As PID 1 this shell ignores signals unless it handles them.
     trap 'exit 0' TERM INT
     until pg_isready -h postgres -U "$POSTGRES_USER" >/dev/null 2>&1; do sleep 2; done
     while true; do

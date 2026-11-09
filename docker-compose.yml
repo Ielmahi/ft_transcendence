@@ -1,8 +1,3 @@
-# M3allem.ma - minimal stack: postgres + backend + nginx + vault.
-#
-#   docker compose up -d --build     -> https://localhost
-#
-# .env is optional; the defaults below are for local dev only.
 
 name: m3allem
 
@@ -17,7 +12,7 @@ services:
     volumes:
       - db_data:/var/lib/postgresql/data
     ports:
-      - "127.0.0.1:5432:5432"   # localhost only, for psql / GUI clients
+      - "127.0.0.1:5432:5432"
     networks: [data]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
@@ -30,24 +25,19 @@ services:
       context: .
       dockerfile: backend/Dockerfile
     restart: unless-stopped
-    # Apply migrations, then start the API.
-    # Pull secrets from Vault, apply migrations, then start the API.
     command: node /repo/backend/scripts/with-vault.mjs sh -c "cd /repo && npx prisma migrate deploy --schema backend/prisma/schema.prisma && cd backend && exec npm run start"
     environment:
       NODE_ENV:           ${NODE_ENV:-production}
       PORT:               3000
-      # Secrets (DATABASE_URL, JWT_*, GOOGLE_CLIENT_*) come from Vault.
       VAULT_ADDR:         http://vault:8200
       BACKUP_DIR:         /backup-status
       ACCESS_TOKEN_TTL:   ${ACCESS_TOKEN_TTL:-15m}
       REFRESH_TOKEN_TTL:  ${REFRESH_TOKEN_TTL:-30d}
       PUBLIC_URL:         ${PUBLIC_URL:-https://localhost}
       GOOGLE_REDIRECT_URI: ${GOOGLE_REDIRECT_URI:-https://localhost/api/v1/auth/google/callback}
-    # No published port: every client reaches the API through nginx over HTTPS.
     volumes:
       - uploads_data:/repo/backend/uploads
       - vault_approle:/vault/approle:ro
-      # Only the last-success marker: the backups themselves hold Vault's root token.
       - backup_status:/backup-status:ro
     networks: [edge, data]
     depends_on:
@@ -58,7 +48,6 @@ services:
       vault:
         condition: service_healthy
 
-  # The backend runs as node (uid 1000), but existing or restored volumes can hold root-owned files.
   uploads-init:
     image: alpine:3.20
     command: chown -R 1000:1000 /uploads
@@ -72,12 +61,12 @@ services:
       dockerfile: infra/nginx/Dockerfile
     restart: unless-stopped
     environment:
-      # The CRS default blocks PATCH and DELETE, which the API uses.
       ALLOWED_METHODS: GET HEAD POST OPTIONS PATCH PUT DELETE
-    # nginx runs unprivileged inside the WAF image, on 8080/8443.
+      PORT: "80"
+      SSL_PORT: "443"
     ports:
-      - "80:8080"
-      - "443:8443"
+      - "80:80"
+      - "443:443"
     volumes:
       - uploads_data:/var/www/uploads:ro
     networks: [edge]
@@ -91,7 +80,6 @@ services:
     restart: unless-stopped
     cap_add:
       - IPC_LOCK
-    # Only read on first boot to seed secret/backend; manage them in Vault after that.
     environment:
       DATABASE_URL:         postgres://${POSTGRES_USER:-m3allem}:${POSTGRES_PASSWORD:-change_me}@postgres:5432/${POSTGRES_DB:-m3allem}
       JWT_ACCESS_SECRET:    ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET in .env (32+ chars)}
@@ -103,17 +91,14 @@ services:
       - vault_keys:/vault/keys
       - vault_approle:/vault/approle
     ports:
-      - "127.0.0.1:8200:8200"   # localhost only, for the vault CLI / UI
+      - "127.0.0.1:8200:8200"
     networks: [data]
     healthcheck:
-      # healthy only once unsealed, seeded and AppRole creds are written
       test: ["CMD-SHELL", "test -f /tmp/ready && VAULT_ADDR=http://127.0.0.1:8200 vault status >/dev/null"]
       interval: 5s
       timeout: 3s
       retries: 20
 
-  # Daily pg_dump + Vault and uploads archives into ./backups on the host, so
-  # `down -v` cannot delete them (make backup / make restore). Copy them off this machine too.
   backup:
     image: postgres:16-alpine
     restart: unless-stopped
@@ -144,7 +129,6 @@ volumes:
   vault_approle:
   backup_status:
 
-# Not `internal`: Docker cannot publish ports from an internal network.
 networks:
   edge:
   data:

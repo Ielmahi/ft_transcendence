@@ -1,9 +1,4 @@
 #!/bin/sh
-# Restores a Postgres dump made by backup.sh, plus the uploads archive from the
-# same run if there is one. Replaces the current data.
-#
-#   restore.sh db-2026-11-01T120000Z.dump   (a file name inside /backups)
-#   restore.sh latest
 
 set -eu
 

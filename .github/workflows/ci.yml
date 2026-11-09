@@ -5,12 +5,10 @@ on:
   push:
     branches: [main]
 
-# A new push to the same branch cancels the run still going for the old one.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# Read-only token: CI never needs to write to the repo.
 permissions:
   contents: read
 
@@ -25,7 +23,6 @@ jobs:
           node-version: 22
           cache: npm
 
-      # npm ci fails if package-lock.json is out of sync with package.json.
       - run: npm ci
       - name: package-lock.json is committed up to date
         run: git diff --exit-code package-lock.json
@@ -39,7 +36,6 @@ jobs:
       - name: Security audit (high, report only)
         run: npm audit --omit=dev --audit-level=high || echo "::warning::npm audit found high severity issues"
 
-  # main must always start on a clean clone, and actually work once started.
   compose:
     runs-on: ubuntu-latest
     timeout-minutes: 20

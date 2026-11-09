@@ -153,7 +153,7 @@ from the network.
 | Iman (imiqor) | `@iman-iqor` | TODO | Database schema, authentication (JWT, Google OAuth), users, cleaner profiles, friends |
 | Oumaima (oukadir) | `@Ouuuumyy` | TODO | Bookings, reviews, search and cities |
 | Boxee (ostouayri) | `@ossamatouayri` | TODO | Chat, WebSockets, presence, notifications |
-| Chaka (ichakank) | `@ismailchaka1` | TODO | Docker, nginx, CI, WAF, Vault, health checks and backups |
+| Chaka (ichakank) | `@ismailchaka1` | DevOps & security | Docker, nginx, CI, WAF, Vault, health checks and backups |
 
 ## Project Management
 
@@ -188,9 +188,7 @@ from the network.
 | ORM | Prisma | TODO(Iman) |
 | Real-time | @fastify/websocket | Live chat and notification delivery integrated with Fastify's authentication hooks and access checks |
 | Authentication | JWT (short access token + rotating refresh token) · argon2 · Google OAuth 2.0 | TODO(Iman) |
-| Testing | Vitest | |
 | Infrastructure | Docker Compose · nginx · TLS · ModSecurity WAF · Vault | Chaka |
-| Email | Resend | |
 
 ## Database Schema
 
@@ -492,9 +490,38 @@ TODO
   handlers remove disconnected sockets, and ping/pong heartbeats detect
   connections lost without a normal close event.
 
-### Chaka (TODO)
-alleeeeee chaka
-TODO
+### Chaka (ichakank): DevOps and security
+
+- **Docker Compose stack**: one command (`docker compose up --build`) starts
+  nginx, the backend, PostgreSQL, Vault and the backup service, on separate
+  networks so only nginx is public (Postgres and Vault bind to localhost only).
+- **nginx + WAF**: a multi-stage image builds the frontend and serves it from
+  ModSecurity with the OWASP Core Rule Set. HTTP redirects to HTTPS (TLS 1.2/1.3),
+  the API and WebSockets are proxied to the backend, and login/register/refresh
+  are rate-limited per IP. CRS exclusions were written for the routes that
+  legitimately trip it (e.g. the Google OAuth callback).
+- **HashiCorp Vault**: a persistent Vault that initializes and unseals itself,
+  seeds the backend secrets into KV v2 on first boot, and gives the backend
+  read-only access through a dedicated policy and AppRole.
+- **Health check and status page**: `/health` reports the database, Vault and
+  the last successful backup.
+- **Automated backups**: a service dumps PostgreSQL and archives Vault data
+  and uploads on an interval, deletes old ones, and records the last success;
+  `restore.sh` restores a given dump or the latest one.
+- **CI**: GitHub Actions runs typecheck, tests, build and `npm audit`, then
+  starts the full stack, waits for `/health` through nginx and runs a smoke test.
+
+**Challenges.**
+
+- *WAF false positives.* The CRS blocked legitimate requests (PATCH/DELETE,
+  the OAuth callback); each was allowed with a narrow exclusion instead of
+  turning rules off globally.
+- *Vault on restart.* Vault comes back sealed after every restart, so the
+  entrypoint unseals it and refreshes the AppRole credentials on each boot,
+  while seeding secrets only once.
+- *Backups that look successful but are not.* Every step checks for failure
+  and writes to a temporary file first, so a failed dump is never reported
+  as the latest backup.
 
 ## Resources
 
@@ -537,6 +564,15 @@ TODO
 
 The design, the structure and the decisions are mine. Every suggestion was
 read, understood, run and tested before being merged.
+
+**DevOps and security (Chaka).** Claude Code (Anthropic) was used only as
+a light helper:
+
+- explaining errors and docker/nginx logs while debugging;
+- helping draft my section of this README.
+
+The Docker, nginx, WAF, Vault, backup and CI code is my own work; AI did not
+write it.
 
 **Images.** The photos on the landing page (`frontend/public/images/`) are
 AI-generated with ChatGPT. No real person is shown.

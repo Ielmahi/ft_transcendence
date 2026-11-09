@@ -1,17 +1,7 @@
 #!/bin/sh
-# Starts a persistent Vault server, then on every boot:
-#   1. initializes it once (keys saved to /vault/keys, a separate volume)
-#   2. unseals it
-#   3. enables KV v2 at secret/ and seeds secret/backend once from env
-#   4. writes the backend policy + AppRole and hands fresh credentials
-#      to the backend through the shared /vault/approle volume
-#
-# Keeping the unseal key next to Vault is a local-dev convenience. In
-# production, store it outside the host (or use auto-unseal).
 
 set -eu
 
-# Volumes may be root-owned, so fix them, then drop to the vault user.
 if [ "$(id -u)" = 0 ]; then
     chown -R vault:vault /vault/file /vault/keys /vault/approle
     exec su-exec vault sh "$0" "$@"
@@ -23,10 +13,8 @@ APPROLE_DIR=/vault/approle
 
 vault server -config=/etc/vault/config.hcl &
 VAULT_PID=$!
-# As PID 1 this shell ignores signals unless it handles them.
 trap 'kill -TERM "$VAULT_PID"' TERM INT
 
-# vault status: 0 = unsealed, 2 = sealed, 1 = unreachable
 until vault status >/dev/null 2>&1 || [ $? -eq 2 ]; do
     echo "Waiting for Vault to start..."
     sleep 1
@@ -50,7 +38,6 @@ if ! vault secrets list -format=json | jq -e '."secret/"' >/dev/null; then
     vault secrets enable -path=secret kv-v2
 fi
 
-# Seed only on first run, so secrets changed in Vault later are kept.
 if ! vault kv get secret/backend >/dev/null 2>&1; then
     echo "Seeding secret/backend..."
     vault kv put secret/backend \
@@ -79,5 +66,4 @@ unset VAULT_TOKEN
 touch /tmp/ready
 echo "Vault is ready."
 
-# The first wait is interrupted by the signal; the second waits for Vault to exit.
 wait "$VAULT_PID" || wait "$VAULT_PID"

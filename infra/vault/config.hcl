@@ -1,4 +1,3 @@
-# Vault server config - single node, file storage, TLS terminated elsewhere (internal network only).
 storage "file" {
   path = "/vault/file"
 }
