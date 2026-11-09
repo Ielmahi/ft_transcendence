@@ -383,6 +383,13 @@ open. Ping/pong heartbeats run every 30 seconds to clean up lost connections.
 Rooms and presence are stored in memory on one backend instance. See the
 [presence documentation](backend/src/lib/ws/README.md).
 
+**Bookings, Reviews, Search and Cities (Oumaima).**
+The core booking flow enforces an explicit finite state machine (`requested` -> `accepted` -> `completed`, alongside `declined` or `cancelled`). Status transitions are strictly guarded by actor roles (customer vs. cleaner) and validated via Zod schemas. Concurrency-safe status updates use PostgreSQL row-level locks (`SELECT ... FOR UPDATE`) within Prisma interactive transactions to eliminate race conditions between simultaneous customer cancellations and provider acceptances. Price calculations are fixed at booking creation using high-precision `Decimal` types to ensure historical immutability regardless of future provider rate adjustments.
+
+The review engine guarantees a strict 1-to-1 relationship per booking via a unique database constraint on `booking_id`. Upon review creation, write-time aggregations (`tx.review.aggregate`) compute the provider's updated `rating_avg` and `review_count` atomically within the insertion transaction. This controlled denormalization ensures high-throughput search queries and profile page visits read rating aggregates instantly without running expensive runtime `AVG()` and `COUNT()` scans across the reviews table.
+
+The search engine features multi-criteria filtering (by localized city slug, maximum hourly rate, minimum average rating, and real-time availability toggle), dynamic sorting (rating, price ascending/descending), and pagination. Localized city entities are seeded with multi-language name fields (`name_fr`, `name_ar`, `name_en`) and slug routes.
+
 <!-- TODO(team): how the remaining backend / DevOps modules were implemented. -->
 
 ## Individual Contributions
@@ -453,7 +460,17 @@ Challenges.
 
 ### Oumaima (oukadir)
 
-TODO
+- **Bookings engine**: state machine transitions (`requested`, `accepted`, `declined`, `completed`, `cancelled`), role-based access checks, transaction-safe transitions, and immutable price calculations with Prisma `Decimal`.
+- **Search & filtering API**: multi-variable cleaner discovery with city slug filtering, price caps, rating floors, availability filters, dynamic sorting, and pagination.
+- **Reviews & ratings system**: review submission restricted to completed bookings, one review per booking constraint, and transactional write-time rating recalculation (`_avg`, `_count`).
+- **Cities API & seed**: multi-lingual city endpoints, slug generation, and database seeding for Moroccan metropolitan regions.
+- **API contracts & validation**: Zod schemas and error definitions for booking, review, and search routes.
+
+**Challenges.**
+- *Race conditions during booking transitions.* If a cleaner accepts a booking at the exact moment a customer cancels, a standard check-then-write creates an inconsistent state. Solved by locking the booking row with `FOR UPDATE` inside an interactive Prisma transaction, verifying status validity, and executing the transition atomically.
+- *Search query performance vs. aggregate freshness.* Running dynamic `AVG()` and `COUNT()` aggregates across the `reviews` table during every search request degrades query performance under load. Solved with eager write-time aggregation: when a review is created, the new average and count are calculated within the transaction and written directly to `provider_profiles`.
+- *Floating-point precision in pricing.* Storing hourly rates and calculated prices as standard floats risks binary rounding inaccuracies. Enforced PostgreSQL `numeric`/`Decimal` across the schema and conversion boundaries.
+
 
 ### Boxee (ostouayr)
 
@@ -576,6 +593,13 @@ write it.
 
 **Images.** The photos on the landing page (`frontend/public/images/`) are
 AI-generated with ChatGPT. No real person is shown.
+
+
+**Bookings & reviews, search & cities (oukadir).** Gemini was used as a technical thought partner for:
+- Reviewing PostgreSQL isolation levels and interactive transaction patterns with Prisma for the booking state machine;
+- Verifying the mathematical consistency of write-time aggregate recalculations for cleaner ratings;
+- Formulating defense questions on database indexing, schema relations, and search query performance.
+All final logic, Zod validation schemas, and database migrations were implemented, tested, and reviewed by the team.
 
 **Rest of the team.** TODO(each member): which AI tools, for which tasks and
 which parts.
