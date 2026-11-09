@@ -153,7 +153,7 @@ from the network.
 | Iman (imiqor) | `@iman-iqor` | TODO | Database schema, authentication (JWT, Google OAuth), users, cleaner profiles, friends |
 <<<<<<< Updated upstream
 | Oumaima (oukadir) | `@Ouuuumyy` | Backend developer | Bookings, reviews, search and cities |
-| Boxee (ostouayri) | `@ossamatouayri` | TODO | Chat, WebSockets, presence, notifications |
+| Boxee (ostouayri) | `@ossamatouayri` | Backend developer | Chat, WebSockets, presence, notifications |
 | Chaka (ichakank) | `@ismailchaka1` | DevOps & security | Docker, nginx, CI, WAF, Vault, health checks and backups |
 =======
 | Oumaima (oukadir) | `@Ouuuumyy` | TODO | Bookings, reviews, search and cities |
