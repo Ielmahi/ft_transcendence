@@ -16,7 +16,6 @@ const listQuerySchema = z.strictObject({
 });
 
 export async function notificationRoutes(app: FastifyInstance) {
-  // Fastify keeps this decorator and authentication hook inside this module.
   app.decorateRequest("user");
   app.addHook("onRequest", requireNotificationUser);
 

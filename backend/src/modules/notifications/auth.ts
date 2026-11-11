@@ -20,7 +20,6 @@ export async function requireNotificationUser(request: FastifyRequest, reply: Fa
   let token = /^Bearer +(\S+)$/i.exec(authorization ?? "")?.[1];
 
   if (authorization === undefined && request.ws) {
-    // Browser WebSockets carry credentials in protocols, never in the URL.
     const protocols = request.headers["sec-websocket-protocol"]?.split(",").map(value => value.trim()) ?? [];
     if (protocols.length === 2 && protocols.includes("notifications")) {
       token = protocols.find(value => value.startsWith("auth."))?.slice("auth.".length);
@@ -46,7 +45,6 @@ export async function requireNotificationUser(request: FastifyRequest, reply: Fa
       });
     }
 
-    // Each request gets its own identity from the verified token and account.
     request.setDecorator<NotificationUser>("user", { id: user.id, expiresAt });
   } catch (error) {
     if (error instanceof errors.JOSEError) return unauthorized(reply);

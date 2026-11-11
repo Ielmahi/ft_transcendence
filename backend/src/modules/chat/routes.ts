@@ -53,7 +53,6 @@ export async function chatRoutes(app: FastifyInstance, options: {
     try {
       const result = await markConversationAsRead(params.data.bookingId, user.id);
       if (result.updatedCount > 0) {
-        // The read state is saved first. Socket delivery is best effort.
         try {
           await options.rooms.broadcastRead(params.data.bookingId, user.id, result.readAt);
         } catch (error) {
@@ -72,7 +71,6 @@ export async function chatRoutes(app: FastifyInstance, options: {
   });
 
   app.get("/bookings/:bookingId/messages", async (request, reply) => {
-    // Auth middleware must set request.user from a verified session or token.
     const user = app.hasRequestDecorator("user")
       ? request.getDecorator<ChatUser | null>("user")
       : null;
@@ -113,7 +111,6 @@ export async function chatRoutes(app: FastifyInstance, options: {
   });
 
   app.post("/bookings/:bookingId/messages", async (request, reply) => {
-    // Use the same trusted auth context as the history endpoint.
     const user = app.hasRequestDecorator("user")
       ? request.getDecorator<ChatUser | null>("user")
       : null;
@@ -145,7 +142,6 @@ export async function chatRoutes(app: FastifyInstance, options: {
 
     try {
       const message = await sendMessage(params.data.bookingId, user.id, body.data.text);
-      // Only saved messages are sent to the booking's connected participants.
       await options.rooms.broadcastMessage(message);
       await notifyConversationChanged(params.data.bookingId);
       return reply.code(201).send({ message });

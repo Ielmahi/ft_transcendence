@@ -10,7 +10,6 @@ export interface ChatUser {
   expiresAt: number;
 }
 
-// Only negotiate the public protocol name, never echo the access token.
 export function selectChatProtocol(protocols: Set<string>) {
   if (protocols.has("chat")) return "chat";
   return false;
@@ -23,8 +22,6 @@ export async function identifyChatUser(request: FastifyRequest, reply: FastifyRe
   if (authorization !== undefined) {
     token = /^Bearer +(\S+)$/i.exec(authorization)?.[1];
   } else if (request.ws) {
-    // Browsers cannot set Authorization on new WebSocket(). They can send
-    // protocols: ["chat", "auth." + accessToken]. Keep tokens out of URLs.
     const header = request.headers["sec-websocket-protocol"];
     const protocols = header?.split(",").map(value => value.trim()) ?? [];
     if (protocols.length === 2 && protocols.includes("chat")) {
@@ -33,8 +30,6 @@ export async function identifyChatUser(request: FastifyRequest, reply: FastifyRe
     }
   }
 
-  // Existing protected chat handlers reject requests without a user.
-  // This also keeps the public chat /ping route available.
   if (!token && authorization === undefined) return;
 
   try {

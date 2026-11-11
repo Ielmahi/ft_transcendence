@@ -1,4 +1,3 @@
-// Local demo data for testing the chat service. Safe to run more than once.
 import { randomUUID } from "node:crypto";
 import { db } from "../lib/db.ts";
 import { hashPassword } from "../lib/auth/password.ts";
@@ -10,7 +9,6 @@ try {
     throw new Error("Run this demo setup with NODE_ENV=development.");
   }
 
-  // These accounts are for service tests; no shared login password is created.
   const passwordHash = await hashPassword(randomUUID());
 
   const ids = await db.$transaction(async (tx) => {
