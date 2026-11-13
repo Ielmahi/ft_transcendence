@@ -2,10 +2,16 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 import { NotificationItem } from "../components/notifications/NotificationItem";
+import { Button } from "../components/ui/Button";
+import { CountBadge } from "../components/ui/CountBadge";
 import { Icon } from "../components/ui/Icon";
+import { Sheet } from "../components/ui/Sheet";
 import { Skeleton } from "../components/ui/Skeleton";
 import { getNotifications, type AppNotification } from "../lib/api/notifications";
+import { useDismiss } from "../lib/hooks/useDismiss";
+import { useMediaQuery } from "../lib/hooks/useMediaQuery";
 import { useNotifications } from "../lib/notifications/NotificationsProvider";
+import { dropdownPanel, iconButton } from "./headerStyles";
 
 const PANEL_SIZE = 6;
 
@@ -15,9 +21,15 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<AppNotification[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const panelId = useId();
   const ref = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const inFlight = useRef(false);
+  const desktop = useMediaQuery("(min-width: 48rem)");
+
+  useDismiss(open, () => setOpen(false), [ref, sheet], trigger);
 
   useEffect(() => {
     if (!open) return;
@@ -30,7 +42,7 @@ export function NotificationBell() {
     return () => {
       current = false;
     };
-  }, [open]);
+  }, [open, attempt]);
 
   useEffect(
     () =>
@@ -45,22 +57,6 @@ export function NotificationBell() {
       ),
     [subscribe],
   );
-
-  useEffect(() => {
-    if (!open) return;
-    function onPointerDown(event: PointerEvent) {
-      if (!ref.current?.contains(event.target as Node)) setOpen(false);
-    }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
 
   function onOpenItem(notification: AppNotification) {
     void markRead(notification);
@@ -80,80 +76,90 @@ export function NotificationBell() {
     }
   }
 
-  const badge = unread > 99 ? "99+" : String(unread);
+  const content = (
+    <>
+      <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
+        <p className="text-sm font-semibold">{t("notifications.title")}</p>
+        {unread > 0 && (
+          <button
+            type="button"
+            onClick={onMarkAll}
+            className="rounded-field text-xs font-medium text-brand-600 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+          >
+            {t("notifications.markAll")}
+          </button>
+        )}
+      </div>
+
+      <div className="max-h-[22rem] min-h-0 flex-1 overflow-y-auto">
+        {items === null && !failed && (
+          <div role="status" className="space-y-2 p-4">
+            <span className="sr-only">{t("search.loading")}</span>
+            <Skeleton className="h-10 w-full" />
+            <Skeleton className="h-10 w-full" />
+          </div>
+        )}
+        {failed && (
+          <div role="alert" className="flex flex-col items-center gap-3 p-4 text-center">
+            <p className="text-sm text-muted">{t("notifications.error")}</p>
+            <Button type="button" variant="secondary" size="sm" onClick={() => setAttempt((n) => n + 1)}>
+              {t("notifications.retry")}
+            </Button>
+          </div>
+        )}
+        {items?.length === 0 && (
+          <p className="px-4 py-8 text-center text-sm text-muted">{t("notifications.empty.all.title")}</p>
+        )}
+        {items && items.length > 0 && (
+          <ul className="divide-y divide-line">
+            {items.map((notification) => (
+              <li key={notification.id}>
+                <NotificationItem notification={notification} onOpen={onOpenItem} />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <Link
+        to="/notifications"
+        onClick={() => setOpen(false)}
+        className="block border-t border-line px-4 py-3 text-center text-sm font-medium text-brand-600 hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
+      >
+        {t("notifications.seeAll")}
+      </Link>
+    </>
+  );
 
   return (
     <div ref={ref} className="relative">
       <button
+        ref={trigger}
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="relative flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-sand hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 group-data-[hero=true]/header:text-white group-data-[hero=true]/header:hover:bg-white/10 group-data-[hero=true]/header:hover:text-white"
+        className={iconButton}
       >
         <Icon name="bell" className="h-5 w-5" />
-        {unread > 0 && (
-          <span
-            aria-hidden="true"
-            className="absolute -end-0.5 -top-0.5 flex h-[1.125rem] min-w-[1.125rem] items-center justify-center rounded-full bg-danger px-1 text-[0.625rem] font-semibold text-white ring-2 ring-surface"
-          >
-            {badge}
-          </span>
-        )}
+        <CountBadge count={unread} className="absolute -end-0.5 -top-0.5" />
         <span className="sr-only">
           {unread > 0 ? t("notifications.bellUnread", { count: unread }) : t("notifications.title")}
         </span>
       </button>
 
-      {open && (
-        <div
-          id={panelId}
-          className="fixed inset-x-4 top-[4.25rem] overflow-hidden sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-3 sm:w-[22rem] rounded-card border border-line bg-surface shadow-xl"
-        >
-          <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3">
-            <p className="text-sm font-semibold">{t("notifications.title")}</p>
-            {unread > 0 && (
-              <button
-                type="button"
-                onClick={onMarkAll}
-                className="rounded-field text-xs font-medium text-brand-600 hover:text-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-              >
-                {t("notifications.markAll")}
-              </button>
-            )}
+      {desktop ? (
+        open && (
+          <div id={panelId} className={`${dropdownPanel} w-[22rem]`}>
+            {content}
           </div>
-
-          <div className="max-h-[22rem] overflow-y-auto">
-            {items === null && !failed && (
-              <div role="status" className="space-y-2 p-4">
-                <span className="sr-only">{t("search.loading")}</span>
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-              </div>
-            )}
-            {failed && <p className="p-4 text-center text-sm text-muted">{t("notifications.error")}</p>}
-            {items?.length === 0 && (
-              <p className="px-4 py-8 text-center text-sm text-muted">{t("notifications.empty.all.title")}</p>
-            )}
-            {items && items.length > 0 && (
-              <ul className="divide-y divide-line">
-                {items.map((notification) => (
-                  <li key={notification.id}>
-                    <NotificationItem notification={notification} onOpen={onOpenItem} />
-                  </li>
-                ))}
-              </ul>
-            )}
+        )
+      ) : (
+        <Sheet open={open} label={t("notifications.title")} panelRef={sheet}>
+          <div id={panelId} className="flex min-h-0 flex-1 flex-col">
+            {content}
           </div>
-
-          <Link
-            to="/notifications"
-            onClick={() => setOpen(false)}
-            className="block border-t border-line px-4 py-3 text-center text-sm font-medium text-brand-600 hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500"
-          >
-            {t("notifications.seeAll")}
-          </Link>
-        </div>
+        </Sheet>
       )}
     </div>
   );

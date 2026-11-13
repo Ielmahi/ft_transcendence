@@ -12,7 +12,7 @@ export const GOOGLE_ERRORS = [
   "ACCOUNT_DISABLED",
 ];
 
-export function GoogleButton({ next, role, className = "mt-8" }: { next: string; role?: Role; className?: string }) {
+export function GoogleButton({ next, role, className = "" }: { next: string; role?: Role; className?: string }) {
   const { t } = useTranslation();
 
   function rememberNext() {
@@ -28,7 +28,7 @@ export function GoogleButton({ next, role, className = "mt-8" }: { next: string;
       <a
         href={role ? `/api/v1/auth/google?role=${role}` : "/api/v1/auth/google"}
         onClick={rememberNext}
-        className="flex h-12 w-full items-center justify-center gap-3 rounded-field border border-line bg-surface px-4 font-medium text-ink transition-colors hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+        className="flex h-12 w-full items-center justify-center gap-3 rounded-field border border-line bg-surface px-4 font-medium text-ink transition-colors hover:border-muted/40 hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-offset-2 focus-visible:ring-offset-ground"
       >
         <svg aria-hidden="true" viewBox="0 0 48 48" className="h-5 w-5 shrink-0">
           <path
@@ -50,12 +50,6 @@ export function GoogleButton({ next, role, className = "mt-8" }: { next: string;
         </svg>
         {t("auth.google.continue")}
       </a>
-
-      <div className="mt-6 flex items-center gap-3 text-xs uppercase tracking-wide text-muted">
-        <span aria-hidden="true" className="h-px flex-1 bg-line" />
-        {t("auth.google.or")}
-        <span aria-hidden="true" className="h-px flex-1 bg-line" />
-      </div>
     </div>
   );
 }

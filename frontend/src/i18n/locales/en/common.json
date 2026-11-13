@@ -31,6 +31,19 @@
         "text": "A thorough clean: windows, oven, cupboards…"
       },
       "all": "See all cleaners"
+    },
+    "main": "Main navigation",
+    "skip": "Skip to content",
+    "tab": {
+      "home": "Home",
+      "find": "Find",
+      "bookings": "Bookings",
+      "jobs": "Jobs",
+      "messages": "Messages",
+      "friends": "Friends",
+      "settings": "Settings",
+      "forPros": "For cleaners",
+      "login": "Log in"
     }
   },
   "auth": {
@@ -95,7 +108,8 @@
     "google": {
       "continue": "Continue with Google",
       "or": "or"
-    }
+    },
+    "back": "Back to home"
   },
   "footer": {
     "rights": "© {{year}} M3allem.ma",
@@ -136,7 +150,8 @@
       },
       "pick": {
         "title": "Pick a cleaner",
-        "text": "Compare hourly rates, ratings and reviews."
+        "text": "Compare hourly rates, ratings and reviews.",
+        "sampleName": "Fatima Zahra"
       },
       "book": {
         "title": "Book the hours",
@@ -218,7 +233,9 @@
       "title1": "You have",
       "title2": "questions,",
       "title3": "we have",
-      "title4": "answers"
+      "title4": "answers",
+      "more": "Still have a question?",
+      "moreText": "Write to us and we'll get back to you."
     },
     "chooseCity": "Choose a city",
     "services": {
@@ -563,7 +580,8 @@
       "friend_request": "{{name}} sent you a friend request",
       "friend_accepted": "{{name}} accepted your friend request",
       "friend_removed": "You are no longer friends with {{name}}"
-    }
+    },
+    "retry": "Try again"
   },
   "chat": {
     "title": "Messages",
@@ -579,7 +597,30 @@
     "sendFailed": "Your message wasn't sent. Try again.",
     "loadFailed": "Couldn't load the messages.",
     "loadOlder": "Load earlier messages",
-    "loadingOlder": "Loading…"
+    "loadingOlder": "Loading…",
+    "back": "Back to the booking",
+    "open": "Open the conversation",
+    "openHint": "Talk with {{name}} about this booking.",
+    "newMessages_one": "{{count}} new message",
+    "newMessages_other": "{{count}} new messages",
+    "sending": "Sending…",
+    "notSent": "Not sent.",
+    "retry": "Tap to retry",
+    "hint": "Enter to send, Shift + Enter for a new line",
+    "quickLabel": "Quick replies",
+    "summary": "Booking summary",
+    "quick": {
+      "customer": [
+        "What time will you arrive?",
+        "Do I need to provide cleaning products?",
+        "Thank you!"
+      ],
+      "provider": [
+        "I'm on my way.",
+        "I'll be there in 15 minutes.",
+        "Is there a door code or a floor number?"
+      ]
+    }
   },
   "inbox": {
     "title": "Messages",
@@ -669,6 +710,17 @@
       "rating": "Rating",
       "completed": "Jobs done",
       "pending": "Waiting for your answer"
+    },
+    "customerTabs": {
+      "upcoming": "Upcoming",
+      "pending": "Pending",
+      "completed": "Completed",
+      "cancelled": "Cancelled"
+    },
+    "card": {
+      "view": "View request",
+      "message": "Message",
+      "bookAgain": "Book again"
     }
   },
   "provider": {
@@ -790,5 +842,37 @@
     "never": "never",
     "history": "Recent checks",
     "lastCheck": "Last checked at {{time}}"
+  },
+  "preview": {
+    "booking": {
+      "label": "Example of a booking on M3allem.ma",
+      "name": "Fatima B.",
+      "city": "Casablanca",
+      "when": "Saturday at 10:00, 3 hours",
+      "message": "See you Saturday at 10!"
+    },
+    "request": {
+      "label": "Example of a booking request a cleaner receives",
+      "title": "New booking request",
+      "name": "Nadia K.",
+      "city": "Rabat, Agdal",
+      "when": "Monday at 09:00, 4 hours"
+    }
+  },
+  "sidebar": {
+    "label": "App navigation",
+    "requests": "Requests",
+    "newRequests_one": "{{count}} new request",
+    "newRequests_other": "{{count}} new requests",
+    "reviews": "Reviews",
+    "publicProfile": "My public profile",
+    "availability": "Availability",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "hello": "Hello, {{name}}",
+    "role": {
+      "customer": "Client",
+      "provider": "Cleaner"
+    }
   }
 }

@@ -1,36 +1,80 @@
 @import "tailwindcss";
 
+:root {
+  --ground: #fafafa;
+  --surface: #ffffff;
+  --sand: #f3f4f6;
+  --line: #e5e7eb;
+
+  --ink: #0b0b0f;
+  --muted: #6b7280;
+
+  --brand-50: #eaf7ee;
+  --brand-100: #c9ecd4;
+  --brand-500: #22c55e;
+  --brand-600: #127a3a;
+  --brand-700: #0e5f2d;
+  --on-brand: #ffffff;
+  --focus: #127a3a;
+  --highlight: #127a3a;
+
+  --forest: #0e2c23;
+
+  --clay-50: #fff7e6;
+  --clay-500: #f59e0b;
+  --clay-600: #b45309;
+
+  --star: #f5a524;
+  --ok: #0b8457;
+  --warn: #b45309;
+  --danger: #dc2626;
+
+  --shadow-soft: 0 4px 16px -4px rgb(0 0 0 / 0.08);
+  --shadow-lift: 0 16px 40px -12px rgb(0 0 0 / 0.18);
+
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-surface: var(--surface);
+  --color-sand: var(--sand);
+  --color-line: var(--line);
+
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+
+  --color-brand-50: var(--brand-50);
+  --color-brand-100: var(--brand-100);
+  --color-brand-500: var(--brand-500);
+  --color-brand-600: var(--brand-600);
+  --color-brand-700: var(--brand-700);
+  --color-on-brand: var(--on-brand);
+  --color-focus: var(--focus);
+  --color-highlight: var(--highlight);
+
+  --color-forest: var(--forest);
+
+  --color-clay-50: var(--clay-50);
+  --color-clay-500: var(--clay-500);
+  --color-clay-600: var(--clay-600);
+
+  --color-star: var(--star);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-danger: var(--danger);
+
+  --shadow-soft: var(--shadow-soft);
+  --shadow-lift: var(--shadow-lift);
+}
+
 @theme {
-  --color-ground:    #fafafa;
-  --color-surface:   #ffffff;
-  --color-sand:      #f3f4f6;
-  --color-line:      #e5e7eb;
+  --radius-card: 1.25rem;
+  --radius-field: 0.75rem;
 
-  --color-ink:       #0b0b0f;
-  --color-muted:     #6b7280;
-
-  --color-brand-50:  #eaf7ee;
-  --color-brand-100: #c9ecd4;
-  --color-brand-500: #22c55e;
-  --color-brand-600: #127a3a;
-  --color-brand-700: #0e5f2d;
-
-  --color-forest:    #0e2c23;
-
-  --color-clay-50:   #fff7e6;
-  --color-clay-500:  #f59e0b;
-  --color-clay-600:  #b45309;
-
-  --color-star:      #f5a524;
-  --color-ok:        #0b8457;
-  --color-warn:      #b45309;
-  --color-danger:    #dc2626;
-
-  --radius-card:     1.25rem;
-  --radius-field:    0.75rem;
-
-  --font-display:    "Geist", system-ui, sans-serif;
-  --font-sans:       "Geist", system-ui, sans-serif;
+  --font-display: "Geist", system-ui, sans-serif;
+  --font-sans: "Geist", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
 :root:lang(ar) {
@@ -38,11 +82,26 @@
   --font-display: "IBM Plex Sans Arabic", "Geist", system-ui, sans-serif;
 }
 
+:root {
+  --tabbar-h: 0px;
+}
+
+@media (max-width: 47.99rem) {
+  :root[data-tabbar] {
+    --tabbar-h: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+
 body {
   background-color: var(--color-ground);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
+}
+
+:root:lang(ar) body {
+  letter-spacing: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

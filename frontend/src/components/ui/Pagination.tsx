@@ -22,8 +22,8 @@ function pageList(page: number, total: number): (number | "gap")[] {
 }
 
 const itemBase =
-  "flex h-9 min-w-9 items-center justify-center rounded-field px-2 text-sm " +
-  "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500";
+  "flex h-9 min-w-9 pointer-coarse:h-11 pointer-coarse:min-w-11 items-center justify-center rounded-field px-2 text-sm " +
+  "focus:outline-none focus-visible:ring-2 focus-visible:ring-focus";
 
 export function Pagination({ page, totalPages, onPageChange }: PaginationProps) {
   const { t } = useTranslation();
@@ -55,7 +55,7 @@ export function Pagination({ page, totalPages, onPageChange }: PaginationProps) 
             aria-label={t("pagination.page", { page: item })}
             className={
               item === page
-                ? `${itemBase} bg-brand-600 font-medium text-white`
+                ? `${itemBase} bg-brand-600 font-medium text-on-brand`
                 : `${itemBase} text-ink hover:bg-sand`
             }
           >

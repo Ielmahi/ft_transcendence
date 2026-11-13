@@ -65,7 +65,7 @@ export function Tabs<T extends string>({ items, value, onChange, children }: Tab
               onKeyDown={(event) => onKeyDown(event, index)}
               className={[
                 "relative -mb-px flex shrink-0 items-center gap-2 rounded-t-field border-b-2 px-1 py-3 text-sm",
-                "focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500",
+                "focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus",
                 selected
                   ? "border-brand-600 font-medium text-ink"
                   : "border-transparent text-muted hover:text-ink",

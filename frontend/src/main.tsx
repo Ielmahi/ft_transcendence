@@ -8,6 +8,11 @@ import { AuthProvider } from "./lib/auth/AuthProvider";
 import { NotificationsProvider } from "./lib/notifications/NotificationsProvider";
 import { AppRoutes } from "./router.tsx";
 
+try {
+  localStorage.removeItem("m3allem.theme");
+} catch {
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>

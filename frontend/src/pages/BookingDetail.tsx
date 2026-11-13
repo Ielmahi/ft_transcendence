@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useLocation, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { ChatPanel } from "../components/chat/ChatPanel";
 import { Avatar } from "../components/ui/Avatar";
 import { Button, buttonClasses } from "../components/ui/Button";
@@ -27,6 +27,7 @@ import {
 import { isNotFound } from "../lib/api/errors";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { formatDate, formatDateTime } from "../lib/format";
+import { useMediaQuery } from "../lib/hooks/useMediaQuery";
 import { usePageTitle } from "../lib/hooks/usePageTitle";
 import { bookingIdOf } from "../lib/notifications/describe";
 import { useNotifications } from "../lib/notifications/NotificationsProvider";
@@ -41,9 +42,15 @@ function arrivedFromForm(state: unknown): boolean {
   return typeof state === "object" && state !== null && "justSent" in state;
 }
 
+function openedChatHere(state: unknown): boolean {
+  return typeof state === "object" && state !== null && "chatOpened" in state;
+}
+
 export function BookingDetail() {
   const { id = "" } = useParams();
   const location = useLocation();
+  const navigate = useNavigate();
+  const isDesktop = useMediaQuery("(min-width: 64rem)");
   const { t, i18n } = useTranslation();
   const locale = i18n.language as "fr" | "ar" | "en";
   const { user } = useAuth();
@@ -141,6 +148,15 @@ export function BookingDetail() {
   const chatOpen = booking.status === "accepted" || booking.status === "completed" || booking.status === "cancelled";
   const other = as === "customer" ? booking.provider : booking.customer;
   const refresh = () => getBooking(id, locale).then((detail) => setState({ status: "done", detail }));
+  const chatFull = !isDesktop && new URLSearchParams(location.search).get("chat") === "1";
+  const openChat = () => {
+    const previous = typeof location.state === "object" && location.state !== null ? location.state : {};
+    navigate({ search: "?chat=1" }, { state: { ...previous, chatOpened: true } });
+  };
+  const closeChat = () => {
+    if (openedChatHere(location.state)) navigate(-1);
+    else navigate({ search: "" }, { replace: true, state: location.state });
+  };
 
   return (
     <Container className="py-10">
@@ -150,7 +166,7 @@ export function BookingDetail() {
             role="status"
             className="mb-8 flex items-start gap-3 rounded-card border border-brand-500/30 bg-brand-50 p-4 sm:items-center"
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-on-brand">
               <Icon name="check" className="h-5 w-5" />
             </span>
             <div className="min-w-0 break-words">
@@ -187,16 +203,26 @@ export function BookingDetail() {
             </section>
           </Reveal>
 
-          {chatOpen && user && (
+          {chatOpen && user && (isDesktop || chatFull) && (
             <Reveal delay={0.05}>
               <ChatPanel
                 key={booking.id}
                 bookingId={booking.id}
                 meId={user.id}
-                other={other}
+                role={as}
+                other={{ userId: as === "customer" ? booking.provider.userId : booking.customer.id, fullName: other.fullName, avatarUrl: other.avatarUrl }}
+                booking={{ scheduledAt: booking.scheduledAt, hours: booking.hours, status: booking.status }}
                 readOnly={booking.status !== "accepted"}
+                fullScreen={chatFull}
+                onBack={closeChat}
                 onClosed={refresh}
               />
+            </Reveal>
+          )}
+
+          {chatOpen && user && !isDesktop && !chatFull && (
+            <Reveal delay={0.05}>
+              <ChatLauncher name={other.fullName} avatarUrl={other.avatarUrl} onOpen={openChat} />
             </Reveal>
           )}
 
@@ -318,7 +344,7 @@ function Progress({
 function StepDot({ state }: { state: StepState }) {
   if (state === "done") {
     return (
-      <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white">
+      <span className="relative flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand-600 text-on-brand">
         <Icon name="check" className="h-4 w-4" />
       </span>
     );
@@ -541,5 +567,27 @@ function Actions({
         {confirming && t(`bookingDetail.actions.${confirming}.message`, { name })}
       </Modal>
     </div>
+  );
+}
+
+function ChatLauncher({ name, avatarUrl, onOpen }: { name: string; avatarUrl: string | null; onOpen: () => void }) {
+  const { t } = useTranslation();
+
+  return (
+    <section className="rounded-card border border-line bg-surface p-5">
+      <div className="flex items-center gap-3">
+        <Avatar name={name} src={avatarUrl} size="sm" />
+        <div className="min-w-0">
+          <h2 className="font-semibold">{t("chat.title")}</h2>
+          <p dir="auto" className="text-sm text-muted">
+            {t("chat.openHint", { name })}
+          </p>
+        </div>
+      </div>
+      <Button fullWidth className="mt-4" onClick={onOpen}>
+        <Icon name="chat" className="h-5 w-5" />
+        {t("chat.open")}
+      </Button>
+    </section>
   );
 }

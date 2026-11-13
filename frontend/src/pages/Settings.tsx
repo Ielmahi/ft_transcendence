@@ -60,10 +60,10 @@ export function Settings() {
   );
 }
 
-function Section({ title, text, children }: { title: string; text?: string; children: ReactNode }) {
+function Section({ id, title, text, children }: { id?: string; title: string; text?: string; children: ReactNode }) {
   const titleId = useId();
   return (
-    <section aria-labelledby={titleId} className="rounded-card border border-line bg-surface p-6">
+    <section id={id} aria-labelledby={titleId} className="scroll-mt-24 rounded-card border border-line bg-surface p-6">
       <h2 id={titleId} className="font-display text-lg font-semibold">
         {title}
       </h2>
@@ -280,7 +280,7 @@ function CleanerSection() {
 
   if (!providerProfile) {
     return (
-      <Section title={t("settings.cleaner.title")} text={t("settings.cleaner.missing")}>
+      <Section id="availability" title={t("settings.cleaner.title")} text={t("settings.cleaner.missing")}>
         <Link to="/onboarding" className={buttonClasses({ size: "sm" })}>
           {t("settings.cleaner.setUp")}
         </Link>
@@ -350,7 +350,7 @@ function CleanerForm({ profile }: { profile: MyProviderProfile }) {
   }
 
   return (
-    <Section title={t("settings.cleaner.title")} text={t("settings.cleaner.text")}>
+    <Section id="availability" title={t("settings.cleaner.title")} text={t("settings.cleaner.text")}>
       <form noValidate onSubmit={onSubmit} className="space-y-5">
         <label className="flex cursor-pointer items-start justify-between gap-4 rounded-card border border-line p-4">
           <span>
@@ -373,8 +373,8 @@ function CleanerForm({ profile }: { profile: MyProviderProfile }) {
             aria-hidden="true"
             className={[
               "relative mt-0.5 h-6 w-11 shrink-0 rounded-full bg-line transition-colors",
-              "peer-checked:bg-brand-600 peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500",
-              "after:absolute after:start-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow after:transition-transform",
+              "peer-checked:bg-brand-600 peer-focus-visible:ring-2 peer-focus-visible:ring-focus",
+              "after:absolute after:start-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-soft after:transition-transform",
               "peer-checked:after:translate-x-5 rtl:peer-checked:after:-translate-x-5",
             ].join(" ")}
           />
@@ -442,7 +442,7 @@ function LanguageSection() {
               className={[
                 "relative flex cursor-pointer items-center rounded-card border px-4 py-3 transition-colors",
                 "has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50",
-                "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500",
+                "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus",
                 i18n.language === locale ? "" : "border-line hover:bg-sand",
               ].join(" ")}
             >
@@ -456,7 +456,7 @@ function LanguageSection() {
               />
               <span className="font-medium">{LANGUAGE_NAMES[locale]}</span>
               {i18n.language === locale && (
-                <span className="ms-auto flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-white">
+                <span className="ms-auto flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-on-brand">
                   <Icon name="check" className="h-3.5 w-3.5" />
                 </span>
               )}

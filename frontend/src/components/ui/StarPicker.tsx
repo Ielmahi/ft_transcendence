@@ -25,7 +25,7 @@ export function StarPicker({ label, value, onChange, error }: StarPickerProps) {
             <label
               key={rating}
               onPointerEnter={() => setHover(rating)}
-              className="cursor-pointer rounded-full p-1 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500"
+              className="cursor-pointer rounded-full p-1 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus"
             >
               <input
                 type="radio"

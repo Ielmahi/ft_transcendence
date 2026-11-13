@@ -7,7 +7,7 @@ type TextareaProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
 };
 
 export function Textarea({ label, error, hint, className = "", ...rest }: TextareaProps) {
-  const border = error ? "border-danger" : "border-line";
+  const border = error ? "border-danger" : "border-line hover:border-muted/40";
 
   return (
     <label className="block space-y-1">
@@ -16,8 +16,8 @@ export function Textarea({ label, error, hint, className = "", ...rest }: Textar
       <textarea
         aria-invalid={error ? true : undefined}
         className={[
-          "min-h-24 w-full resize-y rounded-field border bg-surface px-3 py-2.5",
-          "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500",
+          "min-h-24 w-full resize-y rounded-field border bg-surface px-4 py-3 text-ink placeholder:text-muted transition-colors",
+          "focus:outline-none focus-visible:ring-2 focus-visible:ring-focus",
           "disabled:cursor-not-allowed disabled:opacity-50",
           border,
           className,

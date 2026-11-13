@@ -20,13 +20,13 @@ export function Faq() {
               aria-expanded={isOpen}
               aria-controls={`faq-${key}-answer`}
               onClick={() => setOpen(isOpen ? null : key)}
-              className="flex w-full items-center justify-between gap-4 rounded-card px-6 py-5 text-start text-lg font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500"
+              className="flex w-full items-center justify-between gap-4 rounded-card px-6 py-5 text-start text-lg font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus"
             >
               {t(`landing.faq.${key}.q`)}
               <span
                 aria-hidden="true"
                 className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors ${
-                  isOpen ? "bg-brand-600 text-white" : "bg-brand-50 text-brand-600"
+                  isOpen ? "bg-brand-600 text-on-brand" : "bg-brand-50 text-brand-600"
                 }`}
               >
                 <Icon name={isOpen ? "minus" : "plus"} className="h-4 w-4" />

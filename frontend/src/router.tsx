@@ -11,6 +11,7 @@ function page<K extends string>(load: () => Promise<Record<K, ComponentType>>, n
   return lazy(() => load().then((module) => ({ default: module[name] })));
 }
 
+const AppLayout = page(() => import("./layouts/AppLayout"), "AppLayout");
 const BookingDetail = page(() => import("./pages/BookingDetail"), "BookingDetail");
 const BookingRequest = page(() => import("./pages/BookingRequest"), "BookingRequest");
 const CleanerProfile = page(() => import("./pages/CleanerProfile"), "CleanerProfile");
@@ -53,11 +54,13 @@ export function AppRoutes() {
           }
         />
 
-        <Route element={<AppShell />}>
-          <Route path="/" element={<Home />} />
-          <Route path="/cleaners" element={<Search />} />
-          <Route path="/cleaners/:id" element={<CleanerProfile />} />
-          <Route path="/contact" element={<Contact />} />
+        <Route
+          element={
+            <Suspense fallback={<PageFallback />}>
+              <AppLayout />
+            </Suspense>
+          }
+        >
           <Route element={<RequireAuth role="customer" />}>
             <Route path="/cleaners/:id/book" element={<BookingRequest />} />
             <Route path="/bookings/:id/review" element={<LeaveReview />} />
@@ -73,6 +76,13 @@ export function AppRoutes() {
             <Route path="/friends" element={<Friends />} />
             <Route path="/notifications" element={<Notifications />} />
           </Route>
+        </Route>
+
+        <Route element={<AppShell />}>
+          <Route path="/" element={<Home />} />
+          <Route path="/cleaners" element={<Search />} />
+          <Route path="/cleaners/:id" element={<CleanerProfile />} />
+          <Route path="/contact" element={<Contact />} />
           <Route path="/privacy" element={<Privacy />} />
           <Route path="/terms" element={<Terms />} />
           <Route path="/status" element={<Status />} />

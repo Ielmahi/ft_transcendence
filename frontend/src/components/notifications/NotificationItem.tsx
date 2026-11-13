@@ -21,13 +21,13 @@ export function NotificationItem({ notification, onOpen }: Props) {
       onClick={() => onOpen(notification)}
       className={[
         "flex items-start gap-3 px-4 py-3 transition-colors hover:bg-sand/70",
-        "focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500",
+        "focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-focus",
         unread ? "bg-brand-50/50" : "",
       ].join(" ")}
     >
       <span
         className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
-          unread ? "bg-brand-600 text-white" : "bg-sand text-muted"
+          unread ? "bg-brand-600 text-on-brand" : "bg-sand text-muted"
         }`}
       >
         <Icon name={icon} className="h-4 w-4" />

@@ -31,6 +31,19 @@
         "text": "Un nettoyage en profondeur : vitres, four, placards…"
       },
       "all": "Voir tous les professionnels"
+    },
+    "main": "Navigation principale",
+    "skip": "Aller au contenu",
+    "tab": {
+      "home": "Accueil",
+      "find": "Chercher",
+      "bookings": "Réservations",
+      "jobs": "Missions",
+      "messages": "Messages",
+      "friends": "Amis",
+      "settings": "Réglages",
+      "forPros": "Devenir pro",
+      "login": "Connexion"
     }
   },
   "auth": {
@@ -95,7 +108,8 @@
     "google": {
       "continue": "Continuer avec Google",
       "or": "ou"
-    }
+    },
+    "back": "Retour à l'accueil"
   },
   "footer": {
     "rights": "© {{year}} M3allem.ma",
@@ -136,7 +150,8 @@
       },
       "pick": {
         "title": "Choisissez un professionnel",
-        "text": "Comparez les tarifs, les notes et les avis."
+        "text": "Comparez les tarifs, les notes et les avis.",
+        "sampleName": "Fatima Zahra"
       },
       "book": {
         "title": "Réservez vos heures",
@@ -218,7 +233,9 @@
       "title1": "Vous avez des",
       "title2": "questions,",
       "title3": "nous avons",
-      "title4": "les réponses"
+      "title4": "les réponses",
+      "more": "Vous avez encore une question ?",
+      "moreText": "Écrivez-nous, nous vous répondrons."
     },
     "chooseCity": "Choisissez une ville",
     "services": {
@@ -563,7 +580,8 @@
       "friend_request": "{{name}} vous a envoyé une demande d'ami",
       "friend_accepted": "{{name}} a accepté votre demande d'ami",
       "friend_removed": "Vous n'êtes plus amis avec {{name}}"
-    }
+    },
+    "retry": "Réessayer"
   },
   "chat": {
     "title": "Messages",
@@ -579,7 +597,31 @@
     "sendFailed": "Votre message n'a pas été envoyé. Réessayez.",
     "loadFailed": "Impossible de charger les messages.",
     "loadOlder": "Voir les messages précédents",
-    "loadingOlder": "Chargement…"
+    "loadingOlder": "Chargement…",
+    "back": "Retour à la réservation",
+    "open": "Ouvrir la conversation",
+    "openHint": "Échangez avec {{name}} à propos de cette réservation.",
+    "newMessages_one": "{{count}} nouveau message",
+    "newMessages_many": "{{count}} nouveaux messages",
+    "newMessages_other": "{{count}} nouveaux messages",
+    "sending": "Envoi…",
+    "notSent": "Non envoyé.",
+    "retry": "Touchez pour réessayer",
+    "hint": "Entrée pour envoyer, Maj + Entrée pour aller à la ligne",
+    "quickLabel": "Réponses rapides",
+    "summary": "Résumé de la réservation",
+    "quick": {
+      "customer": [
+        "À quelle heure arrivez-vous ?",
+        "Dois-je fournir les produits ménagers ?",
+        "Merci beaucoup !"
+      ],
+      "provider": [
+        "Je suis en route.",
+        "J'arrive dans 15 minutes.",
+        "Y a-t-il un code ou un étage à connaître ?"
+      ]
+    }
   },
   "inbox": {
     "title": "Messages",
@@ -669,6 +711,17 @@
       "rating": "Note",
       "completed": "Missions terminées",
       "pending": "En attente de votre réponse"
+    },
+    "customerTabs": {
+      "upcoming": "À venir",
+      "pending": "En attente",
+      "completed": "Terminées",
+      "cancelled": "Annulées"
+    },
+    "card": {
+      "view": "Voir la demande",
+      "message": "Écrire",
+      "bookAgain": "Réserver à nouveau"
     }
   },
   "provider": {
@@ -790,5 +843,38 @@
     "never": "jamais",
     "history": "Vérifications récentes",
     "lastCheck": "Dernière vérification à {{time}}"
+  },
+  "preview": {
+    "booking": {
+      "label": "Exemple de réservation sur M3allem.ma",
+      "name": "Fatima B.",
+      "city": "Casablanca",
+      "when": "Samedi à 10:00, 3 heures",
+      "message": "À samedi, 10 h !"
+    },
+    "request": {
+      "label": "Exemple de demande de réservation reçue par un professionnel",
+      "title": "Nouvelle demande",
+      "name": "Nadia K.",
+      "city": "Rabat, Agdal",
+      "when": "Lundi à 09:00, 4 heures"
+    }
+  },
+  "sidebar": {
+    "label": "Navigation de l'application",
+    "requests": "Demandes",
+    "newRequests_one": "{{count}} nouvelle demande",
+    "newRequests_many": "{{count}} nouvelles demandes",
+    "newRequests_other": "{{count}} nouvelles demandes",
+    "reviews": "Avis",
+    "publicProfile": "Mon profil public",
+    "availability": "Disponibilité",
+    "collapse": "Réduire le menu",
+    "expand": "Agrandir le menu",
+    "hello": "Bonjour, {{name}}",
+    "role": {
+      "customer": "Client",
+      "provider": "Professionnel"
+    }
   }
 }

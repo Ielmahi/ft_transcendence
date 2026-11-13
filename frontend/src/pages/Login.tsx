@@ -4,6 +4,7 @@ import { Link, Navigate, useSearchParams } from "react-router";
 import { AuthLayout } from "../components/auth/AuthLayout";
 import { GOOGLE_ERRORS, GOOGLE_NEXT_KEY, GoogleButton } from "../components/auth/GoogleButton";
 import { Button } from "../components/ui/Button";
+import { Divider } from "../components/ui/Divider";
 import { Input } from "../components/ui/Input";
 import { PasswordInput } from "../components/ui/PasswordInput";
 import { useToast } from "../components/ui/Toast";
@@ -72,12 +73,18 @@ export function Login() {
 
   return (
     <AuthLayout>
-      <h1 className="font-display text-3xl font-semibold tracking-tight">{t("auth.login.title")}</h1>
-      <p className="mt-2 text-muted">{t("auth.login.subtitle")}</p>
+      <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{t("auth.login.title")}</h1>
+      <p className="mt-3 text-muted">
+        {t("auth.login.noAccount")}{" "}
+        <Link
+          to={next === "/" ? "/register" : `/register?next=${encodeURIComponent(next)}`}
+          className="-my-2 inline-block rounded-sm py-2 font-semibold text-brand-600 underline-offset-4 hover:text-brand-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        >
+          {t("auth.login.signup")}
+        </Link>
+      </p>
 
-      <GoogleButton next={next} />
-
-      <form noValidate onSubmit={onSubmit} className="mt-6 space-y-5">
+      <form noValidate onSubmit={onSubmit} className="mt-8 space-y-5">
         <Input
           label={t("auth.email")}
           type="email"
@@ -112,15 +119,9 @@ export function Login() {
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-muted">
-        {t("auth.login.noAccount")}{" "}
-        <Link
-          to={next === "/" ? "/register" : `/register?next=${encodeURIComponent(next)}`}
-          className="font-medium text-brand-600 hover:text-brand-700"
-        >
-          {t("auth.login.signup")}
-        </Link>
-      </p>
+      <Divider label={t("auth.google.or")} className="my-6" />
+
+      <GoogleButton next={next} />
     </AuthLayout>
   );
 }

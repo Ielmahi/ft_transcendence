@@ -309,7 +309,7 @@ function Row({
       <div className="min-w-0 flex-1 break-words">
         <Link
           to={`/users/${person.id}`}
-          className="font-semibold after:absolute after:inset-0 focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-brand-500"
+          className="font-semibold after:absolute after:inset-0 focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-inset focus-visible:after:ring-focus"
         >
           <bdi>{person.fullName}</bdi>
         </Link>

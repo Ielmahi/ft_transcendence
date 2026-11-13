@@ -17,7 +17,7 @@ export function HowItWorks({ cities }: { cities: string[] }) {
           <span
             key={city}
             className={`rounded-full px-3 py-1 text-xs font-medium ${
-              index === 0 ? "bg-brand-600 text-white" : "border border-line bg-surface text-muted"
+              index === 0 ? "bg-brand-600 text-on-brand" : "border border-line bg-surface text-muted"
             }`}
           >
             {city}
@@ -27,9 +27,9 @@ export function HowItWorks({ cities }: { cities: string[] }) {
     ),
     pick: (
       <div className="flex items-center gap-2">
-        <Avatar name="Fatima Zahra" size="sm" />
+        <Avatar name={t("landing.steps.pick.sampleName")} size="sm" />
         <div className="min-w-0">
-          <p className="truncate text-xs font-medium">Fatima Zahra</p>
+          <p className="truncate text-xs font-medium">{t("landing.steps.pick.sampleName")}</p>
           <Rating value={4.9} size="sm" />
         </div>
       </div>
@@ -61,7 +61,7 @@ export function HowItWorks({ cities }: { cities: string[] }) {
       {STEPS.map((key, index) => (
         <li key={key}>
           <Reveal delay={index * 0.06} className="flex h-full flex-col rounded-card border border-line bg-surface p-5">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-sm font-semibold text-white">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-600 text-sm font-semibold text-on-brand">
               {index + 1}
             </span>
             <h3 className="mt-4 text-lg font-semibold tracking-tight">{t(`landing.steps.${key}.title`)}</h3>

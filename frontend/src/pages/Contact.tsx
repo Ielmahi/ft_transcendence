@@ -21,7 +21,7 @@ export function Contact() {
       <div className={`mt-10 grid gap-6 ${status === "guest" ? "lg:grid-cols-3" : "lg:grid-cols-2"}`}>
         <a
           href="mailto:contact@m3allem.ma"
-          className="group flex flex-col rounded-card bg-forest p-6 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 sm:p-8"
+          className="group flex flex-col rounded-card bg-forest p-6 text-white focus:outline-none focus-visible:ring-2 focus-visible:ring-focus sm:p-8"
         >
           <span className="flex h-12 w-12 items-center justify-center rounded-full bg-brand-500 text-forest">
             <Icon name="mail" className="h-6 w-6" />

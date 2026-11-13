@@ -7,11 +7,11 @@ type InputProps = InputHTMLAttributes<HTMLInputElement> & {
 };
 
 export function Input({ label, error, hint, className = "", ...rest }: InputProps) {
-  const border = error ? "border-danger" : "border-line";
+  const border = error ? "border-danger" : "border-line hover:border-muted/40";
 
   const field = [
-    "h-11 w-full rounded-field border bg-surface px-3",
-    "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500",
+    "h-12 w-full rounded-field border bg-surface px-4 text-ink placeholder:text-muted transition-colors",
+    "focus:outline-none focus-visible:ring-2 focus-visible:ring-focus",
     "disabled:opacity-50 disabled:cursor-not-allowed",
     "read-only:bg-sand read-only:text-muted",
     border,

@@ -28,7 +28,7 @@ export type Person = { id: string; fullName: string; avatarUrl: string | null };
 export type Booking = {
   id: string;
   status: BookingStatus;
-  provider: Person & { city: string };
+  provider: Person & { city: string; userId: string };
   customer: Person;
   address: string;
   scheduledAt: string;
@@ -99,7 +99,7 @@ function toBooking(b: ServerBooking, locale: Locale): Booking {
   return {
     id: b.id,
     status: b.status,
-    provider: { ...toPerson(b.provider.user), id: b.provider.id, city: city ? cityLabel(city, locale) : "" },
+    provider: { ...toPerson(b.provider.user), id: b.provider.id, userId: b.provider.user.id, city: city ? cityLabel(city, locale) : "" },
     customer: toPerson(b.customer),
     address: b.address,
     scheduledAt: b.scheduledAt,
@@ -152,29 +152,57 @@ export async function createBooking(input: NewBooking): Promise<CreatedBooking> 
   }
 }
 
-export async function listBookings(query: BookingQuery): Promise<BookingList> {
-  const pageOf = (status: BookingStatus, page: number, perPage: number) =>
-    api.get<ServerList>(
-      `/bookings?${new URLSearchParams({ role: query.as, status, page: String(page), perPage: String(perPage) })}`,
-    );
-  const [list, totals] = await Promise.all([
-    pageOf(query.status, query.page, query.perPage),
-    Promise.all(
-      BOOKING_STATUSES.filter((s) => s !== query.status).map(async (s) => [s, (await pageOf(s, 1, 1)).total] as const),
-    ),
-  ]);
+function bookingPage(as: Role, status: BookingStatus, page: number, perPage: number): Promise<ServerList> {
+  return api.get<ServerList>(
+    `/bookings?${new URLSearchParams({ role: as, status, page: String(page), perPage: String(perPage) })}`,
+  );
+}
 
-  const counts = Object.fromEntries([...totals, [query.status, list.total]]) as Record<BookingStatus, number>;
-  const data = list.data.map((b) => ({
+function toSummary(b: ServerBooking, as: Role): BookingSummary {
+  return {
     id: b.id,
     status: b.status,
     scheduledAt: b.scheduledAt,
     hours: b.hours,
     price: Number(b.price),
-    counterpart: query.as === "customer" ? { ...toPerson(b.provider.user), id: b.provider.id } : toPerson(b.customer),
-    allowedActions: rulesFor(b.status, query.as, b.review !== null),
-  }));
+    counterpart: as === "customer" ? { ...toPerson(b.provider.user), id: b.provider.id } : toPerson(b.customer),
+    allowedActions: rulesFor(b.status, as, b.review !== null),
+  };
+}
+
+export async function listBookings(query: BookingQuery): Promise<BookingList> {
+  const [list, totals] = await Promise.all([
+    bookingPage(query.as, query.status, query.page, query.perPage),
+    Promise.all(
+      BOOKING_STATUSES.filter((s) => s !== query.status).map(
+        async (s) => [s, (await bookingPage(query.as, s, 1, 1)).total] as const,
+      ),
+    ),
+  ]);
+
+  const counts = Object.fromEntries([...totals, [query.status, list.total]]) as Record<BookingStatus, number>;
+  const data = list.data.map((b) => toSummary(b, query.as));
   return { data, page: list.page, perPage: list.perPage, total: list.total, counts };
+}
+
+export const GROUP_LIMIT = 50;
+
+export async function listBookingGroups(
+  as: Role,
+  statuses: BookingStatus[],
+): Promise<{ data: BookingSummary[]; counts: Record<BookingStatus, number> }> {
+  const pages = await Promise.all(
+    BOOKING_STATUSES.map(async (s) => [s, await bookingPage(as, s, 1, statuses.includes(s) ? GROUP_LIMIT : 1)] as const),
+  );
+  const counts = Object.fromEntries(pages.map(([s, page]) => [s, page.total])) as Record<BookingStatus, number>;
+  const data = pages
+    .filter(([s]) => statuses.includes(s))
+    .flatMap(([, page]) => page.data.map((b) => toSummary(b, as)));
+  return { data, counts };
+}
+
+export async function countBookings(as: Role, status: BookingStatus): Promise<number> {
+  return (await bookingPage(as, status, 1, 1)).total;
 }
 
 export async function getBooking(id: string, locale: Locale): Promise<BookingDetail> {

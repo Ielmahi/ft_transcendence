@@ -28,9 +28,9 @@ export function PasswordInput({ label, error, hint, className = "", ...rest }: P
           aria-invalid={error ? true : undefined}
           aria-describedby={message ? messageId : undefined}
           className={[
-            "h-11 w-full rounded-field border bg-surface ps-3 pe-11",
-            "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500",
-            error ? "border-danger" : "border-line",
+            "h-12 w-full rounded-field border bg-surface ps-4 pe-12 text-ink placeholder:text-muted transition-colors",
+            "focus:outline-none focus-visible:ring-2 focus-visible:ring-focus",
+            error ? "border-danger" : "border-line hover:border-muted/40",
             className,
           ].join(" ")}
           {...rest}
@@ -39,7 +39,7 @@ export function PasswordInput({ label, error, hint, className = "", ...rest }: P
           type="button"
           onClick={() => setVisible((v) => !v)}
           aria-controls={inputId}
-          className="absolute end-1 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-field text-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+          className="absolute end-1.5 top-1/2 flex h-9 w-9 -translate-y-1/2 pointer-coarse:end-0.5 pointer-coarse:h-11 pointer-coarse:w-11 items-center justify-center rounded-field text-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           <Icon
             name={visible ? "eyeOff" : "eye"}

@@ -408,7 +408,7 @@ function HoursStepper({
 }) {
   const { t } = useTranslation();
   const labelId = useId();
-  const step = "flex h-11 w-11 items-center justify-center rounded-field border border-line text-lg hover:bg-sand disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500";
+  const step = "flex h-11 w-11 items-center justify-center rounded-field border border-line text-lg hover:bg-sand disabled:opacity-40 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus";
 
   return (
     <div className="space-y-1">

@@ -29,7 +29,13 @@ export function UserProfile() {
   const [state, setState] = useState<State>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
   const { subscribe, presenceVersion } = useNotifications();
-  usePageTitle(state.status === "done" ? state.user.fullName : undefined);
+  usePageTitle(
+    state.status === "done"
+      ? state.user.fullName
+      : state.status === "notFound"
+        ? t("userProfile.notFound.title")
+        : undefined,
+  );
 
   useEffect(() => {
     let current = true;

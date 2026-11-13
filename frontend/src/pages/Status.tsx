@@ -3,10 +3,6 @@ import { useTranslation } from "react-i18next";
 import { Container } from "../components/ui/Container";
 import { usePageTitle } from "../lib/hooks/usePageTitle";
 
-/* Public status page. Polls the backend's /health (outside /api/v1, so it
-   answers even when the app is broken) and keeps the last checks in memory
-   for a small history bar. A 503 still carries the JSON body. */
-
 type Health = {
   status: "ok" | "degraded";
   db: "up" | "down";
@@ -104,7 +100,7 @@ export function Status() {
           </p>
         </header>
 
-        <ul className="divide-y divide-line rounded-lg border border-line">
+        <ul className="divide-y divide-line rounded-field border border-line">
           {rows.map((row) => (
             <li key={row.name} className="flex items-center justify-between gap-4 px-4 py-3">
               <span className="flex items-center gap-3">

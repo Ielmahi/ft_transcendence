@@ -1,9 +1,13 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { CleanerCard, type CleanerSummary } from "../components/provider/CleanerCard";
 import { CleanerCardSkeleton } from "../components/provider/CleanerCardSkeleton";
 import { Avatar } from "../components/ui/Avatar";
+import { BookingPreview, BookingRequestPreview } from "../components/ui/BookingPreview";
+import { Bubble } from "../components/ui/Bubble";
 import { Button } from "../components/ui/Button";
+import { CountBadge } from "../components/ui/CountBadge";
+import { Divider } from "../components/ui/Divider";
 import { EmptyState } from "../components/ui/EmptyState";
 import { Icon, type IconName } from "../components/ui/Icon";
 import { Input } from "../components/ui/Input";
@@ -11,15 +15,19 @@ import { Modal } from "../components/ui/Modal";
 import { Pagination } from "../components/ui/Pagination";
 import { Rating } from "../components/ui/Rating";
 import { Select } from "../components/ui/Select";
+import { Sheet } from "../components/ui/Sheet";
+import { SidebarItem } from "../components/ui/SidebarItem";
 import { Skeleton } from "../components/ui/Skeleton";
 import { StatusPill, type BookingStatus } from "../components/ui/StatusPill";
 import { Tabs } from "../components/ui/Tabs";
 import { useToast } from "../components/ui/Toast";
+import { ZelligePattern } from "../components/ui/ZelligePattern";
 import { usePageTitle } from "../lib/hooks/usePageTitle";
 
 const ICON_NAMES: IconName[] = [
   "search", "pin", "calendar", "clock", "check", "close",
-  "chat", "bell", "user", "star", "arrow", "chevronDown",
+  "chat", "bell", "user", "star", "arrow", "arrowBack", "chevronDown",
+  "sun", "moon", "send", "refresh", "alert", "chevronBack", "chevronForward", "inbox",
 ];
 
 const sampleCleaners: CleanerSummary[] = [
@@ -99,6 +107,79 @@ export function UiKit() {
           <Input label="Hours" type="number" defaultValue={2} min={1} max={8} />
           <Input label="Address" error="Address is too short" />
           <Input label="City" value="Casablanca" disabled readOnly />
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Divider</h2>
+        <div className="grid max-w-md gap-6">
+          <Divider label="or" />
+          <Divider />
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Sidebar items</h2>
+        <div className="flex flex-wrap gap-6">
+          <ul className="w-64 space-y-1 rounded-card border border-line bg-surface p-3">
+            <li><SidebarItem to="/ui" icon="calendar" label="My bookings" active /></li>
+            <li><SidebarItem to="/ui" icon="bell" label="Notifications" badge={3} badgeLabel="3 unread" /></li>
+            <li><SidebarItem icon="chat" label="Messages" badge={12} onClick={() => {}} /></li>
+          </ul>
+          <ul className="w-[4.5rem] space-y-1 rounded-card border border-line bg-surface p-3">
+            <li><SidebarItem to="/ui" icon="calendar" label="My bookings" collapsed active /></li>
+            <li><SidebarItem to="/ui" icon="bell" label="Notifications" collapsed badge={3} badgeLabel="3 unread" /></li>
+            <li><SidebarItem icon="chat" label="Messages" collapsed badge={12} onClick={() => {}} /></li>
+          </ul>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Count badge</h2>
+        <div className="flex items-center gap-6">
+          {[1, 7, 12, 140].map((count) => (
+            <span key={count} className="relative flex h-10 w-10 items-center justify-center rounded-full bg-sand text-muted">
+              <Icon name="bell" className="h-5 w-5" />
+              <CountBadge count={count} className="absolute -end-0.5 -top-0.5" />
+            </span>
+          ))}
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Sheet</h2>
+        <SheetDemo />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Bubbles</h2>
+        <div className="flex max-w-md flex-col gap-1">
+          <Bubble>Hello, Saturday works for me.</Bubble>
+          <Bubble tail>The door code is on the booking.</Bubble>
+          <div className="mt-3 flex flex-col items-end gap-1">
+            <Bubble variant="brand" tail>Great, see you Saturday!</Bubble>
+            <Bubble variant="brand" tail failed>Message not sent</Bubble>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Zellige pattern</h2>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="relative h-40 overflow-hidden rounded-card border border-line bg-ground">
+            <ZelligePattern className="absolute inset-0 text-brand-600/20" />
+          </div>
+          <div className="relative h-40 overflow-hidden rounded-card bg-forest">
+            <ZelligePattern className="absolute inset-0 text-brand-500/20" size={40} />
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="text-sm uppercase tracking-wide text-muted">Previews</h2>
+        <div className="grid items-start gap-6 rounded-card bg-forest p-6 sm:grid-cols-2">
+          <BookingPreview />
+          <BookingRequestPreview />
         </div>
       </section>
 
@@ -277,5 +358,36 @@ export function UiKit() {
         </div>
       </section>
     </div>
+  );
+}
+
+function SheetDemo() {
+  const [open, setOpen] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function onKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") setOpen(false);
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
+  return (
+    <>
+      <Button variant="secondary" size="sm" onClick={() => setOpen(true)}>
+        Open sheet
+      </Button>
+      <Sheet open={open} label="Example sheet" panelRef={panel}>
+        <div className="space-y-3 p-5">
+          <p className="font-semibold">Example sheet</p>
+          <p className="text-sm text-muted">Phone menus open from the bottom of the screen like this.</p>
+          <Button fullWidth onClick={() => setOpen(false)}>
+            Close
+          </Button>
+        </div>
+      </Sheet>
+    </>
   );
 }

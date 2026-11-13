@@ -245,7 +245,7 @@ export function CleanerProfile() {
       </div>
 
       {user?.role !== "provider" && cleaner.isAvailable && (
-        <div className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-4 border-t border-line bg-surface px-4 py-3 shadow-[0_-4px_16px_rgb(0_0_0/0.06)] lg:hidden">
+        <div className="fixed inset-x-0 bottom-[var(--tabbar-h)] z-30 flex items-center justify-between gap-4 border-t border-line bg-surface px-4 py-3 shadow-[0_-4px_16px_rgb(0_0_0/0.06)] lg:hidden">
           <p className="text-xl font-semibold tracking-tight">
             {cleaner.hourlyRate}{" "}
             <span className="text-sm font-normal text-muted">{t("common.perHour")}</span>
@@ -278,7 +278,7 @@ function ReviewsSection({ cleanerId, total }: { cleanerId: string; total: number
   }, [cleanerId, page]);
 
   return (
-    <section className="rounded-card border border-line bg-surface p-6">
+    <section id="reviews" className="scroll-mt-24 rounded-card border border-line bg-surface p-6">
       <h2 className="text-lg font-semibold tracking-tight">
         {t("profile.reviews", { count: total })}
       </h2>

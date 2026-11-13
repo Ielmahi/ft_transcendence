@@ -44,8 +44,8 @@ export function DayPicker({ label, value, onChange, error, days = 14 }: DayPicke
               <span
                 className={[
                   "flex w-16 cursor-pointer flex-col items-center rounded-field border py-2 text-center transition-colors",
-                  "peer-focus-visible:ring-2 peer-focus-visible:ring-brand-500",
-                  "peer-checked:border-brand-600 peer-checked:bg-brand-600 peer-checked:text-white",
+                  "peer-focus-visible:ring-2 peer-focus-visible:ring-focus",
+                  "peer-checked:border-brand-600 peer-checked:bg-brand-600 peer-checked:text-on-brand",
                   error ? "border-danger" : "border-line bg-surface hover:border-brand-600",
                 ].join(" ")}
               >

@@ -7,7 +7,7 @@ type SelectProps = SelectHTMLAttributes<HTMLSelectElement> & {
 };
 
 export function Select({ label, error, className = "", children, ...rest }: SelectProps) {
-  const border = error ? "border-danger" : "border-line";
+  const border = error ? "border-danger" : "border-line hover:border-muted/40";
 
   return (
     <label className="block space-y-1">
@@ -17,8 +17,8 @@ export function Select({ label, error, className = "", children, ...rest }: Sele
         <select
           aria-invalid={error ? true : undefined}
           className={[
-            "h-11 w-full appearance-none rounded-field border bg-surface ps-3 pe-10",
-            "focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500",
+            "h-12 w-full appearance-none rounded-field border bg-surface ps-4 pe-10 text-ink transition-colors",
+            "focus:outline-none focus-visible:ring-2 focus-visible:ring-focus",
             "disabled:cursor-not-allowed disabled:opacity-50",
             border,
             className,

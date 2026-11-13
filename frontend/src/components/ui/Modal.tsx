@@ -30,7 +30,7 @@ export function Modal({ open, onClose, title, children, footer }: ModalProps) {
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-card border border-line bg-surface p-0 text-ink shadow-xl backdrop:bg-ink/40"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-card border border-line bg-surface p-0 text-ink shadow-lift backdrop:bg-ink/40"
     >
       <div className="p-6">
         <div className="flex items-start justify-between gap-4">
@@ -40,7 +40,7 @@ export function Modal({ open, onClose, title, children, footer }: ModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="rounded-field text-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            className="rounded-field text-muted hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
           >
             <Icon name="close" label={t("common.close")} />
           </button>

@@ -1,136 +1,155 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate } from "react-router";
+import { Link } from "react-router";
 import { Avatar } from "../components/ui/Avatar";
 import { Icon } from "../components/ui/Icon";
-import { useToast } from "../components/ui/Toast";
+import { Sheet } from "../components/ui/Sheet";
+import { LOCALES, type Locale } from "../i18n";
 import type { User } from "../lib/api/auth";
 import { getFriendRequests } from "../lib/api/friends";
-import { useAuth } from "../lib/auth/AuthProvider";
+import { useChangeLanguage } from "../lib/hooks/useChangeLanguage";
+import { useDismiss } from "../lib/hooks/useDismiss";
+import { useLogout } from "../lib/hooks/useLogout";
+import { useMediaQuery } from "../lib/hooks/useMediaQuery";
+import { dropdownPanel, menuItem } from "./headerStyles";
+import { NATIVE_NAMES } from "./LanguageSwitcher";
 
 export function UserMenu({ user }: { user: User }) {
-  const { t } = useTranslation();
-  const { logout } = useAuth();
-  const navigate = useNavigate();
-  const toast = useToast();
+  const { t, i18n } = useTranslation();
+  const logout = useLogout();
+  const changeLanguage = useChangeLanguage();
+  const desktop = useMediaQuery("(min-width: 48rem)");
   const [open, setOpen] = useState(false);
   const [incoming, setIncoming] = useState(0);
   const panelId = useId();
+  const languageId = useId();
   const ref = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const current = (LOCALES as readonly string[]).includes(i18n.language) ? (i18n.language as Locale) : "fr";
+
+  useDismiss(open, () => setOpen(false), [ref, sheet], trigger);
 
   useEffect(() => {
     if (!open) return;
-    let current = true;
+    let active = true;
     getFriendRequests().then(
-      (requests) => current && setIncoming(requests.incoming.length),
+      (requests) => active && setIncoming(requests.incoming.length),
       () => {},
     );
     return () => {
-      current = false;
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (!open) return;
-    function onPointerDown(event: PointerEvent) {
-      if (!ref.current?.contains(event.target as Node)) setOpen(false);
-    }
-    function onKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") setOpen(false);
-    }
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
+      active = false;
     };
   }, [open]);
 
   async function onLogout() {
     setOpen(false);
     await logout();
-    toast(t("auth.loggedOut"), "info");
-    navigate("/");
   }
+
+  const content = (
+    <div className="p-2">
+      <div className="flex items-center gap-3 px-3 py-2">
+        <Avatar name={user.fullName} src={user.avatarUrl} size="sm" />
+        <div className="min-w-0">
+          <p dir="auto" className="truncate font-medium">
+            {user.fullName}
+          </p>
+          <p dir="ltr" className="truncate text-sm text-muted rtl:text-end">
+            {user.email}
+          </p>
+        </div>
+      </div>
+
+      <div className="my-1 border-t border-line" />
+
+      <Link onClick={() => setOpen(false)} to={`/users/${user.id}`} className={menuItem}>
+        <Icon name="user" className="h-4 w-4 text-muted" />
+        {t("nav.myProfile")}
+      </Link>
+      <Link onClick={() => setOpen(false)} to={incoming > 0 ? "/friends?tab=received" : "/friends"} className={`${menuItem} justify-between`}>
+        <span className="flex items-center gap-3">
+          <Icon name="users" className="h-4 w-4 text-muted" />
+          {t("nav.friends")}
+        </span>
+        {incoming > 0 && (
+          <span className="rounded-full bg-brand-600 px-2 py-0.5 text-xs font-medium text-on-brand">
+            {incoming}
+            <span className="sr-only"> {t("nav.friendRequests", { count: incoming })}</span>
+          </span>
+        )}
+      </Link>
+      <Link onClick={() => setOpen(false)} to="/dashboard" className={menuItem}>
+        <Icon name="calendar" className="h-4 w-4 text-muted" />
+        {t(user.role === "provider" ? "nav.myJobs" : "nav.myBookings")}
+      </Link>
+      <Link onClick={() => setOpen(false)} to="/settings" className={menuItem}>
+        <Icon name="settings" className="h-4 w-4 text-muted" />
+        {t("nav.settings")}
+      </Link>
+
+      <div className="my-1 border-t border-line" />
+
+      <div role="group" aria-labelledby={languageId} className="px-3 py-2">
+        <p id={languageId} className="flex items-center gap-2 text-xs font-medium text-muted">
+          <Icon name="globe" className="h-3.5 w-3.5" />
+          {t("nav.language")}
+        </p>
+        <div className="mt-2 grid grid-cols-3 gap-1 rounded-field bg-sand p-1">
+          {LOCALES.map((locale) => (
+            <button
+              key={locale}
+              type="button"
+              lang={locale}
+              aria-pressed={current === locale}
+              onClick={() => changeLanguage(locale).catch(() => {})}
+              className={[
+                "rounded-[0.5rem] px-2 py-1.5 text-xs font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-focus",
+                current === locale ? "bg-surface text-ink shadow-soft" : "text-muted hover:text-ink",
+              ].join(" ")}
+            >
+              {NATIVE_NAMES[locale]}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="my-1 border-t border-line" />
+
+      <button type="button" onClick={onLogout} className={`${menuItem} text-danger`}>
+        <Icon name="logout" className="h-4 w-4" />
+        {t("nav.logout")}
+      </button>
+    </div>
+  );
 
   return (
     <div ref={ref} className="relative">
       <button
+        ref={trigger}
         type="button"
         aria-expanded={open}
         aria-controls={panelId}
         onClick={() => setOpen((o) => !o)}
-        className="flex items-center gap-1 rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+        className="flex h-10 items-center gap-1 rounded-full p-1 transition-colors hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-focus group-data-[hero=true]/header:hover:bg-white/10"
       >
         <Avatar name={user.fullName} src={user.avatarUrl} size="sm" />
-        <Icon name="chevronDown" className={`hidden h-4 w-4 text-muted transition-transform sm:block group-data-[hero=true]/header:text-white ${open ? "rotate-180" : ""}`} />
+        <Icon name="chevronDown" className={`hidden h-4 w-4 text-muted transition-transform md:block group-data-[hero=true]/header:text-white/85 ${open ? "rotate-180" : ""}`} />
         <span className="sr-only">{t("nav.account")}</span>
       </button>
 
-      {open && (
-        <div
-          id={panelId}
-          className="fixed inset-x-4 top-[4.25rem] sm:absolute sm:inset-x-auto sm:end-0 sm:top-full sm:mt-3 sm:w-64 rounded-card border border-line bg-surface p-2 shadow-xl"
-        >
-          <div className="px-3 py-2">
-            <p dir="auto" className="truncate font-medium">
-              {user.fullName}
-            </p>
-            <p dir="ltr" className="truncate text-sm text-muted">
-              {user.email}
-            </p>
+      {desktop ? (
+        open && (
+          <div id={panelId} className={`${dropdownPanel} w-72`}>
+            {content}
           </div>
-          <div className="my-1 border-t border-line" />
-          <Link
-            to={`/users/${user.id}`}
-            onClick={() => setOpen(false)}
-            className="flex items-center gap-3 rounded-field px-3 py-2 text-sm hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-          >
-            <Icon name="user" className="h-4 w-4 text-muted" />
-            {t("nav.myProfile")}
-          </Link>
-          <Link
-            to={incoming > 0 ? "/friends?tab=received" : "/friends"}
-            onClick={() => setOpen(false)}
-            className="flex items-center justify-between rounded-field px-3 py-2 text-sm hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-          >
-            <span className="flex items-center gap-3">
-              <Icon name="users" className="h-4 w-4 text-muted" />
-              {t("nav.friends")}
-            </span>
-            {incoming > 0 && (
-              <span className="rounded-full bg-brand-600 px-2 py-0.5 text-xs font-medium text-white">
-                {incoming}
-                <span className="sr-only"> {t("nav.friendRequests", { count: incoming })}</span>
-              </span>
-            )}
-          </Link>
-          <Link
-            to="/dashboard"
-            onClick={() => setOpen(false)}
-            className="flex items-center gap-3 rounded-field px-3 py-2 text-sm hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-          >
-            <Icon name="calendar" className="h-4 w-4 text-muted" />
-            {t(user.role === "provider" ? "nav.myJobs" : "nav.myBookings")}
-          </Link>
-          <Link
-            to="/settings"
-            onClick={() => setOpen(false)}
-            className="flex items-center gap-3 rounded-field px-3 py-2 text-sm hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-          >
-            <Icon name="settings" className="h-4 w-4 text-muted" />
-            {t("nav.settings")}
-          </Link>
-          <div className="my-1 border-t border-line" />
-          <button
-            type="button"
-            onClick={onLogout}
-            className="flex w-full items-center gap-3 rounded-field px-3 py-2 text-start text-sm text-danger hover:bg-sand focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-          >
-            <Icon name="logout" className="h-4 w-4" />
-            {t("nav.logout")}
-          </button>
-        </div>
+        )
+      ) : (
+        <Sheet open={open} label={t("nav.account")} panelRef={sheet}>
+          <div id={panelId} className="min-h-0 overflow-y-auto">
+            {content}
+          </div>
+        </Sheet>
       )}
     </div>
   );

@@ -31,7 +31,7 @@ function QuickAdd({
     return (
       <span
         title={label}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600"
+        className="flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600"
       >
         <Icon name={status === "friends" ? "check" : "clock"} className="h-4 w-4" />
         <span className="sr-only">{label}</span>
@@ -53,7 +53,7 @@ function QuickAdd({
           setSending(false);
         }
       }}
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line text-brand-600 transition-colors hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-50"
+      className="flex h-9 w-9 pointer-coarse:h-11 pointer-coarse:w-11 shrink-0 items-center justify-center rounded-full border border-line text-brand-600 transition-colors hover:bg-brand-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-focus disabled:opacity-50"
     >
       <Icon name="plus" className="h-4 w-4" />
     </button>

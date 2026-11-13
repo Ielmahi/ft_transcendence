@@ -42,7 +42,9 @@ export function Avatar({ name, src, size = "md", online }: AvatarProps) {
       {src ? (
         <img
           src={src}
-          alt={name}
+          alt=""
+          loading="lazy"
+          decoding="async"
           className={`${sizes[size]} rounded-full object-cover border border-line`}
         />
       ) : (

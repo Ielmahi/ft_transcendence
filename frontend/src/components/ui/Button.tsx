@@ -11,21 +11,22 @@ type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
 };
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-field font-medium " +
-  "transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 " +
+  "inline-flex items-center justify-center gap-2 rounded-field font-semibold " +
+  "transition-[background-color,filter,color] focus:outline-none focus-visible:ring-2 focus-visible:ring-focus " +
+  "focus-visible:ring-offset-2 focus-visible:ring-offset-ground " +
   "disabled:opacity-50 disabled:cursor-not-allowed";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-brand-600 text-white hover:bg-brand-700",
+  primary: "bg-brand-600 text-on-brand hover:bg-brand-700",
   secondary: "bg-surface text-ink border border-line hover:bg-sand",
   ghost: "bg-transparent text-brand-600 hover:bg-brand-50",
   danger: "bg-danger text-white hover:bg-danger/90",
 };
 
 const sizes: Record<Size, string> = {
-  sm: "h-9 px-3 text-sm",
+  sm: "h-9 px-3 text-sm pointer-coarse:h-11",
   md: "h-11 px-5 text-base",
-  lg: "h-13 px-7 text-lg",
+  lg: "h-12 px-6 text-base",
 };
 
 export function buttonClasses(

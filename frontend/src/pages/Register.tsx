@@ -4,6 +4,7 @@ import { Link, Navigate, useSearchParams } from "react-router";
 import { AuthLayout } from "../components/auth/AuthLayout";
 import { GoogleButton } from "../components/auth/GoogleButton";
 import { Button } from "../components/ui/Button";
+import { Divider } from "../components/ui/Divider";
 import { Icon, type IconName } from "../components/ui/Icon";
 import { Input } from "../components/ui/Input";
 import { PasswordInput } from "../components/ui/PasswordInput";
@@ -11,7 +12,6 @@ import { useToast } from "../components/ui/Toast";
 import { EMAIL_MAX, PASSWORD_MAX, PASSWORD_MIN, type Locale, type Role } from "../lib/api/auth";
 import { ApiError } from "../lib/api/errors";
 import { FULL_NAME_MAX } from "../lib/api/users";
-import i18n from "../i18n";
 import { useAuth } from "../lib/auth/AuthProvider";
 import { safeNext } from "../lib/auth/safeNext";
 import { usePageTitle } from "../lib/hooks/usePageTitle";
@@ -116,45 +116,60 @@ export function Register() {
 
   return (
     <AuthLayout>
-      <h1 className="font-display text-3xl font-semibold tracking-tight">{t("auth.register.title")}</h1>
-      <p className="mt-2 text-muted">{t("auth.register.subtitle")}</p>
+      <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{t("auth.register.title")}</h1>
+      <p className="mt-3 text-muted">
+        {t("auth.register.hasAccount")}{" "}
+        <Link
+          to={next === "/" ? "/login" : `/login?next=${encodeURIComponent(next)}`}
+          className="-my-2 inline-block rounded-sm py-2 font-semibold text-brand-600 underline-offset-4 hover:text-brand-700 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-focus"
+        >
+          {t("auth.register.login")}
+        </Link>
+      </p>
 
       <form noValidate onSubmit={onSubmit} className="mt-8 space-y-5">
         <fieldset>
           <legend className="text-sm font-medium text-ink">{t("auth.register.roleLegend")}</legend>
           <div className="mt-2 grid grid-cols-2 gap-3">
-            {ROLES.map(({ role: value, icon }) => (
-              <label
-                key={value}
-                className={[
-                  "relative flex cursor-pointer flex-col gap-1 rounded-card border p-4 transition-colors",
-                  "has-[:checked]:border-brand-600 has-[:checked]:bg-brand-50",
-                  "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500",
-                  role === value ? "" : "border-line hover:bg-sand",
-                ].join(" ")}
-              >
-                <input
-                  type="radio"
-                  name="role"
-                  value={value}
-                  checked={role === value}
-                  onChange={() => setRole(value)}
-                  className="sr-only"
-                />
-                <Icon name={icon} className="h-5 w-5 text-brand-600" />
-                <span className="mt-1 font-medium">{t(`auth.register.roles.${value}.title`)}</span>
-                <span className="text-xs text-muted">{t(`auth.register.roles.${value}.text`)}</span>
-                {role === value && (
-                  <span className="absolute end-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-white">
-                    <Icon name="check" className="h-3.5 w-3.5" />
+            {ROLES.map(({ role: value, icon }) => {
+              const selected = role === value;
+              return (
+                <label
+                  key={value}
+                  className={[
+                    "relative flex cursor-pointer flex-col rounded-card border bg-surface p-4 transition-colors",
+                    "has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-focus",
+                    selected ? "border-brand-600 bg-brand-50" : "border-line hover:border-muted/40 hover:bg-sand",
+                  ].join(" ")}
+                >
+                  <input
+                    type="radio"
+                    name="role"
+                    value={value}
+                    checked={selected}
+                    onChange={() => setRole(value)}
+                    className="sr-only"
+                  />
+                  <span
+                    className={[
+                      "flex h-9 w-9 items-center justify-center rounded-field transition-colors",
+                      selected ? "bg-brand-600 text-on-brand" : "bg-sand text-muted",
+                    ].join(" ")}
+                  >
+                    <Icon name={icon} className="h-5 w-5" />
                   </span>
-                )}
-              </label>
-            ))}
+                  <span className="mt-3 font-semibold leading-snug">{t(`auth.register.roles.${value}.title`)}</span>
+                  <span className="mt-0.5 text-xs text-muted">{t(`auth.register.roles.${value}.text`)}</span>
+                  {selected && (
+                    <span className="absolute end-3 top-3 flex h-5 w-5 items-center justify-center rounded-full bg-brand-600 text-on-brand">
+                      <Icon name="check" className="h-3.5 w-3.5" />
+                    </span>
+                  )}
+                </label>
+              );
+            })}
           </div>
         </fieldset>
-
-        <GoogleButton next={next} role={role} className="" />
 
         <Input
           label={t("auth.register.fullName")}
@@ -196,26 +211,20 @@ export function Register() {
         <Button type="submit" size="lg" fullWidth disabled={sending || nameTooLong || emailTooLong}>
           {sending ? t("auth.register.sending") : t("auth.register.submit")}
         </Button>
-
-        <p className="text-center text-xs text-muted">
-          <Trans
-            i18nKey="auth.register.consent"
-            components={{
-              terms: <Link to="/terms" className="underline hover:text-ink" />,
-              privacy: <Link to="/privacy" className="underline hover:text-ink" />,
-            }}
-          />
-        </p>
       </form>
 
-      <p className="mt-6 text-center text-sm text-muted">
-        {t("auth.register.hasAccount")}{" "}
-        <Link
-          to={next === "/" ? "/login" : `/login?next=${encodeURIComponent(next)}`}
-          className="font-medium text-brand-600 hover:text-brand-700"
-        >
-          {t("auth.register.login")}
-        </Link>
+      <Divider label={t("auth.google.or")} className="my-6" />
+
+      <GoogleButton next={next} role={role} />
+
+      <p className="mt-6 text-center text-xs leading-relaxed text-muted">
+        <Trans
+          i18nKey="auth.register.consent"
+          components={{
+            terms: <Link to="/terms" className="underline underline-offset-2 hover:text-ink" />,
+            privacy: <Link to="/privacy" className="underline underline-offset-2 hover:text-ink" />,
+          }}
+        />
       </p>
     </AuthLayout>
   );
