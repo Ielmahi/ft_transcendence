@@ -48,6 +48,8 @@ jobs:
           cp .env.example .env
           sed -i "s|^JWT_ACCESS_SECRET=.*|JWT_ACCESS_SECRET=$(openssl rand -hex 32)|" .env
           sed -i "s|^JWT_REFRESH_SECRET=.*|JWT_REFRESH_SECRET=$(openssl rand -hex 32)|" .env
+          echo "HTTP_URL=http://localhost:$(sed -n 's/^HTTP_PORT=//p' .env)" >> "$GITHUB_ENV"
+          echo "HTTPS_URL=https://localhost:$(sed -n 's/^HTTPS_PORT=//p' .env)" >> "$GITHUB_ENV"
 
       - name: Compose file is valid
         run: docker compose config --quiet
@@ -58,7 +60,7 @@ jobs:
       - name: Wait for /health through nginx
         run: |
           for i in $(seq 1 60); do
-            curl -skf https://localhost/health && exit 0
+            curl -skf "$HTTPS_URL/health" && exit 0
             sleep 2
           done
           echo "stack did not become healthy"; exit 1
@@ -66,15 +68,15 @@ jobs:
       - name: Smoke test
         run: |
           set -e
-          U=https://localhost/api/v1
+          U="$HTTPS_URL/api/v1"
           E="ci-$(date +%s)@test.com"
           P='Ci-Smoke-Test-9x!'
 
           echo "--- http redirects to https"
-          test "$(curl -s -o /dev/null -w '%{http_code}' http://localhost/)" = 301
+          test "$(curl -s -o /dev/null -w '%{http_code}' "$HTTP_URL/")" = 301
 
           echo "--- frontend is served"
-          curl -skf https://localhost/ | grep -qi '<div id="root"'
+          curl -skf "$HTTPS_URL/" | grep -qi '<div id="root"'
 
           echo "--- ping"
           curl -skf $U/ping | grep -q '"pong":true'
